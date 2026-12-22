@@ -22,6 +22,13 @@ jobs:
           [ "$header" = "$version" ] || { echo "Version header ($header) does not match tag ($TAG)"; exit 1; }
           [ "$stable" = "$version" ] || { echo "Stable tag ($stable) does not match tag ($TAG)"; exit 1; }
           grep -qxF "= $version =" accuweaver-mcp-auth/readme.txt || { echo "readme.txt has no changelog entry for $version"; exit 1; }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Bundle manifest is valid, in sync, and its assets exist with the pinned sha256
+        run: |
+          node scripts/bundle.mjs check
+          node scripts/bundle.mjs verify
       # php is preinstalled on ubuntu-latest runners
       - name: Plugin PHP lint and tests
         run: |
@@ -39,7 +46,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Build zip and release notes
+      - name: Build zip, mirror bundle assets and render release notes
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -47,16 +54,21 @@ jobs:
           version="${TAG#v}"
           npm run plugin:zip
           cp "dist/accuweaver-mcp-auth-$version.zip" dist/accuweaver-mcp-auth.zip
+          # Copies of the pinned IndieAuth fork zip and MCP server tarball, each with a .sha256 file (checked again on download).
+          node scripts/bundle.mjs mirror dist/bundle
           # Changelog block for this version: lines after "= X.Y.Z =" up to the next "= " heading.
-          awk -v h="= $version =" '$0 == h {on=1; next} on && /^= / {exit} on' accuweaver-mcp-auth/readme.txt > dist/notes.md
-          [ -s dist/notes.md ] || { echo "Empty release notes"; exit 1; }
+          awk -v h="= $version =" '$0 == h {on=1; next} on && /^= / {exit} on' accuweaver-mcp-auth/readme.txt > dist/changelog.md
+          [ -s dist/changelog.md ] || { echo "Empty changelog"; exit 1; }
+          node scripts/bundle.mjs notes "$version" dist/changelog.md > dist/notes.md
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          set -eu
           version="${TAG#v}"
           gh release create "$TAG" \
             "dist/accuweaver-mcp-auth-$version.zip" \
             "dist/accuweaver-mcp-auth.zip" \
+            dist/bundle/* \
             --title "$TAG" --notes-file dist/notes.md --verify-tag

@@ -26,6 +26,7 @@ namespace {
 	function apply_filters( $t, $v ) { return array_key_exists( $t, $GLOBALS['filters'] ) ? $GLOBALS['filters'][ $t ] : $v; }
 	function __( $s ) { return $s; }
 	function esc_url_raw( $s ) { return $s; }
+	function wp_json_encode( $d, $f = 0 ) { return json_encode( $d, $f ); }
 }
 namespace {
 	class WP_REST_Response {
@@ -191,5 +192,31 @@ namespace {
 	check( 'note css shows neutral note', false !== strpos( $css, 'Returns to the MCP server on this computer (127.0.0.1).' ) && false !== strpos( $css, 'display:none' ) );
 	check( 'note css empty for non-match', '' === M\redirect_note_css( $mcp, 'http://evil.example.org/' ) );
 	check( 'css_string escapes quotes, backslashes and tags', false === strpbrk( M\css_string( '"</style>\\' ), '"<>/' ) );
+	// Setup page helpers.
+	check( 'build: official', 'official' === M\indieauth_build( '5.1.0' ) );
+	check( 'build: fork', 'fork' === M\indieauth_build( '5.1.0.1-accuweaver' ) );
+	check( 'build: empty is unknown', 'unknown' === M\indieauth_build( '' ) );
+	$plugins = array( 'indieauth/indieauth.php' => array( 'Version' => '5.1.0.1-accuweaver' ), 'other/other.php' => array( 'Version' => '1' ) );
+	$st      = M\indieauth_status( $plugins, array( 'indieauth/indieauth.php' ) );
+	check( 'status: installed active fork', $st['installed'] && $st['active'] && '5.1.0.1-accuweaver' === $st['version'] && 'fork' === $st['build'] );
+	$st = M\indieauth_status( array( 'indieauth/indieauth.php' => array( 'Version' => '5.1.0' ) ), array() );
+	check( 'status: installed inactive official', $st['installed'] && ! $st['active'] && 'official' === $st['build'] );
+	$st = M\indieauth_status( array( 'other/other.php' => array( 'Version' => '1' ) ), array( 'other/other.php' ) );
+	check( 'status: not installed', ! $st['installed'] && ! $st['active'] && '' === $st['version'] && 'unknown' === $st['build'] );
+	check( 'lifetime source: saved', array( 'source' => 'saved', 'seconds' => 3600 ) === M\lifetime_info( '3600', 14400, 3600 ) );
+	check( 'lifetime source: plugin default', 'plugin' === M\lifetime_info( null, 14400, 14400 )['source'] );
+	check( 'lifetime source: IndieAuth default', 'indieauth' === M\lifetime_info( null, null, 1209600 )['source'] );
+	check( 'format 4 hours', '4 hours (14400 s)' === M\format_seconds( 14400 ) );
+	check( 'format 14 days', '14 days (1209600 s)' === M\format_seconds( 1209600 ) );
+	check( 'format 1 minute / odd seconds', '1 minute (60 s)' === M\format_seconds( 60 ) && '61 s' === M\format_seconds( 61 ) );
+	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/wp-json/accuweaver-mcp/v1/client', 53682 ), true );
+	$srv  = $snip['mcpServers']['wordpress'];
+	check( 'snippet: command, args and env', 'node' === $srv['command'] && array( '/path/to/wordpress-mcp-server/build/index.js' ) === $srv['args'] && 'https://example.com' === $srv['env']['WP_SITE_URL'] && 'https://example.com/wp-json/accuweaver-mcp/v1/client' === $srv['env']['WP_OAUTH_CLIENT_ID'] );
+	check( 'snippet: default port omitted', ! array_key_exists( 'WP_OAUTH_REDIRECT_PORT', $srv['env'] ) );
+	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 54000 ), true );
+	check( 'snippet: non-default port included as string', '54000' === $snip['mcpServers']['wordpress']['env']['WP_OAUTH_REDIRECT_PORT'] );
+	check( 'snippet: slashes not escaped', false === strpos( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 53682 ), '\\/' ) );
+	$bd = M\bundle_data();
+	check( 'bundle data has both entries with sha256', 64 === strlen( $bd['mcp_server']['sha256'] ?? '' ) && 64 === strlen( $bd['indieauth_fork']['sha256'] ?? '' ) && 'fork' === M\indieauth_build( $bd['indieauth_fork']['version'] ) );
 	exit( $fail ? 1 : 0 );
 }
