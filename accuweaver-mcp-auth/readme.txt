@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: MIT
 
 Companion plugin for the WordPress MCP server's IndieAuth login. Requires the IndieAuth plugin (5.1.0 or later). Works with wordpress-mcp-server; redirect port 53682.
@@ -20,6 +20,9 @@ Companion plugin for the WordPress MCP server's IndieAuth login. Requires the In
 * Upstream: open a PR to https://github.com/indieweb/wordpress-indieauth so the "redirect URL does not match the domain of the client ID" warning (templates/indieauth-notices.php) is skipped when the redirect_uri is listed in the client's published metadata (redirect_uris of the client document). Then remove the redirect-note stylesheet from this plugin. Not opened yet.
 == Changelog ==
 
+= 0.2.2 =
+* Adds the filter `accuweaver_mcp_redirect_port` to change the loopback redirect port (integer 1024 to 65535, default 53682, invalid values fall back). The client document and the redirect-note check use the same value. The MCP server's WP_OAUTH_REDIRECT_PORT must match.
+* Adds the filter `accuweaver_mcp_default_lifetime` to replace the 4-hour default token lifetime, or disable it (0 or false) so IndieAuth's 14-day default applies. Documents that the default applies to every IndieAuth client on the site.
 = 0.2.1 =
 * Declares IndieAuth as a required plugin (`Requires Plugins: indieauth`, WordPress 6.5+). WordPress now blocks activating this plugin without IndieAuth and stops IndieAuth being deactivated or deleted while this plugin is active, so the MCP plugin cannot run, or be kept, without IndieAuth. The "IndieAuth missing" admin notice stays as a fallback for older WordPress.
 = 0.2.0 =
