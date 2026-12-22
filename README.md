@@ -17,7 +17,31 @@ WordPress companion plugin for the login of [wordpress-mcp-server](https://githu
 The two projects share no code, only two facts. Change either one in both repositories and note it in both changelogs (a breaking change bumps the minor version).
 
 - Client document route: `/wp-json/accuweaver-mcp/v1/client`. The server's `WP_OAUTH_CLIENT_ID` is set to this URL.
-- Redirect URI: `http://127.0.0.1:53682/callback` (port 53682, the server's default `WP_OAUTH_REDIRECT_PORT`).
+- Redirect URI: `http://127.0.0.1:53682/callback` (port 53682, the server's default `WP_OAUTH_REDIRECT_PORT`). The filter `accuweaver_mcp_redirect_port` changes the port. Only an integer from 1024 to 65535 is accepted; anything else falls back to 53682. The URI is always `http://127.0.0.1:<port>/callback`.
+
+Add a mu-plugin (for example `wp-content/mu-plugins/accuweaver-mcp-port.php`) to change the port:
+
+```php
+<?php
+add_filter( 'accuweaver_mcp_redirect_port', fn() => 54000 );
+```
+
+The MCP server's `WP_OAUTH_REDIRECT_PORT` must be set to the same port. The server checks this at login and fails early with a clear message when the two differ.
+
+## Token lifetime
+When the IndieAuth option `indieauth_expires_in` has not been saved, the plugin makes the default access token lifetime 4 hours (14400 s) instead of IndieAuth's 14 days. IndieAuth 5.1.0 has no per-client lifetime hook, so this default applies to **every IndieAuth client on the site**, including Micropub apps, not only the MCP server.
+
+To change or disable it:
+
+```php
+<?php
+// Replace the default (clamped to 300..1209600 seconds).
+add_filter( 'accuweaver_mcp_default_lifetime', fn() => 12 * HOUR_IN_SECONDS );
+// Or disable the plugin's default so IndieAuth's own 14-day default applies.
+add_filter( 'accuweaver_mcp_default_lifetime', '__return_zero' );
+```
+
+Saving a value in Settings > IndieAuth (or `wp option update indieauth_expires_in <seconds>`) also overrides the default. Activation seeds the option with the default unless the filter disables it.
 
 ## Development
 
