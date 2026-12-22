@@ -1,6 +1,6 @@
 ## Install in this order
 
-1. **IndieAuth.** Installing accuweaver-mcp-auth asks WordPress to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
+1. **IndieAuth.** Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
 2. **accuweaver-mcp-auth** (this plugin): [accuweaver-mcp-auth-{{VERSION}}.zip]({{PLUGIN_ZIP_URL}}). In wp-admin, go to Plugins > Add New > Upload Plugin, then activate it.
 3. **The MCP server on your computer** (Node 20+): [{{MCP_VERSION}} tarball]({{MCP_URL}}) (sha256 `{{MCP_SHA256}}`, [source release]({{MCP_SOURCE_URL}})). Configure it with the snippet from Settings > MCP Setup.
 
@@ -8,7 +8,7 @@
 
 [indieauth-{{FORK_VERSION}}.zip]({{FORK_URL}}) (sha256 `{{FORK_SHA256}}`, [source release]({{FORK_SOURCE_URL}})).
 
-This is an unofficial development build of IndieAuth plus fixes proposed upstream (#389 token lookup recursion, #390 redirect notice, and the legacy-token migration). Use it only to test those fixes.
+This is an unofficial development build of IndieAuth plus fixes proposed upstream ([indieweb/wordpress-indieauth#389](https://github.com/indieweb/wordpress-indieauth/pull/389) token lookup recursion, [indieweb/wordpress-indieauth#390](https://github.com/indieweb/wordpress-indieauth/pull/390) redirect notice, and the legacy-token migration). Use it only to test those fixes.
 
 - It shows the user's name on the consent screen and a softer loopback notice.
 - It includes IndieAuth's unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions.

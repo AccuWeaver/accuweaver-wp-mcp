@@ -285,13 +285,13 @@ function render_setup_page() {
 function install_text( $part ) {
 	switch ( $part ) {
 		case 'indieauth':
-			return __( 'Installing accuweaver-mcp-auth asks WordPress to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.', 'accuweaver-mcp-auth' );
+			return __( 'Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.', 'accuweaver-mcp-auth' );
 		case 'plugin':
 			return __( 'This plugin. Upload the zip under Plugins > Add New > Upload Plugin and activate it.', 'accuweaver-mcp-auth' );
 		case 'server':
 			return __( 'The MCP server runs on your computer (Node 20+). Unpack the download, run npm ci --omit=dev in the folder, and configure it with the snippet below.', 'accuweaver-mcp-auth' );
 		case 'fork':
-			return __( 'Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (#389 token lookup recursion, #390 redirect notice, and the legacy-token migration). Use it only to test those fixes. It shows the user\'s name on the consent screen and a softer loopback notice. It includes IndieAuth\'s unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions. Turn off auto-updates for IndieAuth while using it. Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again. This option will be removed once an upstream IndieAuth release includes the fixes.', 'accuweaver-mcp-auth' );
+			return __( 'Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). Use it only to test those fixes. It shows the user\'s name on the consent screen and a softer loopback notice. It includes IndieAuth\'s unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions. Turn off auto-updates for IndieAuth while using it. Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again. This option will be removed once an upstream IndieAuth release includes the fixes.', 'accuweaver-mcp-auth' );
 	}
 	return '';
 }

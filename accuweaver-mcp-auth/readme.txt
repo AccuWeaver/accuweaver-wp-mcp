@@ -19,12 +19,12 @@ Companion plugin for the WordPress MCP server's IndieAuth login. Requires the In
 * On the IndieAuth approval page, hides IndieAuth's "redirect URL does not match the domain of the client ID" warning and shows "Returns to the MCP server on this computer (127.0.0.1)." instead, only when the client_id is an MCP client and the redirect URI exactly matches one in the client document. It is a login_head stylesheet that restyles the notice (IndieAuth has no template filter). If IndieAuth changes its markup, the warning shows again. Every other client or redirect keeps the warning.
 == Installation ==
 Install in this order:
-1. IndieAuth: installing accuweaver-mcp-auth asks WordPress to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
+1. IndieAuth: installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
 2. accuweaver-mcp-auth (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
 3. The MCP server on your computer (Node 20+): configure it with the snippet from Settings > MCP Setup.
 The release page https://github.com/roboweaver/accuweaver-mcp-auth/releases has all three downloads and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, a config snippet and the download links.
 = Optional: the AccuWeaver IndieAuth build =
-Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (#389 token lookup recursion, #390 redirect notice, and the legacy-token migration). Use it only to test those fixes.
+Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). Use it only to test those fixes.
 * It shows the user's name on the consent screen and a softer loopback notice.
 * It includes IndieAuth's unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions.
 * Turn off auto-updates for IndieAuth while using it.

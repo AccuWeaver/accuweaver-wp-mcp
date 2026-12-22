@@ -9,14 +9,14 @@ WordPress companion plugin for the login of [wordpress-mcp-server](https://githu
 
 ## Install
 The [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) has all three downloads. Install in this order:
-1. **IndieAuth.** Installing accuweaver-mcp-auth asks WordPress to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
+1. **IndieAuth.** Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
 2. **accuweaver-mcp-auth** (this plugin). Download [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) (always the latest release), or a versioned `accuweaver-mcp-auth-X.Y.Z.zip` from the releases page. In wp-admin, go to Plugins > Add New > Upload Plugin, choose the zip, and activate it. To update, upload the new zip and choose "Replace current with uploaded". Installing by copying files with preserved timestamps (`rsync -a`, `tar`, `docker cp`) onto a server with opcache timestamp validation can keep serving the old code, because the release zip stores fixed file times; the WordPress upload installer is not affected, and in the copy case touch the files or reset opcache.
 3. **The MCP server** on your computer (Node 20+). Unpack the tarball, run `npm ci --omit=dev` in the folder, and configure it with the snippet from Settings > MCP Setup.
 
 Settings > MCP Setup (administrators) shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, the config snippet and the download links.
 
 ### Optional: the AccuWeaver IndieAuth build
-Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (#389 token lookup recursion, #390 redirect notice, and the legacy-token migration). Use it only to test those fixes.
+Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream ([indieweb/wordpress-indieauth#389](https://github.com/indieweb/wordpress-indieauth/pull/389) token lookup recursion, [indieweb/wordpress-indieauth#390](https://github.com/indieweb/wordpress-indieauth/pull/390) redirect notice, and the legacy-token migration). Use it only to test those fixes.
 
 - It shows the user's name on the consent screen and a softer loopback notice.
 - It includes IndieAuth's unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions.
