@@ -10,8 +10,10 @@ namespace {
 	define( 'WEEK_IN_SECONDS', 604800 );
 	$GLOBALS['opts']     = array();
 	$GLOBALS['current']  = '';
+	$GLOBALS['filters']  = array();
+	$GLOBALS['hooks']    = array();
 	function add_action() {}
-	function add_filter() {}
+	function add_filter( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function register_activation_hook() {}
 	function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . $p; }
 	function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
@@ -21,7 +23,7 @@ namespace {
 	function sanitize_text_field( $s ) { return $s; }
 	function wp_unslash( $s ) { return $s; }
 	function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
-	function apply_filters( $t, $v ) { return $v; }
+	function apply_filters( $t, $v ) { return array_key_exists( $t, $GLOBALS['filters'] ) ? $GLOBALS['filters'][ $t ] : $v; }
 	function __( $s ) { return $s; }
 	function esc_url_raw( $s ) { return $s; }
 }
@@ -59,6 +61,60 @@ namespace {
 	check( 'clamp 99999999 -> 1209600', M\clamp_lifetime( 99999999 ) === 1209600 );
 	check( 'clamp 3600 unchanged', M\clamp_lifetime( 3600 ) === 3600 );
 
+	// Default lifetime filter.
+	check( 'default lifetime is 4 hours', M\default_lifetime( false ) === 14400 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 7200;
+	check( 'filtered default lifetime', M\default_lifetime( false ) === 7200 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 10;
+	check( 'filtered default clamps up to 300', M\default_lifetime( false ) === 300 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 99999999;
+	check( 'filtered default clamps down to 1209600', M\default_lifetime( false ) === 1209600 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 'junk';
+	check( 'junk filtered default falls back to 4 hours', M\default_lifetime( false ) === 14400 );
+	foreach ( array( 0, false, '0' ) as $off ) {
+		$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = $off;
+		check( 'disabled default (' . var_export( $off, true ) . ') passes IndieAuth default through', M\default_lifetime( 1209600 ) === 1209600 && null === M\configured_default_lifetime() );
+	}
+	unset( $GLOBALS['filters']['accuweaver_mcp_default_lifetime'] );
+	// Default option filter priority: a competing priority-10 callback (what register_setting() adds) must not win.
+	M\boot();
+	$competing = function ( $d ) { return 1209600; };
+	$GLOBALS['hooks']['default_option_indieauth_expires_in'][10][] = $competing;
+	function run_default_option( $start ) {
+		$cbs = $GLOBALS['hooks']['default_option_indieauth_expires_in'];
+		ksort( $cbs );
+		$v = $start;
+		foreach ( $cbs as $list ) {
+			foreach ( $list as $cb ) { $v = $cb( $v ); }
+		}
+		return $v;
+	}
+	check( 'default_option plugin filter runs after priority 10', isset( $GLOBALS['hooks']['default_option_indieauth_expires_in'][20] ) && ! isset( $GLOBALS['hooks']['default_option_indieauth_expires_in'][10][1] ) );
+	check( 'plugin default wins over competing priority-10 default', run_default_option( false ) === 14400 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 7200;
+	check( 'filtered default wins over competing priority-10 default', run_default_option( false ) === 7200 );
+	foreach ( array( 0, false ) as $off ) {
+		$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = $off;
+		check( 'disabled default (' . var_export( $off, true ) . ') yields the competing value', run_default_option( false ) === 1209600 );
+	}
+	unset( $GLOBALS['filters']['accuweaver_mcp_default_lifetime'] );
+	// Redirect port filter.
+	check( 'redirect uri default', M\redirect_uri() === 'http://127.0.0.1:53682/callback' );
+	$GLOBALS['filters']['accuweaver_mcp_redirect_port'] = 54000;
+	check( 'redirect uri filtered port', M\redirect_uri() === 'http://127.0.0.1:54000/callback' );
+	check( 'client document uses filtered port', M\build_client_document()['redirect_uris'] === array( 'http://127.0.0.1:54000/callback' ) );
+	check( 'published redirect follows filtered port', M\is_published_redirect( 'https://example.com/wp-json/accuweaver-mcp/v1/client', 'http://127.0.0.1:54000/callback' ) && ! M\is_published_redirect( 'https://example.com/wp-json/accuweaver-mcp/v1/client', 'http://127.0.0.1:53682/callback' ) );
+	$GLOBALS['filters']['accuweaver_mcp_redirect_port'] = '54001';
+	check( 'numeric string port accepted', M\redirect_port() === 54001 );
+	foreach ( array( 80, 1023, 65536, 0, -5, 'abc', '8080/x', '1e4', 54000.5, null, false, array( 54000 ), '54000@evil.com' ) as $bad ) {
+		$GLOBALS['filters']['accuweaver_mcp_redirect_port'] = $bad;
+		check( 'invalid port ' . var_export( $bad, true ) . ' falls back', M\redirect_uri() === 'http://127.0.0.1:53682/callback' );
+	}
+	foreach ( array( 1024, 65535 ) as $edge ) {
+		$GLOBALS['filters']['accuweaver_mcp_redirect_port'] = $edge;
+		check( "edge port $edge accepted", M\redirect_port() === $edge );
+	}
+	unset( $GLOBALS['filters']['accuweaver_mcp_redirect_port'] );
 	// Capabilities.
 	$mcp = 'https://example.com/wp-json/accuweaver-mcp/v1/client';
 	$GLOBALS['current'] = $mcp;

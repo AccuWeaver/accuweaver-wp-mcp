@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver MCP Auth
  * Description:       Companion for the WordPress MCP server login via IndieAuth: serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.2.1
+ * Version:           0.2.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  indieauth
@@ -24,7 +24,39 @@ const DEFAULT_LIFETIME = 4 * HOUR_IN_SECONDS;
 const MIN_LIFETIME     = 5 * MINUTE_IN_SECONDS;
 const MAX_LIFETIME     = 2 * WEEK_IN_SECONDS;
 const USER_ADMIN_SCOPE = 'users';
-const REDIRECT_URI     = 'http://127.0.0.1:53682/callback';
+const REDIRECT_PORT    = 53682;
+const REDIRECT_PATH    = '/callback';
+
+/**
+ * Loopback port of the published redirect URI, after the accuweaver_mcp_redirect_port filter. Anything that is
+ * not an integer from 1024 to 65535 falls back to the default port.
+ *
+ * @return int
+ */
+function redirect_port() {
+	/**
+	 * Filters the port of the loopback redirect URI. Must match the MCP server's WP_OAUTH_REDIRECT_PORT.
+	 *
+	 * @param int $port Port, default 53682.
+	 */
+	$port = apply_filters( 'accuweaver_mcp_redirect_port', REDIRECT_PORT );
+	if ( is_string( $port ) && preg_match( '/^[0-9]{1,5}$/', $port ) ) {
+		$port = (int) $port;
+	}
+	if ( ! is_int( $port ) || $port < 1024 || $port > 65535 ) {
+		return REDIRECT_PORT;
+	}
+	return $port;
+}
+
+/**
+ * The one redirect URI the client document publishes: http, 127.0.0.1, validated port, path /callback.
+ *
+ * @return string
+ */
+function redirect_uri() {
+	return 'http://127.0.0.1:' . redirect_port() . REDIRECT_PATH;
+}
 
 /**
  * Whether the IndieAuth plugin is loaded.
@@ -106,7 +138,9 @@ function boot() {
 		return;
 	}
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
-	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime' );
+	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
+	// which would otherwise replace our value with IndieAuth's 14-day default. Run after it.
+	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime', 20 );
 	add_filter( 'option_indieauth_expires_in', __NAMESPACE__ . '\clamp_lifetime' );
 	add_filter( 'indieauth_allowed_caps', __NAMESPACE__ . '\allowed_caps', 10, 2 );
 	add_action( 'wp_logout', __NAMESPACE__ . '\revoke_on_logout', 10, 1 );
@@ -118,19 +152,47 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\boot' );
  * Seed the lifetime option on activation, only if it has never been saved.
  */
 function activate() {
-	if ( false === get_option( 'indieauth_expires_in', false ) ) {
-		add_option( 'indieauth_expires_in', DEFAULT_LIFETIME );
+	$default = configured_default_lifetime();
+	if ( null !== $default && false === get_option( 'indieauth_expires_in', false ) ) {
+		add_option( 'indieauth_expires_in', $default );
 	}
 }
 register_activation_hook( __FILE__, __NAMESPACE__ . '\activate' );
 
 /**
- * Default lifetime when the option has never been saved.
+ * The plugin's default lifetime after the accuweaver_mcp_default_lifetime filter: 4 hours unless replaced.
+ * Positive values are clamped to 300..1209600. 0 or false disables the default (returns null), so IndieAuth's
+ * own default applies. Other values fall back to 4 hours.
  *
- * @return int
+ * @return int|null Seconds, or null when disabled.
  */
-function default_lifetime() {
-	return DEFAULT_LIFETIME;
+function configured_default_lifetime() {
+	/**
+	 * Filters the default access token lifetime, in seconds, used when indieauth_expires_in has not been saved.
+	 * This applies to every IndieAuth client on the site. Return 0 or false to disable the plugin's default.
+	 *
+	 * @param int $seconds Default, 14400.
+	 */
+	$value = apply_filters( 'accuweaver_mcp_default_lifetime', DEFAULT_LIFETIME );
+	if ( false === $value || 0 === $value || '0' === $value ) {
+		return null;
+	}
+	if ( ! is_numeric( $value ) || (int) $value <= 0 ) {
+		return DEFAULT_LIFETIME;
+	}
+	return max( MIN_LIFETIME, min( MAX_LIFETIME, (int) $value ) );
+}
+
+/**
+ * Default lifetime when the option has never been saved. When disabled, the incoming default is returned
+ * unchanged, so IndieAuth's own default applies.
+ *
+ * @param mixed $default Default passed by get_option.
+ * @return mixed
+ */
+function default_lifetime( $default = false ) {
+	$value = configured_default_lifetime();
+	return null === $value ? $default : $value;
 }
 
 /**
@@ -188,7 +250,7 @@ function build_client_document() {
 		'client_id'     => requested_client_url(),
 		'client_name'   => 'WordPress MCP server',
 		'client_uri'    => home_url( '/' ),
-		'redirect_uris' => array( REDIRECT_URI ),
+		'redirect_uris' => array( redirect_uri() ),
 	);
 	/**
 	 * Filters the client document.
