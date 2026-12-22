@@ -29,6 +29,8 @@ jobs:
           else
             node scripts/plugin-check.mjs --base HEAD
           fi
+      - name: Bundle manifest is valid and bundle-data.php is in sync
+        run: node scripts/bundle.mjs check
       # php is preinstalled on ubuntu-latest runners
       - name: Plugin PHP lint and tests
         run: |
