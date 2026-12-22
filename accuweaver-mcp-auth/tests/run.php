@@ -11,8 +11,9 @@ namespace {
 	$GLOBALS['opts']     = array();
 	$GLOBALS['current']  = '';
 	$GLOBALS['filters']  = array();
+	$GLOBALS['hooks']    = array();
 	function add_action() {}
-	function add_filter() {}
+	function add_filter( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function register_activation_hook() {}
 	function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . $p; }
 	function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
@@ -73,6 +74,28 @@ namespace {
 	foreach ( array( 0, false, '0' ) as $off ) {
 		$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = $off;
 		check( 'disabled default (' . var_export( $off, true ) . ') passes IndieAuth default through', M\default_lifetime( 1209600 ) === 1209600 && null === M\configured_default_lifetime() );
+	}
+	unset( $GLOBALS['filters']['accuweaver_mcp_default_lifetime'] );
+	// Default option filter priority: a competing priority-10 callback (what register_setting() adds) must not win.
+	M\boot();
+	$competing = function ( $d ) { return 1209600; };
+	$GLOBALS['hooks']['default_option_indieauth_expires_in'][10][] = $competing;
+	function run_default_option( $start ) {
+		$cbs = $GLOBALS['hooks']['default_option_indieauth_expires_in'];
+		ksort( $cbs );
+		$v = $start;
+		foreach ( $cbs as $list ) {
+			foreach ( $list as $cb ) { $v = $cb( $v ); }
+		}
+		return $v;
+	}
+	check( 'default_option plugin filter runs after priority 10', isset( $GLOBALS['hooks']['default_option_indieauth_expires_in'][20] ) && ! isset( $GLOBALS['hooks']['default_option_indieauth_expires_in'][10][1] ) );
+	check( 'plugin default wins over competing priority-10 default', run_default_option( false ) === 14400 );
+	$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = 7200;
+	check( 'filtered default wins over competing priority-10 default', run_default_option( false ) === 7200 );
+	foreach ( array( 0, false ) as $off ) {
+		$GLOBALS['filters']['accuweaver_mcp_default_lifetime'] = $off;
+		check( 'disabled default (' . var_export( $off, true ) . ') yields the competing value', run_default_option( false ) === 1209600 );
 	}
 	unset( $GLOBALS['filters']['accuweaver_mcp_default_lifetime'] );
 	// Redirect port filter.

@@ -10,7 +10,7 @@ WordPress companion plugin for the login of [wordpress-mcp-server](https://githu
 ## Install
 
 1. Download [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) (always the latest release), or a versioned `accuweaver-mcp-auth-X.Y.Z.zip` from the [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases).
-2. In wp-admin, go to Plugins > Add New > Upload Plugin, choose the zip, and activate it. To update, upload the new zip and choose "Replace current with uploaded".
+2. In wp-admin, go to Plugins > Add New > Upload Plugin, choose the zip, and activate it. To update, upload the new zip and choose "Replace current with uploaded". Installing by copying files with preserved timestamps (`rsync -a`, `tar`, `docker cp`) onto a server with opcache timestamp validation can keep serving the old code, because the release zip stores fixed file times; the WordPress upload installer is not affected, and in the copy case touch the files or reset opcache.
 
 ## Contract with wordpress-mcp-server
 

@@ -23,6 +23,7 @@ Companion plugin for the WordPress MCP server's IndieAuth login. Requires the In
 = 0.2.2 =
 * Adds the filter `accuweaver_mcp_redirect_port` to change the loopback redirect port (integer 1024 to 65535, default 53682, invalid values fall back). The client document and the redirect-note check use the same value. The MCP server's WP_OAUTH_REDIRECT_PORT must match.
 * Adds the filter `accuweaver_mcp_default_lifetime` to replace the 4-hour default token lifetime, or disable it (0 or false) so IndieAuth's 14-day default applies. Documents that the default applies to every IndieAuth client on the site.
+* Registers the default-lifetime fallback at `default_option` priority 20, after the priority-10 default that IndieAuth's `register_setting()` adds on `init`. Before, the unset-option fallback (4 hours or the filtered value) was replaced by IndieAuth's 14 days at runtime; only activation seeding worked.
 = 0.2.1 =
 * Declares IndieAuth as a required plugin (`Requires Plugins: indieauth`, WordPress 6.5+). WordPress now blocks activating this plugin without IndieAuth and stops IndieAuth being deactivated or deleted while this plugin is active, so the MCP plugin cannot run, or be kept, without IndieAuth. The "IndieAuth missing" admin notice stays as a fallback for older WordPress.
 = 0.2.0 =

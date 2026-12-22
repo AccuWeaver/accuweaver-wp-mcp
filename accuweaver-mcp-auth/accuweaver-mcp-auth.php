@@ -138,7 +138,9 @@ function boot() {
 		return;
 	}
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
-	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime' );
+	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
+	// which would otherwise replace our value with IndieAuth's 14-day default. Run after it.
+	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime', 20 );
 	add_filter( 'option_indieauth_expires_in', __NAMESPACE__ . '\clamp_lifetime' );
 	add_filter( 'indieauth_allowed_caps', __NAMESPACE__ . '\allowed_caps', 10, 2 );
 	add_action( 'wp_logout', __NAMESPACE__ . '\revoke_on_logout', 10, 1 );
