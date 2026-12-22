@@ -1,0 +1,20 @@
+{
+  "name": "accuweaver-mcp-auth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WordPress companion plugin for the WordPress MCP server login via IndieAuth",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "plugin:bump": "node scripts/plugin-release.mjs",
+    "plugin:zip": "node scripts/plugin-zip.mjs",
+    "plugin:check": "node scripts/plugin-check.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.9"
+  },
+  "license": "MIT"
+}

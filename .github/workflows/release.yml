@@ -1,0 +1,62 @@
+name: Release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Tag matches plugin version and changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version="${TAG#v}"
+          header="$(sed -nE 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*([^[:space:]]+).*/\1/p' accuweaver-mcp-auth/accuweaver-mcp-auth.php | head -n1)"
+          stable="$(sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p' accuweaver-mcp-auth/readme.txt | head -n1)"
+          [ "$header" = "$version" ] || { echo "Version header ($header) does not match tag ($TAG)"; exit 1; }
+          [ "$stable" = "$version" ] || { echo "Stable tag ($stable) does not match tag ($TAG)"; exit 1; }
+          grep -qxF "= $version =" accuweaver-mcp-auth/readme.txt || { echo "readme.txt has no changelog entry for $version"; exit 1; }
+      # php is preinstalled on ubuntu-latest runners
+      - name: Plugin PHP lint and tests
+        run: |
+          php -l accuweaver-mcp-auth/accuweaver-mcp-auth.php
+          php accuweaver-mcp-auth/tests/run.php
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build zip and release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version="${TAG#v}"
+          npm run plugin:zip
+          cp "dist/accuweaver-mcp-auth-$version.zip" dist/accuweaver-mcp-auth.zip
+          # Changelog block for this version: lines after "= X.Y.Z =" up to the next "= " heading.
+          awk -v h="= $version =" '$0 == h {on=1; next} on && /^= / {exit} on' accuweaver-mcp-auth/readme.txt > dist/notes.md
+          [ -s dist/notes.md ] || { echo "Empty release notes"; exit 1; }
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          gh release create "$TAG" \
+            "dist/accuweaver-mcp-auth-$version.zip" \
+            "dist/accuweaver-mcp-auth.zip" \
+            --title "$TAG" --notes-file dist/notes.md --verify-tag
