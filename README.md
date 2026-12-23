@@ -83,7 +83,7 @@ add_filter( 'accuweaver_mcp_default_lifetime', fn() => 12 * HOUR_IN_SECONDS );
 add_filter( 'accuweaver_mcp_default_lifetime', '__return_zero' );
 ```
 
-The MCP client refreshes only after a 401, and each refresh issues a new refresh token. The **refresh token idle limit** is 30 days by default, adjustable from 1 to 90 days in Settings > MCP Setup (option `accuweaver_mcp_refresh_days`). It renews on every refresh, so it limits idle time, not total session length. It works only with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later (function `\IndieAuth\indieauth_get_refresh_lifetime()`); with stock IndieAuth 5.1.0 or an older AccuWeaver build a refresh token lasts the access lifetime plus 5 minutes (`expires_in + 300`, 4 h 5 min at the 14400 default), and the setting is shown disabled. A value saved in the IndieAuth option `indieauth_refresh_expires_in` takes precedence over the plugin setting. On real sites, set an access lifetime of 8 hours: `wp option update indieauth_expires_in 28800`.
+The MCP client refreshes only after a 401, and each refresh issues a new refresh token. The **refresh token idle limit** is 30 days by default, adjustable from 1 to 90 days in Settings > MCP Setup (option `accuweaver_mcp_refresh_days`). It renews on every refresh, so it limits idle time, not total session length. It works only with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later, 5.1.0.3 for the 90 day cap and the field lock (function `\IndieAuth\indieauth_get_refresh_lifetime()`); with stock IndieAuth 5.1.0 or an older AccuWeaver build a refresh token lasts the access lifetime plus 5 minutes (`expires_in + 300`, 4 h 5 min at the 14400 default), and the setting is shown disabled. The plugin setting is the only knob: this plugin filters `indieauth_refresh_expires_in` (priority 20) and a value saved in the IndieAuth option of that name, or on Settings > IndieAuth (where the field is locked), is ignored. IndieAuth keeps the result between `expires_in + 300` and 90 days. On real sites, set an access lifetime of 8 hours: `wp option update indieauth_expires_in 28800`.
 
 Saving a value in Settings > IndieAuth (or `wp option update indieauth_expires_in <seconds>`) also overrides the default. Activation seeds the option with the default unless the filter disables it.
 
@@ -139,7 +139,7 @@ Also shipped in the plugin as `THIRD-PARTY-NOTICES.txt`; each component keeps it
 | automattic/jetpack-autoloader | 6.0.4 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/automattic/jetpack-autoloader/` |
 | wordpress/php-mcp-schema | 0.2.0 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/wordpress/php-mcp-schema/` |
 | Composer runtime | n/a | MIT | `lib/mcp-adapter/vendor/composer/` |
-| IndieAuth (AccuWeaver fork) | 5.1.0.2-accuweaver | MIT | `lib/indieauth/` |
+| IndieAuth (AccuWeaver fork) | 5.1.0.3-accuweaver | MIT | `lib/indieauth/` |
 | php-mf2 (inside IndieAuth) | n/a | CC0 | `lib/indieauth/lib/mf2/` |
 
 All are GPL-2.0-compatible.

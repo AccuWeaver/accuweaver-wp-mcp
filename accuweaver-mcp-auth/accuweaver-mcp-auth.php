@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver MCP
  * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -159,8 +159,11 @@ function boot() {
 	// which would otherwise replace our value with IndieAuth's 14-day default. Run after it.
 	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime', 20 );
 	add_filter( 'option_indieauth_expires_in', __NAMESPACE__ . '\clamp_lifetime' );
-	// Same priority reason. Only a build with indieauth_get_refresh_lifetime() reads this option.
-	add_filter( 'default_option_indieauth_refresh_expires_in', __NAMESPACE__ . '\default_refresh_expires_in', 20 );
+	// The refresh idle limit of this plugin is the only one in effect: it replaces the IndieAuth option (a saved
+	// value is ignored), then IndieAuth applies its floor and 90 day cap. Another plugin can still win by filtering
+	// at a priority above 20. Only a build with indieauth_get_refresh_lifetime() runs this filter.
+	add_filter( 'indieauth_refresh_expires_in', __NAMESPACE__ . '\managed_refresh_expires_in', 20, 2 );
+	add_filter( 'indieauth_refresh_expires_in_managed', __NAMESPACE__ . '\refresh_managed_message' );
 	add_filter( 'indieauth_allowed_caps', __NAMESPACE__ . '\allowed_caps', 10, 2 );
 	add_action( 'wp_logout', __NAMESPACE__ . '\revoke_on_logout', 10, 1 );
 	add_action( 'login_head', __NAMESPACE__ . '\redirect_note_styles' );

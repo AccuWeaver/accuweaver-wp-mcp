@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.0
+Stable tag: 0.6.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,14 +42,19 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * automattic/jetpack-autoloader 6.0.4: GPL-2.0-or-later (lib/mcp-adapter/vendor/automattic/jetpack-autoloader/LICENSE.txt)
 * wordpress/php-mcp-schema 0.2.0: GPL-2.0-or-later (lib/mcp-adapter/vendor/wordpress/php-mcp-schema/LICENSE.md)
 * Composer runtime: MIT (lib/mcp-adapter/vendor/composer/LICENSE)
-* IndieAuth, AccuWeaver fork 5.1.0.2-accuweaver: MIT (lib/indieauth/LICENSE.md)
+* IndieAuth, AccuWeaver fork 5.1.0.3-accuweaver: MIT (lib/indieauth/LICENSE.md)
 * php-mf2 (inside IndieAuth): CC0 (lib/indieauth/lib/mf2/LICENSE.md)
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.1 =
+* Bundled IndieAuth is now 5.1.0.3-accuweaver. It caps the refresh token lifetime at 90 days (when saved and when read; the access lifetime plus 5 minutes still wins if it is longer) and lets this plugin lock the IndieAuth settings field.
+* Behavior change: the "Refresh token idle limit (days)" setting of this plugin is now the only one in effect. A value saved in Settings > IndieAuth (`indieauth_refresh_expires_in`) is ignored, not deleted; the IndieAuth field is disabled and says so, and the next save of that page resets it to 0. Another plugin can still override by filtering `indieauth_refresh_expires_in` at a priority above 20. Tokens already issued keep their expiry; the new value applies to new refresh tokens.
+* The IndieAuth notice now depends on whether the installed IndieAuth supports the refresh limit, not on its version string. Without support it says the setting has no effect; an older build that supports it gets a note about the 90 day cap and the field lock.
+* bundle.json pins the 5.1.0.3-accuweaver zip (built locally from the pinned commit). Nothing is released yet, so its release URL does not resolve until that release is published.
 = 0.6.0 =
 * Bundles the AccuWeaver build of IndieAuth (5.1.0.2-accuweaver, MIT, pinned commit in lib/indieauth/VERSION.txt), so this one plugin works without the standalone IndieAuth plugin. The `Requires Plugins: indieauth` header is removed. A standalone IndieAuth plugin, when active, is used instead of the bundled copy whatever its version; the plugin only tells you which copy is in use.
-* New setting "Refresh token idle limit (days)" in Settings > MCP Setup: default 30 days, 1 to 90. Before, a refresh token lasted the access lifetime plus 5 minutes (4 h 5 min at the default), so a longer gap forced a browser sign-in. The setting only works with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later, and is shown disabled otherwise.
+* New setting "Refresh token idle limit (days)" in Settings > MCP Setup: default 30 days, 1 to 90. Before, a refresh token lasted the access lifetime plus 5 minutes (4 h 5 min at the default), so a longer gap forced a browser sign-in. The setting only works with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later (5.1.0.3 also caps it at 90 days), and is shown disabled otherwise.
 * Activation and deactivation run IndieAuth's own activation and deactivation only when the bundled copy is in use. A missing IndieAuth cleanup cron event is re-created.
 * Settings > MCP Setup shows the IndieAuth source and version and the refresh idle limit. The page no longer offers the optional IndieAuth build download.
 * Third-party notices list IndieAuth (MIT) and php-mf2 (CC0).

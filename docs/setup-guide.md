@@ -73,7 +73,7 @@ curl -s https://example.com/wp-json/accuweaver-mcp/v1/client
 
 | Row | What it should show |
 | --- | --- |
-| IndieAuth source | `Bundled with this plugin (5.1.0.2-accuweaver)` (or the installed plugin, if you run one) |
+| IndieAuth source | `Bundled with this plugin (5.1.0.3-accuweaver)` (or the installed plugin, if you run one) |
 | Client document URL (client_id) | `https://example.com/wp-json/accuweaver-mcp/v1/client`, with your site name |
 | Redirect URI | `http://127.0.0.1:53682/callback` |
 | Token lifetime | `4 hours (14400 s)` with the source, such as "default of this plugin" |

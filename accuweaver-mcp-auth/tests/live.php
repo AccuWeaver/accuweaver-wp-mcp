@@ -238,9 +238,27 @@ try {
 	if ( function_exists( 'IndieAuth\\indieauth_get_refresh_lifetime' ) ) {
 		$saved = get_option( 'indieauth_refresh_expires_in', null );
 		delete_option( 'indieauth_refresh_expires_in' );
+		$saved_days = get_option( 'accuweaver_mcp_refresh_days', null );
 		live_check( 'refresh lifetime default for 14400 is 2592000', 2592000 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		// A saved IndieAuth option no longer shadows the plugin setting.
 		update_option( 'indieauth_refresh_expires_in', 60 );
-		live_check( 'refresh lifetime floor holds (14400 + 300)', 14700 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		live_check( 'saved IndieAuth option 60 is ignored', 2592000 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		update_option( 'indieauth_refresh_expires_in', 1000000000 );
+		live_check( 'saved IndieAuth option 1000000000 is ignored', 2592000 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		update_option( 'accuweaver_mcp_refresh_days', 90 );
+		live_check( 'setting of 90 days gives 7776000', 7776000 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		live_check( 'floor holds against a huge access lifetime (8000000 + 300)', 8000300 === \IndieAuth\indieauth_get_refresh_lifetime( 8000000 ) );
+		if ( class_exists( 'IndieAuth\\WP_Admin\\Settings_Fields' ) ) {
+			ob_start();
+			\IndieAuth\WP_Admin\Settings_Fields::render_refresh_expires_in_field();
+			$field = ob_get_clean();
+			live_check( 'IndieAuth settings field is disabled and managed', false !== strpos( $field, 'id="indieauth_refresh_expires_in"' ) && false !== strpos( $field, 'disabled' ) && false !== strpos( $field, 'Managed by AccuWeaver MCP' ) );
+		}
+		if ( null === $saved_days || false === $saved_days ) {
+			delete_option( 'accuweaver_mcp_refresh_days' );
+		} else {
+			update_option( 'accuweaver_mcp_refresh_days', $saved_days );
+		}
 		delete_option( 'indieauth_refresh_expires_in' );
 		if ( null !== $saved && false !== $saved ) {
 			update_option( 'indieauth_refresh_expires_in', $saved );

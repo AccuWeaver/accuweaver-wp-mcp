@@ -325,14 +325,28 @@ function register_refresh_days_setting() {
 	);
 }
 /**
- * Value for indieauth_refresh_expires_in when it has never been saved: the setting in seconds. A build that
- * reads the option never lets it fall below the access lifetime plus 5 minutes.
+ * Filter callback for indieauth_refresh_expires_in: the setting of this plugin in seconds, whatever was saved in the
+ * IndieAuth option. IndieAuth then keeps the result between the access lifetime plus 5 minutes and 90 days.
  *
- * @param mixed $default Default passed by get_option (unused).
+ * @param mixed $value      Value so far (ignored).
+ * @param int   $expires_in Access token lifetime (unused).
  * @return int
  */
-function default_refresh_expires_in( $default = false ) {
+function managed_refresh_expires_in( $value = 0, $expires_in = 0 ) {
 	return refresh_days() * DAY_IN_SECONDS;
+}
+/**
+ * Filter callback for indieauth_refresh_expires_in_managed: locks the IndieAuth settings field and says why.
+ *
+ * @param string|false $message Message so far (ignored).
+ * @return string
+ */
+function refresh_managed_message( $message = false ) {
+	return sprintf(
+		/* translators: %d: refresh idle limit in days */
+		__( 'Managed by AccuWeaver MCP: set under Settings, MCP Setup (currently %d days). A value saved here is ignored.', 'accuweaver-mcp-auth' ),
+		refresh_days()
+	);
 }
 /**
  * Hint that an authorize request already went through a fresh sign-in: expiry.hmac. It grants nothing else.

@@ -203,31 +203,36 @@ function indieauth_source_text( array $info ) {
  * Where the refresh token idle limit comes from, and its value.
  *
  * @param bool        $supported  Whether the active IndieAuth has indieauth_get_refresh_lifetime().
- * @param string|null $saved      Saved indieauth_refresh_expires_in, or null when never saved.
  * @param int         $days       The plugin setting in days.
  * @param int|null    $effective  Effective refresh lifetime in seconds (supported builds only).
  * @return string
  */
-function refresh_limit_text( $supported, $saved, $days, $effective ) {
+function refresh_limit_text( $supported, $days, $effective ) {
 	if ( ! $supported ) {
 		return __( 'Not supported by the active IndieAuth: a refresh token lasts the access token lifetime plus 5 minutes', 'accuweaver-mcp-auth' );
 	}
 	$seconds = null === $effective ? (int) $days * DAY_IN_SECONDS : (int) $effective;
-	$source  = null !== $saved && (int) $saved > 0 ? __( 'saved option (indieauth_refresh_expires_in)', 'accuweaver-mcp-auth' ) : __( 'setting of this plugin', 'accuweaver-mcp-auth' );
-	return format_seconds( $seconds ) . ', ' . $source;
+	return format_seconds( $seconds ) . ', ' . __( 'setting of this plugin', 'accuweaver-mcp-auth' );
 }
 /**
  * The refresh days input, shown disabled with an explanation when the active IndieAuth ignores the setting.
  *
  * @param int  $days      Current value.
  * @param bool $supported Whether the active IndieAuth has indieauth_get_refresh_lifetime().
+ * @param mixed $saved    Saved indieauth_refresh_expires_in (ignored by this plugin), or null when never saved.
  * @return string HTML, escaped.
  */
-function refresh_days_field_html( $days, $supported ) {
+function refresh_days_field_html( $days, $supported, $saved = null ) {
 	$html = '<input type="number" class="small-text" min="' . (int) MIN_REFRESH_DAYS . '" max="' . (int) MAX_REFRESH_DAYS . '" step="1" name="' . esc_attr( REFRESH_DAYS_OPT ) . '" value="' . esc_attr( (string) (int) $days ) . '"' . ( $supported ? '' : ' disabled' ) . '>';
 	$html .= '<p class="description">' . esc_html__( 'How long an MCP client may stay idle before it must sign in again in the browser (1 to 90 days, default 30). The limit renews each time the client refreshes its token, so it is an idle limit, not a session limit.', 'accuweaver-mcp-auth' ) . '</p>';
 	if ( ! $supported ) {
-		$html .= '<p class="description">' . esc_html__( 'This setting is inactive: the IndieAuth plugin in use does not support it. Deactivate the IndieAuth plugin to use the bundled copy, or install the AccuWeaver build 5.1.0.2 or later.', 'accuweaver-mcp-auth' ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'This setting is inactive: the IndieAuth plugin in use does not support it. Deactivate the IndieAuth plugin to use the bundled copy, or install the AccuWeaver build 5.1.0.3 or later.', 'accuweaver-mcp-auth' ) . '</p>';
+	} elseif ( null !== $saved && (int) $saved > 0 ) {
+		$html .= '<p class="description">' . esc_html( sprintf(
+			/* translators: %d: seconds saved in the IndieAuth setting */
+			__( 'A saved IndieAuth value of %d seconds is ignored.', 'accuweaver-mcp-auth' ),
+			(int) $saved
+		) ) . '</p>';
 	}
 	return $html;
 }
@@ -323,7 +328,7 @@ function render_setup_page() {
 		'<input type="hidden" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="0"><label><input type="checkbox" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="1"' . checked( force_reauth_enabled(), true, false ) . '> '
 		. esc_html__( 'MCP clients must sign in to WordPress again on every authorization, even if this browser is already signed in.', 'accuweaver-mcp-auth' ) . '</label>'
 	);
-	setup_row( __( 'Refresh token idle limit (days)', 'accuweaver-mcp-auth' ), refresh_days_field_html( refresh_days(), $src['refresh_supported'] ) );
+	setup_row( __( 'Refresh token idle limit (days)', 'accuweaver-mcp-auth' ), refresh_days_field_html( refresh_days(), $src['refresh_supported'], get_option( 'indieauth_refresh_expires_in', null ) ) );
 	echo '</tbody></table>';
 	submit_button();
 	echo '</form>';

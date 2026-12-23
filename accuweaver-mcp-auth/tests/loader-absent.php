@@ -22,8 +22,8 @@ namespace {
 	$stub = $dir . '/indieauth.php';
 	file_put_contents(
 		$stub,
-		"<?php\n/**\n * Version: 5.1.0.2-accuweaver\n */\nnamespace IndieAuth;\n\$GLOBALS['loads']++;\n"
-		. "define( 'INDIEAUTH_PLUGIN_VERSION', '5.1.0.2-accuweaver' );\n"
+		"<?php\n/**\n * Version: 5.1.0.3-accuweaver\n */\nnamespace IndieAuth;\n\$GLOBALS['loads']++;\n"
+		. "define( 'INDIEAUTH_PLUGIN_VERSION', '5.1.0.3-accuweaver' );\n"
 		. "class IndieAuth {\n\tpublic static function activation() { \$GLOBALS['calls'][] = 'activation'; }\n\tpublic static function deactivation() { \$GLOBALS['calls'][] = 'deactivation'; }\n\tpublic static function schedule() { \$GLOBALS['calls'][] = 'schedule'; }\n}\n"
 		. "function indieauth_get_refresh_lifetime( \$e ) { return \$e + 300; }\n"
 	);
@@ -37,7 +37,7 @@ namespace {
 	check( 'absent: a second call does not load again and stays bundled', M\SOURCE_BUNDLED === M\load_bundled_indieauth( $stub ) && 1 === $GLOBALS['loads'] );
 	check( 'absent: loader hooks the cron self-heal on init', isset( $GLOBALS['hooks']['init'][10] ) );
 	$info = M\indieauth_source();
-	check( 'absent: source info shows bundled, versions and refresh support', M\SOURCE_BUNDLED === $info['source'] && '5.1.0.2-accuweaver' === $info['version'] && '' !== $info['bundled_version'] && true === $info['refresh_supported'] );
+	check( 'absent: source info shows bundled, versions and refresh support', M\SOURCE_BUNDLED === $info['source'] && '5.1.0.3-accuweaver' === $info['version'] && '' !== $info['bundled_version'] && true === $info['refresh_supported'] );
 	M\activate_bundled_indieauth();
 	check( 'absent: bundled activation calls IndieAuth activation', array( 'activation' ) === $GLOBALS['calls'] );
 	M\deactivate_bundled_indieauth();
