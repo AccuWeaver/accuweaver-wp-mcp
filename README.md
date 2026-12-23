@@ -27,7 +27,7 @@ Optional: the AccuWeaver IndieAuth build is an unofficial development build of I
 - This option will be removed once an upstream IndieAuth release includes the fixes.
 
 ## Remote MCP endpoint and tools
-The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-mcp-auth/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the rest of this plugin is MIT. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
+The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-mcp-auth/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the plugin as distributed is therefore GPL-2.0-or-later, and AccuWeaver's own files may remain MIT-licensed within that combined work. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
 
 Tool names carry the prefix `accuweaver-` (the adapter names a tool after its ability, `accuweaver/get-users`), so they differ from the local server's bare names:
 
@@ -125,4 +125,17 @@ Moved from `roboweaver/wordpress-mcp-server` at commit 2a3b7f6 (`wordpress-plugi
 
 ## License
 
-MIT, see `LICENSE`.
+GPL-2.0-or-later (the plugin bundles a GPL-2.0-or-later adapter); AccuWeaver's own files may remain MIT-licensed within the combined work. See `LICENSE` and the third-party notices below.
+
+## Third-party notices
+Also shipped in the plugin as `THIRD-PARTY-NOTICES.txt`; each component keeps its license file.
+
+| Component | Version | License | Path |
+|---|---|---|---|
+| WordPress mcp-adapter | 0.7.4 | GPL-2.0-or-later | `lib/mcp-adapter/` |
+| automattic/jetpack-autoloader | 6.0.4 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/automattic/jetpack-autoloader/` |
+| wordpress/php-mcp-schema | 0.2.0 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/wordpress/php-mcp-schema/` |
+| Composer runtime | n/a | MIT | `lib/mcp-adapter/vendor/composer/` |
+| IndieAuth (AccuWeaver fork) | placeholder | MIT | to be bundled in a later phase |
+
+All are GPL-2.0-compatible.

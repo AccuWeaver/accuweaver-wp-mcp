@@ -16,5 +16,5 @@
   "devDependencies": {
     "vitest": "^4.1.9"
   },
-  "license": "MIT"
+  "license": "GPL-2.0-or-later"
 }

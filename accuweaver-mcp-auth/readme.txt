@@ -3,7 +3,8 @@ Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
 Stable tag: 0.5.0
-License: MIT
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Remote MCP server for WordPress (17 tools for users, posts, comments and categories) signed in with IndieAuth, and the companion for the WordPress MCP server's IndieAuth login. Requires the IndieAuth plugin (5.1.0 or later). Works with wordpress-mcp-server; default redirect port 53682.
 
@@ -15,7 +16,7 @@ Remote MCP server for WordPress (17 tools for users, posts, comments and categor
 * On WordPress logout, deletes the user's access tokens, refresh tokens and unused authorization codes issued to MCP clients (including the post-based token storage of newer IndieAuth builds). Other IndieAuth clients keep their tokens. A token counts as MCP when its client_id equals this plugin's client URL, or has the same path on any host (the client document echoes the request host), or is listed in the option. MCP clients are this plugin's client URL under every allowed host (home, site and option hosts) plus the option `accuweaver_mcp_client_ids` (comma list) and the filter `accuweaver_mcp_client_ids`.
 * Serves protected resource metadata (RFC 9728) for the MCP endpoint at /.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp and /wp-json/accuweaver-mcp/v1/resource-metadata, and adds a `WWW-Authenticate: Bearer resource_metadata=...` challenge to every 401 on the MCP endpoint, so MCP clients such as Kiro can sign in natively with OAuth.
 * Serves 17 WordPress tools as a remote MCP server at POST /wp-json/accuweaver-mcp/v1/mcp (the same URL as the 0.4.0 preview), built on the vendored WordPress mcp-adapter v0.7.4. Tool names carry the prefix `accuweaver-`: accuweaver-get-users, accuweaver-get-user, accuweaver-create-user, accuweaver-update-user, accuweaver-delete-user, accuweaver-list-posts, accuweaver-get-post, accuweaver-create-post, accuweaver-update-post, accuweaver-delete-post, accuweaver-get-comments, accuweaver-create-comment, accuweaver-list-categories, accuweaver-get-category, accuweaver-create-category, accuweaver-update-category, accuweaver-delete-category. It needs WordPress 6.9 or later (Abilities API); on older versions no tools are offered and an admin notice says so. It accepts tokens of MCP clients only. Each call needs the read scope plus create, update or delete as the tool requires, and the user-management tools also need the opt-in `users` scope (add "users" to the MCP client's oauthScopes and sign in again). A missing scope gives 403 with a `WWW-Authenticate` insufficient_scope challenge; the WordPress user's own capabilities still apply. The adapter keeps MCP sessions (Mcp-Session-Id) in user meta, at most 32 per user, one day idle. delete-user, delete-category and delete-post with force are disabled until the site returns true from the filter `accuweaver_mcp_allow_destructive`. Moving a post to the Trash needs no filter.
-* License note: the vendored adapter in lib/mcp-adapter/ is GPL-2.0-or-later (see its LICENSE.md and VERSION.txt for the version and download checksum); the rest of this plugin is MIT. A separately installed MCP Adapter plugin is used instead of the vendored copy when present, and the adapter's own default server is turned off.
+* License note: the vendored adapter in lib/mcp-adapter/ is GPL-2.0-or-later (see its LICENSE.md and VERSION.txt for the version and download checksum); the plugin as distributed is GPL-2.0-or-later, and AccuWeaver's own files may remain MIT-licensed within that combined work (see license.txt). A separately installed MCP Adapter plugin is used instead of the vendored copy when present, and the adapter's own default server is turned off.
 * Forces a fresh WordPress sign-in on every MCP client authorization (Reauthenticate in the MCP client), even when the browser is signed in. Turn it off in Settings > MCP Setup or with the filter `accuweaver_mcp_force_reauth`.
 * For MCP clients, also accepts a loopback redirect URI on any port from 1024 (http, 127.0.0.1 or localhost, path /callback or /oauth/callback).
 * Shows an admin notice and does nothing else while IndieAuth is inactive.
@@ -35,10 +36,18 @@ Optional: the AccuWeaver IndieAuth build is an unofficial development build of I
 * Turn off auto-updates for IndieAuth while using it.
 * Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again.
 * This option will be removed once an upstream IndieAuth release includes the fixes.
+== Third-party notices ==
+Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-compatible.
+* WordPress mcp-adapter 0.7.4: GPL-2.0-or-later (lib/mcp-adapter/LICENSE.md)
+* automattic/jetpack-autoloader 6.0.4: GPL-2.0-or-later (lib/mcp-adapter/vendor/automattic/jetpack-autoloader/LICENSE.txt)
+* wordpress/php-mcp-schema 0.2.0: GPL-2.0-or-later (lib/mcp-adapter/vendor/wordpress/php-mcp-schema/LICENSE.md)
+* Composer runtime: MIT (lib/mcp-adapter/vendor/composer/LICENSE)
+* IndieAuth, AccuWeaver fork: MIT, placeholder, to be bundled in a later phase
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.5.0 =
+* License is now GPL-2.0-or-later because the vendored mcp-adapter is GPL-2.0-or-later. AccuWeaver's own files may remain MIT-licensed within the combined work. Adds license.txt and THIRD-PARTY-NOTICES.txt.
 * Serves 17 WordPress tools (users, posts, comments, categories) over MCP at the existing endpoint URL, using the vendored WordPress mcp-adapter v0.7.4. This replaces the earlier preview endpoint with its single `whoami` tool. Tool names carry the prefix `accuweaver-`. Needs WordPress 6.9 or later for the tools.
 * Fix: logging out of WordPress now revokes the MCP access and refresh tokens stored as posts by newer IndieAuth builds. Before, only user-meta tokens were removed, so those tokens survived logout.
 * Adds the auth API `mcp_authorize( $scopes )` (API version 1) with a 403 `insufficient_scope` result and the matching `WWW-Authenticate: Bearer error="insufficient_scope", scope="...", resource_metadata="..."` challenge. The 401 challenge is unchanged.

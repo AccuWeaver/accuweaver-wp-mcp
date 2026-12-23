@@ -1,0 +1,26 @@
+Third-party notices for AccuWeaver MCP (accuweaver-mcp-auth)
+
+The plugin as distributed is licensed GPL-2.0-or-later (see license.txt). Every license below is GPL-2.0-compatible. No incompatible license is bundled.
+
+Bundled components
+
+1. WordPress MCP Adapter v0.7.4 (wordpress/mcp-adapter)
+   Path: lib/mcp-adapter/ (release zip, sha256 in lib/mcp-adapter/VERSION.txt)
+   License: GPL-2.0-or-later. License file: lib/mcp-adapter/LICENSE.md
+   Source: https://github.com/WordPress/mcp-adapter
+
+2. automattic/jetpack-autoloader v6.0.4
+   Path: lib/mcp-adapter/vendor/automattic/jetpack-autoloader/ (and lib/mcp-adapter/vendor/jetpack-autoloader/)
+   License: GPL-2.0-or-later. License file: lib/mcp-adapter/vendor/automattic/jetpack-autoloader/LICENSE.txt
+
+3. wordpress/php-mcp-schema v0.2.0
+   Path: lib/mcp-adapter/vendor/wordpress/php-mcp-schema/
+   License: GPL-2.0-or-later. License file: lib/mcp-adapter/vendor/wordpress/php-mcp-schema/LICENSE.md
+
+4. Composer runtime (ClassLoader, InstalledVersions, generated autoload files)
+   Path: lib/mcp-adapter/vendor/composer/
+   License: MIT (Nils Adermann, Jordi Boggiano). License file: lib/mcp-adapter/vendor/composer/LICENSE
+
+Placeholder (not bundled yet)
+
+5. IndieAuth, AccuWeaver fork. License: MIT. To be bundled in a later phase; today it is a required separate plugin (Requires Plugins: indieauth). Its version and license file will be listed here when it is bundled.
