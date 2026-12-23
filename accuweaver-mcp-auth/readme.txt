@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: MIT
 
 Companion plugin for the WordPress MCP server's IndieAuth login. Requires the IndieAuth plugin (5.1.0 or later). Works with wordpress-mcp-server; default redirect port 53682.
@@ -21,8 +21,8 @@ Companion plugin for the WordPress MCP server's IndieAuth login. Requires the In
 Install in this order:
 1. IndieAuth: installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
 2. accuweaver-mcp-auth (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
-3. The MCP server on your computer (Node 20+): configure it with the snippet from Settings > MCP Setup.
-The release page https://github.com/roboweaver/accuweaver-mcp-auth/releases has all three downloads and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, a config snippet and the download links.
+3. The MCP server on your computer (Node 20+): add the config snippet from Settings > MCP Setup; it runs the pinned release with npx. The snippet uses "command": "npx" and "args": ["-y", "https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz"]. To log in from a terminal, run: npx -y https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz login (with the same WP_SITE_URL and WP_OAUTH_CLIENT_ID). If your MCP client cannot find npx, use its absolute path as the command (which npx). Always use the full release URL: the name wordpress-mcp-server on the npm registry belongs to an unrelated package, so never run npx wordpress-mcp-server or npm i wordpress-mcp-server.
+The release page https://github.com/roboweaver/accuweaver-mcp-auth/releases has the plugin zip, the optional IndieAuth build and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, a config snippet and the download links.
 = Optional: the AccuWeaver IndieAuth build =
 Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). Use it only to test those fixes.
 * It shows the user's name on the consent screen and a softer loopback notice.
@@ -34,6 +34,10 @@ Optional: the AccuWeaver IndieAuth build is an unofficial development build of I
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 
+= 0.3.1 =
+* The MCP Setup page, README and release notes now install the MCP server with npx: the config snippet uses `"command": "npx"` with the pinned MCP server 2.0.1 `.tgz` release URL, and the page shows the `login` command in the same form plus a note about using the absolute npx path. Nothing to unpack.
+* Pins the MCP server 2.0.1 `.tgz` in bundle.json. The release page no longer mirrors the MCP server; it still mirrors the IndieAuth zip.
+* The docs warn never to run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server` by bare name: that npm registry name belongs to an unrelated package.
 = 0.3.0 =
 * Adds Settings > MCP Setup: a read-only page (capability manage_options, no remote requests on page load) with the IndieAuth status (installed, active, version, official or AccuWeaver build), the client document URL, the redirect URI and port, the token lifetime and its source, an MCP config snippet with a copy button, and the install steps and download links.
 * Adds a pinned bundle manifest (bundle.json) with the MCP server 2.0.0 tarball and the AccuWeaver IndieAuth 5.1.0.1-accuweaver zip, each with its sha256. The release workflow checks the URLs and hashes, and publishes one release page with this plugin zip, copies of both downloads with sha256 files, and the install order.

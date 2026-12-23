@@ -209,14 +209,15 @@ namespace {
 	check( 'format 4 hours', '4 hours (14400 s)' === M\format_seconds( 14400 ) );
 	check( 'format 14 days', '14 days (1209600 s)' === M\format_seconds( 1209600 ) );
 	check( 'format 1 minute / odd seconds', '1 minute (60 s)' === M\format_seconds( 60 ) && '61 s' === M\format_seconds( 61 ) );
-	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/wp-json/accuweaver-mcp/v1/client', 53682 ), true );
+	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/wp-json/accuweaver-mcp/v1/client', 53682, 'https://example.com/s.tgz' ), true );
 	$srv  = $snip['mcpServers']['wordpress'];
-	check( 'snippet: command, args and env', 'node' === $srv['command'] && array( '/path/to/wordpress-mcp-server/build/index.js' ) === $srv['args'] && 'https://example.com' === $srv['env']['WP_SITE_URL'] && 'https://example.com/wp-json/accuweaver-mcp/v1/client' === $srv['env']['WP_OAUTH_CLIENT_ID'] );
+	check( 'snippet: command, args and env', 'npx' === $srv['command'] && array( '-y', 'https://example.com/s.tgz' ) === $srv['args'] && 'https://example.com' === $srv['env']['WP_SITE_URL'] && 'https://example.com/wp-json/accuweaver-mcp/v1/client' === $srv['env']['WP_OAUTH_CLIENT_ID'] );
 	check( 'snippet: default port omitted', ! array_key_exists( 'WP_OAUTH_REDIRECT_PORT', $srv['env'] ) );
-	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 54000 ), true );
+	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 54000, 'https://example.com/s.tgz' ), true );
 	check( 'snippet: non-default port included as string', '54000' === $snip['mcpServers']['wordpress']['env']['WP_OAUTH_REDIRECT_PORT'] );
-	check( 'snippet: slashes not escaped', false === strpos( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 53682 ), '\\/' ) );
+	check( 'snippet: slashes not escaped', false === strpos( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 53682, 'https://example.com/s.tgz' ), '\\/' ) );
 	$bd = M\bundle_data();
+	check( 'bundle: mcp server is the pinned versioned .tgz, never a bare npm name', 1 === preg_match( '#^https://github\\.com/roboweaver/wordpress-mcp-server/releases/download/v[0-9.]+/wordpress-mcp-server-[0-9.]+\\.tgz$#', $bd['mcp_server']['assetUrl'] ?? '' ) );
 	check( 'bundle data has both entries with sha256', 64 === strlen( $bd['mcp_server']['sha256'] ?? '' ) && 64 === strlen( $bd['indieauth_fork']['sha256'] ?? '' ) && 'fork' === M\indieauth_build( $bd['indieauth_fork']['version'] ) );
 	exit( $fail ? 1 : 0 );
 }
