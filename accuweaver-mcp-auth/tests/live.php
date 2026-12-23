@@ -229,6 +229,23 @@ try {
 	list( , $sub_sid ) = live_session();
 	$r = live_rpc( 'tools/call', array( 'name' => 'accuweaver-create-category', 'arguments' => array( 'name' => 'x' ) ), $sub_sid, 11 );
 	live_check( 'capability denial (subscriber): 403', 403 === $r['status'] );
+	// IndieAuth source and refresh lifetime (expects the bundled copy, the cutover state).
+	$ia = \AccuWeaver\McpAuth\indieauth_source();
+	live_check( 'indieauth source is bundled', 'bundled' === $ia['source'] );
+	live_check( 'INDIEAUTH_PLUGIN_DIR is under lib/indieauth/', defined( 'INDIEAUTH_PLUGIN_DIR' ) && false !== strpos( INDIEAUTH_PLUGIN_DIR, 'accuweaver-mcp-auth/lib/indieauth' ) );
+	live_check( 'indieauth_cleanup is scheduled', false !== wp_next_scheduled( 'indieauth_cleanup', array( false ) ) );
+	live_check( 'refresh lifetime function exists', function_exists( 'IndieAuth\\indieauth_get_refresh_lifetime' ) );
+	if ( function_exists( 'IndieAuth\\indieauth_get_refresh_lifetime' ) ) {
+		$saved = get_option( 'indieauth_refresh_expires_in', null );
+		delete_option( 'indieauth_refresh_expires_in' );
+		live_check( 'refresh lifetime default for 14400 is 2592000', 2592000 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		update_option( 'indieauth_refresh_expires_in', 60 );
+		live_check( 'refresh lifetime floor holds (14400 + 300)', 14700 === \IndieAuth\indieauth_get_refresh_lifetime( 14400 ) );
+		delete_option( 'indieauth_refresh_expires_in' );
+		if ( null !== $saved && false !== $saved ) {
+			update_option( 'indieauth_refresh_expires_in', $saved );
+		}
+	}
 } finally {
 	wp_set_current_user( $admin );
 	$live_client = '';
