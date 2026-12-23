@@ -28,6 +28,7 @@ namespace {
 	check( 'loader: standalone result is kept on a second call', M\SOURCE_STANDALONE === M\load_bundled_indieauth( $marker ) && empty( $GLOBALS['marker_loaded'] ) );
 	unlink( $marker );
 	check( 'loader: runs on plugins_loaded priority 1', isset( $GLOBALS['hooks']['plugins_loaded'][1] ) );
+	check( 'loader: plugins_loaded calls the no-argument wrapper', in_array( 'AccuWeaver\McpAuth\boot_bundled_indieauth', $GLOBALS['hooks']['plugins_loaded'][1] ?? array(), true ) );
 	// activate() and deactivate() call IndieAuth only for the bundled source.
 	IndieAuth\IndieAuth::$calls = array();
 	M\activate();

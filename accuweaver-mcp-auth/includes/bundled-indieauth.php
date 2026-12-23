@@ -65,7 +65,14 @@ function load_bundled_indieauth( $file = null ) {
 	indieauth_source_cache( SOURCE_NONE );
 	return SOURCE_NONE;
 }
-add_action( 'plugins_loaded', __NAMESPACE__ . '\load_bundled_indieauth', 1 );
+/**
+ * plugins_loaded callback. do_action() passes an empty string as the first argument, which load_bundled_indieauth()
+ * would take as the file to load, so the hook calls it without arguments.
+ */
+function boot_bundled_indieauth() {
+	load_bundled_indieauth();
+}
+add_action( 'plugins_loaded', __NAMESPACE__ . '\boot_bundled_indieauth', 1 );
 /**
  * Which IndieAuth is in use.
  *
