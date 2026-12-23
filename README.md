@@ -1,6 +1,6 @@
 # AccuWeaver MCP
 
-WordPress companion plugin for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-mcp-auth/readme.txt` for details and the changelog.
+WordPress plugin that serves 17 WordPress tools (users, posts, comments, categories) as a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp`, signed in with IndieAuth, and the companion for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-mcp-auth/readme.txt` for details and the changelog.
 
 ## Documentation
 - [Setup guide](docs/setup-guide.md): step by step, from requirements to the first login.
@@ -8,7 +8,7 @@ WordPress companion plugin for the login of [wordpress-mcp-server](https://githu
 This README keeps the technical reference: the contract with the MCP server, token lifetime, development and releases.
 ## Requirements
 
-- WordPress 6.5 or later, PHP 7.4 or later.
+- WordPress 6.5 or later, PHP 7.4 or later. The remote tools need WordPress 6.9 or later (the Abilities API). On older versions sign-in works, no tools are offered, and an admin notice says so.
 - The [IndieAuth](https://wordpress.org/plugins/indieauth/) plugin (5.1.0 or later). The plugin declares it as required, so WordPress blocks activation without it.
 
 ## Install
@@ -25,6 +25,31 @@ Optional: the AccuWeaver IndieAuth build is an unofficial development build of I
 - Turn off auto-updates for IndieAuth while using it.
 - Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again.
 - This option will be removed once an upstream IndieAuth release includes the fixes.
+
+## Remote MCP endpoint and tools
+The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-mcp-auth/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the rest of this plugin is MIT. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
+
+Tool names carry the prefix `accuweaver-` (the adapter names a tool after its ability, `accuweaver/get-users`), so they differ from the local server's bare names:
+
+| Tool | What it does | Scopes (besides read) |
+|---|---|---|
+| `accuweaver-get-users`, `accuweaver-get-user` | List users, get one user or `me` | none |
+| `accuweaver-create-user`, `accuweaver-update-user` | Create or update a user | create or update, and `users` |
+| `accuweaver-delete-user` | Delete a user and reassign their posts (destructive) | delete and `users` |
+| `accuweaver-list-posts`, `accuweaver-get-post` | List posts, get one post | none |
+| `accuweaver-create-post`, `accuweaver-update-post` | Create or update a post | create or update |
+| `accuweaver-delete-post` | Move a post to the Trash; with `force` delete it permanently (destructive) | delete |
+| `accuweaver-get-comments`, `accuweaver-create-comment` | List comments, add a comment | create (for adding) |
+| `accuweaver-list-categories`, `accuweaver-get-category` | List categories, get one category | none |
+| `accuweaver-create-category`, `accuweaver-update-category` | Create or update a category | create or update |
+| `accuweaver-delete-category` | Delete a category (destructive) | delete |
+
+- **Sessions.** The adapter requires an `Mcp-Session-Id` after `initialize`. Sessions live in user meta (at most 32 per user, one day idle). MCP clients such as Kiro handle this themselves.
+- **Scopes and capabilities.** Every call needs the `read` scope plus the scopes in the table, and the WordPress user must hold the capability (for example `edit_post`). A missing scope gives HTTP 403 with `WWW-Authenticate: Bearer error="insufficient_scope", scope="..."`; a missing capability gives 403. Anything WordPress itself refuses after that is returned as a tool error.
+- **Users scope is opt-in.** The three user-management tools need the `users` scope, which is not in the default scope. For the remote client add `"users"` to `oauthScopes` in the MCP config and sign in again.
+- **Destructive tools are off by default.** `delete-user`, `delete-category` and `delete-post` with `force` return an error until the site owner turns them on, the counterpart of `WP_ALLOW_DESTRUCTIVE` in the local server: `add_filter( 'accuweaver_mcp_allow_destructive', '__return_true' );` (the filter also receives the tool key). Moving a post to the Trash needs no filter.
+- **Not offered here:** login, logout and the stats, clicks and referrer-spam tools of the local server.
+- The adapter's own default server (`/wp-json/mcp/mcp-adapter-default-server`) is turned off, because it would expose these tools without the MCP-client check.
 
 ## Contract with wordpress-mcp-server
 
@@ -68,7 +93,9 @@ php accuweaver-mcp-auth/tests/run.php
 npm run plugin:check      # version consistency; compares with origin/main
 ```
 
-The plugin lives in `accuweaver-mcp-auth/`; everything in it except `tests/` ships in the zip. `bundle.json` and the scripts stay in the repo.
+`tests/live.php` runs inside WordPress (`wp eval-file`) and exercises the full protocol and all 17 tools in-process; it is not part of CI.
+
+The plugin lives in `accuweaver-mcp-auth/`; everything in it except `tests/` ships in the zip, including the vendored `lib/mcp-adapter/`. `bundle.json` and the scripts stay in the repo.
 
 ## Versioning and release
 

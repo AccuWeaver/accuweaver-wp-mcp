@@ -18,7 +18,7 @@ You never type a WordPress password into the MCP client. WordPress asks you to s
 
 You need all of these:
 
-- WordPress 6.5 or later, with PHP 7.4 or later.
+- WordPress 6.5 or later, with PHP 7.4 or later. To use the remote MCP endpoint and its 17 tools you need WordPress 6.9 or later; on older versions sign-in works but no tools are offered.
 - A site that uses HTTPS. The MCP server refuses plain `http:` sites unless you turn on a local-development override.
 - A WordPress administrator account, to install plugins.
 - Permalinks set to anything except **Plain** (Settings > Permalinks). The plugin's address starts with `/wp-json/`, which needs pretty permalinks.
@@ -140,6 +140,9 @@ Do not add `WP_OAUTH_REDIRECT_PORT` unless you changed the port. If you change t
 **Check:** A tool call such as listing posts returns results, with no login message. If a message about login appears, see the [user manual](user-manual.md#messages-you-may-see).
 
 You can also check the stored login on a Mac: Keychain Access shows an item with the service `wordpress-mcp-oauth` and your site address as the account. Do not copy or share its contents.
+
+## Optional: the remote MCP endpoint
+Once the plugin is active on WordPress 6.9 or later, the site is also a remote MCP server at `https://your-site.example/wp-json/accuweaver-mcp/v1/mcp`. Add that URL as a remote server in your MCP client (for Kiro, an entry with `url` and, for user tools, `oauthScopes` including `users`). The client opens the browser to sign in. The tools are listed in the user manual. Check with an unauthenticated request: it must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=...` header. The tools use the prefix `accuweaver-`. The vendored mcp-adapter (GPL-2.0-or-later) ships inside the plugin; nothing else needs installing.
 
 ## Several sites
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       AccuWeaver MCP
- * Description:       Companion for the WordPress MCP server login via IndieAuth: serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, revokes the MCP tokens when the user logs out of WordPress, and (spike) protects a stub remote MCP endpoint with OAuth metadata, a 401 challenge and forced re-authentication.
+ * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
  * Version:           0.5.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -20,7 +20,10 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/setup-page.php';
 require_once __DIR__ . '/includes/mcp-resource.php';
-require_once __DIR__ . '/includes/mcp-spike.php';
+require_once __DIR__ . '/includes/tools/registry.php';
+require_once __DIR__ . '/includes/tools/access.php';
+require_once __DIR__ . '/includes/tools/execute.php';
+require_once __DIR__ . '/includes/tools/server.php';
 
 const REST_NAMESPACE   = 'accuweaver-mcp/v1';
 const REST_ROUTE       = '/client';
@@ -144,7 +147,6 @@ function boot() {
 	}
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_resource_routes' );
-	add_action( 'rest_api_init', __NAMESPACE__ . '\register_spike_route' );
 	add_action( 'init', __NAMESPACE__ . '\serve_well_known', 1 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
@@ -158,6 +160,7 @@ function boot() {
 	add_filter( 'indieauth_allowed_caps', __NAMESPACE__ . '\allowed_caps', 10, 2 );
 	add_action( 'wp_logout', __NAMESPACE__ . '\revoke_on_logout', 10, 1 );
 	add_action( 'login_head', __NAMESPACE__ . '\redirect_note_styles' );
+	Tools\boot();
 }
 add_action( 'plugins_loaded', __NAMESPACE__ . '\boot' );
 

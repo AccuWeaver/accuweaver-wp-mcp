@@ -155,6 +155,28 @@ Use an account with the lowest role that covers your work:
 
 Create a separate Editor account for the MCP, sign in to WordPress as that user in the browser before you approve, and your administrator account stays out of reach of the assistant. If your browser is signed in as an administrator, WordPress shows the approval page for that administrator.
 
+## The remote endpoint and its tools
+Besides the local server above, the plugin itself is a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp` (WordPress 6.9 or later). Your MCP client signs in with the same browser sign-in; no local server or npx is needed. The tool names start with `accuweaver-`:
+
+| Tool | What it does | Scopes (besides read) |
+|---|---|---|
+| `accuweaver-get-users`, `accuweaver-get-user` | List users, get one user or `me` | none |
+| `accuweaver-create-user`, `accuweaver-update-user` | Create or update a user | create or update, and `users` |
+| `accuweaver-delete-user` | Delete a user and reassign their posts (destructive) | delete and `users` |
+| `accuweaver-list-posts`, `accuweaver-get-post` | List posts, get one post | none |
+| `accuweaver-create-post`, `accuweaver-update-post` | Create or update a post | create or update |
+| `accuweaver-delete-post` | Move a post to the Trash; with `force` delete it permanently (destructive) | delete |
+| `accuweaver-get-comments`, `accuweaver-create-comment` | List comments, add a comment | create (for adding) |
+| `accuweaver-list-categories`, `accuweaver-get-category` | List categories, get one category | none |
+| `accuweaver-create-category`, `accuweaver-update-category` | Create or update a category | create or update |
+| `accuweaver-delete-category` | Delete a category (destructive) | delete |
+
+- After an update, reconnect the client once. The remote endpoint keeps a session per connection (at most 32 per user, one day idle); clients handle this for you.
+- A tool that needs a scope your token lacks fails with HTTP 403 `insufficient_scope`. The three user tools need the `users` scope: add `"users"` to `oauthScopes` in the remote entry of your MCP config and sign in again.
+- Deleting users, deleting categories and permanently deleting posts (`force`) is off until the site owner enables it with the filter `accuweaver_mcp_allow_destructive`. Moving a post to the Trash always works with the delete scope.
+- Login, logout and the stats tools exist only in the local server.
+- On WordPress older than 6.9 no tools are offered and an admin notice explains why.
+
 ## The users scope
 
 By default the server cannot create, change, promote or delete users, even for an administrator. This prevents a manipulated assistant from creating an administrator. The tools `create-user`, `update-user` and `delete-user` fail with a permission error. Listing users with extended details (`context=edit`) also needs it.

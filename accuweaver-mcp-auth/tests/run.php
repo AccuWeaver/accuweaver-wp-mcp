@@ -37,13 +37,23 @@ namespace {
 	class WP_Error {
 		public $code;
 		public $data;
-		public function __construct( $c = '', $m = '', $d = null ) { $this->code = $c; $this->data = $d; }
+		public $message;
+		public function __construct( $c = '', $m = '', $d = null ) { $this->code = $c; $this->message = $m; $this->data = $d; }
 		public function get_error_code() { return $this->code; }
+		public function get_error_message() { return $this->message; }
+		public function get_error_data() { return $this->data; }
 	}
 	class WP_REST_Request {
 		public $route;
-		public function __construct( $route = '' ) { $this->route = $route; }
+		public $method = 'GET';
+		public $body = '';
+		public $query = array();
+		public $post = array();
+		public function __construct( $a = '', $b = null ) { if ( null === $b ) { $this->route = $a; } else { $this->method = $a; $this->route = $b; } }
 		public function get_route() { return $this->route; }
+		public function get_body() { return $this->body; }
+		public function set_query_params( $p ) { $this->query = $p; }
+		public function set_body_params( $p ) { $this->post = $p; }
 	}
 }
 namespace {
@@ -55,6 +65,8 @@ namespace {
 		public function get_status() { return $this->status; }
 		public function get_data() { return $this->data; }
 		public function header( $k, $v ) { $this->headers[ $k ] = $v; }
+		public function is_error() { return $this->status >= 400; }
+		public function as_error() { return new WP_Error( $this->data['code'] ?? 'error', $this->data['message'] ?? '', array( 'status' => $this->status ) ); }
 	}
 }
 namespace IndieAuth {
@@ -413,30 +425,7 @@ namespace {
 	check( 'reauth: sanitize', 0 === M\sanitize_force_reauth( '0' ) && 0 === M\sanitize_force_reauth( '' ) && 1 === M\sanitize_force_reauth( '1' ) );
 	check( 'reauth hook registered before IndieAuth (priority 5)', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
 	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
-	// JSON-RPC stub.
-	$rpc = function ( $m, $params = null ) { return M\rpc_handle( json_encode( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => $m ) + ( null === $params ? array() : array( 'params' => $params ) ) ) ); };
-	$o = $rpc( 'initialize', array( 'protocolVersion' => '2025-11-25' ) );
-	check( 'rpc initialize echoes supported version', 200 === $o['status'] && '2025-11-25' === $o['body']['result']['protocolVersion'] && isset( $o['body']['result']['capabilities']['tools'] ) );
-	$o = $rpc( 'initialize', array( 'protocolVersion' => '1999-01-01' ) );
-	check( 'rpc initialize falls back to 2025-06-18', '2025-06-18' === $o['body']['result']['protocolVersion'] );
-	$o = $rpc( 'tools/list' );
-	check( 'rpc tools/list has whoami', 'whoami' === $o['body']['result']['tools'][0]['name'] && 'object' === $o['body']['result']['tools'][0]['inputSchema']['type'] );
-	$GLOBALS['scopes'] = array( 'read' );
-	$o = $rpc( 'tools/call', array( 'name' => 'whoami' ) );
-	$w = json_decode( $o['body']['result']['content'][0]['text'], true );
-	check( 'rpc whoami returns user and scopes', 'text' === $o['body']['result']['content'][0]['type'] && 'admin' === $w['user_login'] && 7 === $w['user_id'] && array( 'read' ) === $w['scopes'] );
-	check( 'rpc whoami returns no token', false === stripos( $o['body']['result']['content'][0]['text'], 'token' ) );
-	$o = $rpc( 'tools/call', array( 'name' => 'nope' ) );
-	check( 'rpc unknown tool', -32602 === $o['body']['error']['code'] );
-	$o = $rpc( 'ping' );
-	check( 'rpc ping', 200 === $o['status'] && 'stdClass' === get_class( $o['body']['result'] ) );
-	$o = $rpc( 'notifications/initialized' );
-	check( 'rpc notification is 202 with no body', 202 === $o['status'] && null === $o['body'] );
-	$o = $rpc( 'bogus/method' );
-	check( 'rpc unknown method is -32601', -32601 === $o['body']['error']['code'] && 1 === $o['body']['id'] );
-	$o = M\rpc_handle( '{not json' );
-	check( 'rpc bad json is -32700', -32700 === $o['body']['error']['code'] );
-	$o = M\rpc_handle( '[1]' );
-	check( 'rpc batch is invalid request', -32600 === $o['body']['error']['code'] );
+	// Tools module (registry, access, execute, server).
+	require __DIR__ . '/tools-test.php';
 	exit( $fail ? 1 : 0 );
 }
