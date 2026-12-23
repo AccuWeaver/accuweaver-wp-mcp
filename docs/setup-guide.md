@@ -134,7 +134,7 @@ Do not add `WP_OAUTH_REDIRECT_PORT` unless you changed the port. If you change t
 1. Save the config. Restart your MCP client, or reconnect the `wordpress` server from its MCP settings. The first start downloads the server, so it takes longer than later starts.
 2. The server starts. Because you have no stored login, it opens the WordPress approval page in your browser by itself.
 3. If WordPress asks you to sign in, sign in. Use a least-privilege account such as an Editor (see [the user manual](user-manual.md#which-wordpress-user-the-mcp-uses)).
-4. On the approval page, check that the redirect note says it returns to `http://127.0.0.1:53682/callback`, then select **Approve**.
+4. On the approval page, check that the note says "Returns to the MCP server on this computer (127.0.0.1)." and that the line "You will be redirected to ... after approving this application." shows `http://127.0.0.1:53682/callback`. Then select **Approve**.
 5. The browser shows a page that says: "You can close this tab and return to the terminal." That is the normal message, even when you started the login from an MCP client. Close the tab, go back to your MCP client and repeat your request.
 
 **Check:** A tool call such as listing posts returns results, with no login message. If a message about login appears, see the [user manual](user-manual.md#messages-you-may-see).
@@ -178,7 +178,7 @@ Because the server runs with `npx`, there is no separate server install to remov
 
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
-| WordPress says `redirect_uri does not match the client_id and is not published by the client` | The plugin is inactive, or the request reached a different server than the one with the plugin (for example a staging copy, or a different site address). | Activate accuweaver-mcp-auth. Check that `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID` use the same site, and open the client document address (step 3) to see the redirect URI it lists. |
+| WordPress says `The redirect_uri does not match the client_id and is not published by the client` | The plugin is inactive, or the request reached a different server than the one with the plugin (for example a staging copy, or a different site address). | Activate accuweaver-mcp-auth. Check that `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID` use the same site, and open the client document address (step 3) to see the redirect URI it lists. |
 | The client document address returns 404 | The plugin is inactive or permalinks are set to Plain. | Activate the plugin. Choose any permalink structure except Plain in Settings > Permalinks and save. Test `https://example.com/?rest_route=/accuweaver-mcp/v1/client` to see if the route exists. |
 | The server says the client document does not list the redirect URI for `WP_OAUTH_REDIRECT_PORT` | The port in your MCP config differs from the port the plugin publishes. | Set `WP_OAUTH_REDIRECT_PORT` to the port shown in Settings > MCP Setup, or remove it to use 53682. |
 | The server says `Port 53682 is busy: another login may be in progress or the port is in use.` | Another login is waiting, or another program uses the port. | Finish or wait out the other login (it times out after 5 minutes). If another program owns the port, change the port in both places (see step 5). |
