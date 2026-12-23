@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver MCP
  * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.6.1
+ * Version:           0.6.2
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later

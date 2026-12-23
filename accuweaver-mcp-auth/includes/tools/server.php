@@ -21,6 +21,26 @@ function unsupported_notice() {
 		. '</p></div>';
 }
 /**
+ * Load the vendored adapter unless a separately installed one is already loaded. The check must not autoload: the
+ * vendored copy registers a Jetpack Autoloader classmap, and Jetpack caches plugin paths in a transient, so on some
+ * requests an autoloading class_exists() would load WP\MCP\Plugin from our own copy and skip the load below, and
+ * the MCP route would vanish.
+ *
+ * @param string|null $file Adapter main file, for tests. Default: the vendored copy.
+ * @return bool Whether the vendored copy was loaded by this call.
+ */
+function load_vendored_adapter( $file = null ) {
+	if ( class_exists( 'WP\MCP\Plugin', false ) ) {
+		return false;
+	}
+	$file = null === $file ? dirname( __DIR__, 2 ) . '/lib/mcp-adapter/mcp-adapter.php' : (string) $file;
+	if ( ! is_readable( $file ) ) {
+		return false;
+	}
+	require_once $file;
+	return true;
+}
+/**
  * Boot the module (called from the plugin's boot() after the IndieAuth check).
  */
 function boot() {
@@ -31,13 +51,7 @@ function boot() {
 	}
 	// The adapter's own default server would expose the public abilities on /wp-json/mcp/ without our MCP-client check.
 	add_filter( 'mcp_adapter_create_default_server', '__return_false' );
-	// A separately installed adapter wins: load the vendored copy only when none is present.
-	if ( ! class_exists( 'WP\MCP\Plugin' ) ) {
-		$file = dirname( __DIR__, 2 ) . '/lib/mcp-adapter/mcp-adapter.php';
-		if ( is_readable( $file ) ) {
-			require_once $file;
-		}
-	}
+	load_vendored_adapter();
 	add_action( 'wp_abilities_api_categories_init', __NAMESPACE__ . '\register_category' );
 	add_action( 'wp_abilities_api_init', __NAMESPACE__ . '\register_abilities' );
 	add_action( 'mcp_adapter_init', __NAMESPACE__ . '\create_server' );

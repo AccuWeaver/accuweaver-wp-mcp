@@ -432,6 +432,8 @@ namespace {
 	check( 'reauth: sanitize', 0 === M\sanitize_force_reauth( '0' ) && 0 === M\sanitize_force_reauth( '' ) && 1 === M\sanitize_force_reauth( '1' ) );
 	check( 'reauth hook registered before IndieAuth (priority 5)', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
 	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
+	// Adapter loading with an autoloadable but not loaded WP\MCP\Plugin (Jetpack Autoloader classmap case).
+	require __DIR__ . '/adapter-test.php';
 	// Tools module (registry, access, execute, server).
 	require __DIR__ . '/tools-test.php';
 	// Bundled IndieAuth loader, notices, refresh setting. Needs the stubs tools-test.php defines.
