@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       AccuWeaver MCP Auth
- * Description:       Companion for the WordPress MCP server login via IndieAuth: serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.3.1
+ * Description:       Companion for the WordPress MCP server login via IndieAuth: serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, revokes the MCP tokens when the user logs out of WordPress, and (spike) protects a stub remote MCP endpoint with OAuth metadata, a 401 challenge and forced re-authentication.
+ * Version:           0.4.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  indieauth
@@ -19,6 +19,8 @@ use IndieAuth\Token\User as Token_User;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/setup-page.php';
+require_once __DIR__ . '/includes/mcp-resource.php';
+require_once __DIR__ . '/includes/mcp-spike.php';
 
 const REST_NAMESPACE   = 'accuweaver-mcp/v1';
 const REST_ROUTE       = '/client';
@@ -141,6 +143,13 @@ function boot() {
 		return;
 	}
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
+	add_action( 'rest_api_init', __NAMESPACE__ . '\register_resource_routes' );
+	add_action( 'rest_api_init', __NAMESPACE__ . '\register_spike_route' );
+	add_action( 'init', __NAMESPACE__ . '\serve_well_known', 1 );
+	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
+	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
+	add_action( 'admin_init', __NAMESPACE__ . '\register_reauth_setting' );
 	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
 	// which would otherwise replace our value with IndieAuth's 14-day default. Run after it.
 	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime', 20 );

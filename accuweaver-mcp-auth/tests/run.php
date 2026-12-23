@@ -12,7 +12,7 @@ namespace {
 	$GLOBALS['current']  = '';
 	$GLOBALS['filters']  = array();
 	$GLOBALS['hooks']    = array();
-	function add_action() {}
+	function add_action( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function add_filter( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function register_activation_hook() {}
 	function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . $p; }
@@ -27,17 +27,37 @@ namespace {
 	function __( $s ) { return $s; }
 	function esc_url_raw( $s ) { return $s; }
 	function wp_json_encode( $d, $f = 0 ) { return json_encode( $d, $f ); }
+	function is_user_logged_in() { return ! empty( $GLOBALS['logged_in'] ); }
+	function wp_login_url( $redirect = '', $force = false ) { return 'https://example.com/wp-login.php' . ( $redirect ? '?redirect_to=' . rawurlencode( $redirect ) : '' ) . ( $force ? ( $redirect ? '&' : '?' ) . 'reauth=1' : '' ); }
+	function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
+	function wp_hash( $d ) { return hash_hmac( 'sha256', $d, 'test-salt' ); }
+	function wp_get_current_user() { return (object) array( 'ID' => 7, 'user_login' => 'admin' ); }
+	class WP_Error {
+		public $code;
+		public $data;
+		public function __construct( $c = '', $m = '', $d = null ) { $this->code = $c; $this->data = $d; }
+	}
+	class WP_REST_Request {
+		public $route;
+		public function __construct( $route = '' ) { $this->route = $route; }
+		public function get_route() { return $this->route; }
+	}
 }
 namespace {
 	class WP_REST_Response {
 		public $headers;
 		public $data;
-		public function __construct( $d = null, $s = 200, $h = array() ) { $this->data = $d; $this->headers = $h; }
+		public $status;
+		public function __construct( $d = null, $s = 200, $h = array() ) { $this->data = $d; $this->status = $s; $this->headers = $h; }
+		public function get_status() { return $this->status; }
+		public function header( $k, $v ) { $this->headers[ $k ] = $v; }
 	}
 }
 namespace IndieAuth {
 	class IndieAuth {}
 	function indieauth_get_client_id() { return $GLOBALS['current']; }
+	function indieauth_get_scopes() { return $GLOBALS['scopes'] ?? array(); }
+	function indieauth_get_issuer() { return 'https://example.com/wp-json/indieauth/1.0'; }
 }
 namespace IndieAuth\Token {
 	class User {
@@ -219,5 +239,107 @@ namespace {
 	$bd = M\bundle_data();
 	check( 'bundle: mcp server is the pinned versioned .tgz, never a bare npm name', 1 === preg_match( '#^https://github\\.com/roboweaver/wordpress-mcp-server/releases/download/v[0-9.]+/wordpress-mcp-server-[0-9.]+\\.tgz$#', $bd['mcp_server']['assetUrl'] ?? '' ) );
 	check( 'bundle data has both entries with sha256', 64 === strlen( $bd['mcp_server']['sha256'] ?? '' ) && 64 === strlen( $bd['indieauth_fork']['sha256'] ?? '' ) && 'fork' === M\indieauth_build( $bd['indieauth_fork']['version'] ) );
+	// Protected resource metadata and 401 challenge.
+	$mcp_url = 'https://example.com/wp-json/accuweaver-mcp/v1/mcp';
+	$prm     = 'https://example.com/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp';
+	check( 'mcp route url', M\mcp_route_url() === $mcp_url );
+	check( 'prm url', M\prm_url() === $prm );
+	$doc = M\prm_document();
+	check( 'prm document', $doc['resource'] === $mcp_url && $doc['authorization_servers'] === array( 'https://example.com/wp-json/indieauth/1.0' ) && in_array( 'read', $doc['scopes_supported'], true ) && $doc['bearer_methods_supported'] === array( 'header' ) );
+	check( 'well-known path serves prm', M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp' ) === $doc && M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp/' ) === $doc );
+	check( 'other well-known path ignored', null === M\well_known_document( '/.well-known/oauth-protected-resource' ) && null === M\well_known_document( '/x' ) );
+	check( 'challenge header exact', M\challenge_header() === 'Bearer resource_metadata="' . $prm . '", scope="read"' );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( '401 on mcp route gets WWW-Authenticate', ( $r->headers['WWW-Authenticate'] ?? '' ) === M\challenge_header() );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/client' ) );
+	check( '401 elsewhere gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( '403 gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
+	// Permission helper.
+	$GLOBALS['logged_in'] = false;
+	$p = M\mcp_permission();
+	check( 'permission: no user is 401', $p instanceof WP_Error && 401 === $p->data['status'] );
+	$GLOBALS['logged_in'] = true;
+	$GLOBALS['current']   = 'https://micropub.example.org/';
+	$GLOBALS['scopes']    = array( 'read' );
+	$p = M\mcp_permission();
+	check( 'permission: non-MCP client is 403', $p instanceof WP_Error && 403 === $p->data['status'] );
+	$GLOBALS['current'] = $mcp;
+	$GLOBALS['scopes']  = array( 'create' );
+	$p = M\mcp_permission();
+	check( 'permission: missing read scope is 403 insufficient_scope', $p instanceof WP_Error && 403 === $p->data['status'] && 'insufficient_scope' === $p->code );
+	$GLOBALS['scopes'] = array( 'read', 'create' );
+	check( 'permission: MCP client with read is allowed', true === M\mcp_permission() );
+	// Loopback redirect filter.
+	check( 'redirect filter: pinned loopback', M\filter_redirect_uri( false, 'http://127.0.0.1:53682/callback', $mcp ) );
+	check( 'redirect filter: localhost any port /oauth/callback', M\filter_redirect_uri( false, 'http://localhost:41234/oauth/callback', $mcp ) );
+	foreach ( array( 'https://127.0.0.1:41234/callback', 'http://127.0.0.1:41234/callback?x=1', 'http://127.0.0.1:80/callback', 'http://127.0.0.1/callback', 'http://127.0.0.1:41234/evil', 'http://evil.example.org:41234/callback', 'http://127.0.0.1:41234/callback#f', 'http://u@127.0.0.1:41234/callback', 'http://127.0.0.1:70000/callback' ) as $bad ) {
+		check( 'redirect filter rejects ' . $bad, false === M\filter_redirect_uri( false, $bad, $mcp ) );
+	}
+	check( 'redirect filter: non-MCP client rejected', false === M\filter_redirect_uri( false, 'http://127.0.0.1:53682/callback', 'https://micropub.example.org/' ) );
+	check( 'redirect filter never lowers true', true === M\filter_redirect_uri( true, 'https://evil.example.org/', $mcp ) );
+	// Fresh token.
+	$tok = M\fresh_token( $mcp, 'st', 1000 );
+	check( 'fresh token valid', M\valid_fresh_token( $tok, $mcp, 'st', 1100 ) );
+	check( 'fresh token expired', ! M\valid_fresh_token( $tok, $mcp, 'st', 1000 + 301 ) );
+	check( 'fresh token tampered', ! M\valid_fresh_token( '9999999999.' . explode( '.', $tok )[1], $mcp, 'st', 1100 ) && ! M\valid_fresh_token( $tok . '0', $mcp, 'st', 1100 ) );
+	check( 'fresh token other client', ! M\valid_fresh_token( $tok, 'https://other.example.org/c', 'st', 1100 ) );
+	check( 'fresh token other state', ! M\valid_fresh_token( $tok, $mcp, 'other', 1100 ) );
+	check( 'fresh token junk', ! M\valid_fresh_token( null, $mcp, 'st' ) && ! M\valid_fresh_token( 'abc', $mcp, 'st' ) && ! M\valid_fresh_token( array(), $mcp, 'st' ) );
+	// Forced re-auth.
+	$q = array( 'client_id' => $mcp, 'redirect_to' => 'http://127.0.0.1:53682/callback', 'state' => 'st', 'scope' => 'read' );
+	$GLOBALS['logged_in'] = true;
+	$url = M\reauth_redirect_url( 'GET', $q );
+	check( 'reauth: logged-in MCP request goes to login with reauth=1', is_string( $url ) && false !== strpos( $url, 'reauth=1' ) && false !== strpos( $url, rawurlencode( 'awmcp_fresh=' ) ) );
+	check( 'reauth: client-supplied fresh param is replaced', is_string( M\reauth_redirect_url( 'GET', $q + array( 'awmcp_fresh' => '1.abc' ) ) ) );
+	$q2 = $q + array( 'awmcp_fresh' => M\fresh_token( $mcp, 'st' ) );
+	check( 'reauth: valid fresh token continues', null === M\reauth_redirect_url( 'GET', $q2 ) );
+	check( 'reauth: fresh token for another state does not continue', is_string( M\reauth_redirect_url( 'GET', array_merge( $q2, array( 'state' => 'zz' ) ) ) ) );
+	check( 'reauth: POST is untouched', null === M\reauth_redirect_url( 'POST', $q ) );
+	check( 'reauth: non-MCP client is untouched', null === M\reauth_redirect_url( 'GET', array_merge( $q, array( 'client_id' => 'https://micropub.example.org/' ) ) ) );
+	check( 'reauth: missing client_id is untouched', null === M\reauth_redirect_url( 'GET', array( 'state' => 'st' ) ) );
+	$GLOBALS['logged_in'] = false;
+	$url = M\reauth_redirect_url( 'GET', $q );
+	check( 'reauth: logged-out request signs in once, with the fresh param and no reauth flag', is_string( $url ) && false === strpos( $url, 'reauth=1' ) && false !== strpos( $url, rawurlencode( 'awmcp_fresh=' ) ) );
+	$GLOBALS['logged_in'] = true;
+	foreach ( array( '0', 0, false ) as $off ) {
+		$GLOBALS['opts']['accuweaver_mcp_force_reauth'] = $off;
+		check( 'reauth: setting off (' . var_export( $off, true ) . ') is untouched', null === M\reauth_redirect_url( 'GET', $q ) );
+	}
+	$GLOBALS['opts']['accuweaver_mcp_force_reauth'] = '1';
+	check( 'reauth: setting on redirects', is_string( M\reauth_redirect_url( 'GET', $q ) ) );
+	unset( $GLOBALS['opts']['accuweaver_mcp_force_reauth'] );
+	check( 'reauth: unset setting is on', M\force_reauth_enabled() );
+	$GLOBALS['filters']['accuweaver_mcp_force_reauth'] = false;
+	check( 'reauth: filter can turn it off', null === M\reauth_redirect_url( 'GET', $q ) );
+	unset( $GLOBALS['filters']['accuweaver_mcp_force_reauth'] );
+	check( 'reauth: sanitize', 0 === M\sanitize_force_reauth( '0' ) && 0 === M\sanitize_force_reauth( '' ) && 1 === M\sanitize_force_reauth( '1' ) );
+	check( 'reauth hook registered before IndieAuth (priority 5)', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
+	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
+	// JSON-RPC stub.
+	$rpc = function ( $m, $params = null ) { return M\rpc_handle( json_encode( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => $m ) + ( null === $params ? array() : array( 'params' => $params ) ) ) ); };
+	$o = $rpc( 'initialize', array( 'protocolVersion' => '2025-11-25' ) );
+	check( 'rpc initialize echoes supported version', 200 === $o['status'] && '2025-11-25' === $o['body']['result']['protocolVersion'] && isset( $o['body']['result']['capabilities']['tools'] ) );
+	$o = $rpc( 'initialize', array( 'protocolVersion' => '1999-01-01' ) );
+	check( 'rpc initialize falls back to 2025-06-18', '2025-06-18' === $o['body']['result']['protocolVersion'] );
+	$o = $rpc( 'tools/list' );
+	check( 'rpc tools/list has whoami', 'whoami' === $o['body']['result']['tools'][0]['name'] && 'object' === $o['body']['result']['tools'][0]['inputSchema']['type'] );
+	$GLOBALS['scopes'] = array( 'read' );
+	$o = $rpc( 'tools/call', array( 'name' => 'whoami' ) );
+	$w = json_decode( $o['body']['result']['content'][0]['text'], true );
+	check( 'rpc whoami returns user and scopes', 'text' === $o['body']['result']['content'][0]['type'] && 'admin' === $w['user_login'] && 7 === $w['user_id'] && array( 'read' ) === $w['scopes'] );
+	check( 'rpc whoami returns no token', false === stripos( $o['body']['result']['content'][0]['text'], 'token' ) );
+	$o = $rpc( 'tools/call', array( 'name' => 'nope' ) );
+	check( 'rpc unknown tool', -32602 === $o['body']['error']['code'] );
+	$o = $rpc( 'ping' );
+	check( 'rpc ping', 200 === $o['status'] && 'stdClass' === get_class( $o['body']['result'] ) );
+	$o = $rpc( 'notifications/initialized' );
+	check( 'rpc notification is 202 with no body', 202 === $o['status'] && null === $o['body'] );
+	$o = $rpc( 'bogus/method' );
+	check( 'rpc unknown method is -32601', -32601 === $o['body']['error']['code'] && 1 === $o['body']['id'] );
+	$o = M\rpc_handle( '{not json' );
+	check( 'rpc bad json is -32700', -32700 === $o['body']['error']['code'] );
+	$o = M\rpc_handle( '[1]' );
+	check( 'rpc batch is invalid request', -32600 === $o['body']['error']['code'] );
 	exit( $fail ? 1 : 0 );
 }

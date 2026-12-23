@@ -227,7 +227,7 @@ function render_setup_page() {
 	$snippet = mcp_config_snippet( untrailingslashit( home_url() ), client_url(), $port, $server );
 
 	echo '<div class="wrap"><h1>' . esc_html__( 'MCP Setup', 'accuweaver-mcp-auth' ) . '</h1>';
-	echo '<p>' . esc_html__( 'This page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<p>' . esc_html__( 'Apart from the sign-in setting, this page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-mcp-auth' ) . '</p>';
 
 	echo '<h2>' . esc_html__( 'Status', 'accuweaver-mcp-auth' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( $ia['installed'] ) {
@@ -250,6 +250,19 @@ function render_setup_page() {
 		esc_html( format_seconds( $life['seconds'] ) . ', ' . $sources[ $life['source'] ] )
 	);
 	echo '</tbody></table>';
+
+	echo '<h2>' . esc_html__( 'Sign-in', 'accuweaver-mcp-auth' ) . '</h2>';
+	echo '<form method="post" action="options.php">';
+	settings_fields( 'accuweaver_mcp_settings' );
+	echo '<table class="form-table" role="presentation"><tbody>';
+	setup_row(
+		__( 'Force a fresh sign-in', 'accuweaver-mcp-auth' ),
+		'<input type="hidden" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="0"><label><input type="checkbox" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="1"' . checked( force_reauth_enabled(), true, false ) . '> '
+		. esc_html__( 'MCP clients must sign in to WordPress again on every authorization, even if this browser is already signed in.', 'accuweaver-mcp-auth' ) . '</label>'
+	);
+	echo '</tbody></table>';
+	submit_button();
+	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Install order', 'accuweaver-mcp-auth' ) . '</h2><ol>';
 	echo '<li><strong>IndieAuth.</strong> ' . esc_html( install_text( 'indieauth' ) ) . '</li>';
