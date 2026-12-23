@@ -2,19 +2,21 @@
 
 WordPress companion plugin for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-mcp-auth/readme.txt` for details and the changelog.
 
+## Documentation
+- [Setup guide](docs/setup-guide.md): step by step, from requirements to the first login.
+- [User manual](docs/user-manual.md): how to log in and stay logged in, what each message means, signing out, and troubleshooting.
+This README keeps the technical reference: the contract with the MCP server, token lifetime, development and releases.
 ## Requirements
 
 - WordPress 6.5 or later, PHP 7.4 or later.
 - The [IndieAuth](https://wordpress.org/plugins/indieauth/) plugin (5.1.0 or later). The plugin declares it as required, so WordPress blocks activation without it.
 
 ## Install
-The [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) has the plugin zip and the optional IndieAuth build; the MCP server runs from its own release with npx. Install in this order:
+For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) has the downloads):
 1. **IndieAuth.** Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
-2. **accuweaver-mcp-auth** (this plugin). Download [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) (always the latest release), or a versioned `accuweaver-mcp-auth-X.Y.Z.zip` from the releases page. In wp-admin, go to Plugins > Add New > Upload Plugin, choose the zip, and activate it. To update, upload the new zip and choose "Replace current with uploaded". Installing by copying files with preserved timestamps (`rsync -a`, `tar`, `docker cp`) onto a server with opcache timestamp validation can keep serving the old code, because the release zip stores fixed file times; the WordPress upload installer is not affected, and in the copy case touch the files or reset opcache.
-3. **The MCP server on your computer** (Node 20+): add the config snippet from Settings > MCP Setup; it runs the pinned release with npx. The snippet uses `"command": "npx"` and `"args": ["-y", "https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz"]`. To log in from a terminal, run `npx -y https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz login` with the same `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID`. If your MCP client cannot find npx, use its absolute path as the command (`which npx`). Always use the full release URL: the name `wordpress-mcp-server` on the npm registry belongs to an unrelated package, so never run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server`.
-
+2. **accuweaver-mcp-auth** (this plugin). Upload [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
+3. **The MCP server on your computer** (Node 20+): add the config snippet from Settings > MCP Setup. It runs the pinned release with npx. Always use the full release URL: the name `wordpress-mcp-server` on the npm registry belongs to an unrelated package, so never run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server`.
 Settings > MCP Setup (administrators) shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, the config snippet and the download links.
-
 ### Optional: the AccuWeaver IndieAuth build
 Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream ([indieweb/wordpress-indieauth#389](https://github.com/indieweb/wordpress-indieauth/pull/389) token lookup recursion, [indieweb/wordpress-indieauth#390](https://github.com/indieweb/wordpress-indieauth/pull/390) redirect notice, and the legacy-token migration). Use it only to test those fixes.
 
