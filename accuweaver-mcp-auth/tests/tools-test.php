@@ -57,6 +57,7 @@ namespace {
 	$names = array( 'get-users', 'get-user', 'create-user', 'update-user', 'delete-user', 'list-posts', 'get-post', 'create-post', 'update-post', 'delete-post', 'get-comments', 'create-comment', 'list-categories', 'get-category', 'create-category', 'update-category', 'delete-category' );
 	check( 'registry has exactly the 17 tools', array_keys( T\registry() ) === $names && 17 === count( $names ) );
 	T\boot();
+	check( 'separately active adapter: load_vendored_adapter() skips the vendored file', false === T\load_vendored_adapter( __DIR__ . '/adapter-stub.php' ) && 1 === $GLOBALS['adapter_stub_loaded'] );
 	check( 'a separately installed adapter wins: the vendored copy is not loaded', ! in_array( realpath( dirname( __DIR__ ) . '/lib/mcp-adapter/mcp-adapter.php' ), get_included_files(), true ) );
 	check( 'vendored adapter is pinned: VERSION.txt names v0.7.4 and the zip sha256', 1 === preg_match( '/Version: 0\.7\.4/', file_get_contents( dirname( __DIR__ ) . '/lib/mcp-adapter/VERSION.txt' ) ) && 1 === preg_match( '/SHA-256: [0-9a-f]{64}/', file_get_contents( dirname( __DIR__ ) . '/lib/mcp-adapter/VERSION.txt' ) ) );
 	check( 'boot registers the ability, adapter and category hooks', isset( $GLOBALS['hooks']['wp_abilities_api_init'][10] ) && isset( $GLOBALS['hooks']['wp_abilities_api_categories_init'][10] ) && isset( $GLOBALS['hooks']['mcp_adapter_init'][10] ) );

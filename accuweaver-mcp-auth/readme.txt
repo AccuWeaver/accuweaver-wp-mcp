@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.1
+Stable tag: 0.6.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,8 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.2 =
+* Fix: the MCP route (/wp-json/accuweaver-mcp/v1/mcp) no longer disappears on every other request on sites running Jetpack. The check for a separately installed MCP Adapter autoloaded the class from the bundled copy's Jetpack Autoloader classmap, so the bundled adapter was skipped and no server was registered. The check no longer autoloads.
 = 0.6.1 =
 * Bundled IndieAuth is now 5.1.0.3-accuweaver. It caps the refresh token lifetime at 90 days (when saved and when read; the access lifetime plus 5 minutes still wins if it is longer) and lets this plugin lock the IndieAuth settings field.
 * Behavior change: the "Refresh token idle limit (days)" setting of this plugin is now the only one in effect. A value saved in Settings > IndieAuth (`indieauth_refresh_expires_in`) is ignored, not deleted; the IndieAuth field is disabled and says so, and the next save of that page resets it to 0. Another plugin can still override by filtering `indieauth_refresh_expires_in` at a priority above 20. Tokens already issued keep their expiry; the new value applies to new refresh tokens.
