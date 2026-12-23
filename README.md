@@ -1,4 +1,4 @@
-# AccuWeaver MCP Auth
+# AccuWeaver MCP
 
 WordPress companion plugin for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-mcp-auth/readme.txt` for details and the changelog.
 
@@ -54,6 +54,8 @@ add_filter( 'accuweaver_mcp_default_lifetime', fn() => 12 * HOUR_IN_SECONDS );
 // Or disable the plugin's default so IndieAuth's own 14-day default applies.
 add_filter( 'accuweaver_mcp_default_lifetime', '__return_zero' );
 ```
+
+The refresh token lives for the access lifetime plus 5 minutes (IndieAuth `set_refresh_token()` uses `expires_in + 300`) and the MCP client refreshes only after a 401. An idle gap longer than that forces a new browser sign-in: 4 h 5 min at the 14400 default. On real sites, set 8 hours: `wp option update indieauth_expires_in 28800`.
 
 Saving a value in Settings > IndieAuth (or `wp option update indieauth_expires_in <seconds>`) also overrides the default. Activation seeds the option with the default unless the filter disables it.
 

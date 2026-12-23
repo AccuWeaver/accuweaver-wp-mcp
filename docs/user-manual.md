@@ -42,7 +42,7 @@ If you cancel, the server stores no login, and the next request starts a new log
 - **While you work.** The server renews the token before it fails. You see nothing.
 - **Token lifetime.** The default is 4 hours. Settings > MCP Setup shows the lifetime in use and where it comes from. An administrator changes it in **Settings > IndieAuth**, or with `wp option update indieauth_expires_in <seconds>`. Values are limited to 5 minutes through 14 days. The plugin's default applies to every IndieAuth client on the site, not only the MCP server. See the [README](../README.md#token-lifetime) for the filters.
 - **When you will sign in again.**
-  - After you were idle for longer than the token lifetime plus about 5 minutes. The renewal code lives only that long, so the lifetime is also the idle timeout.
+  - After you were idle for longer than the token lifetime plus 5 minutes (4 hours 5 minutes at the default). The renewal code lives only that long, so the lifetime is also the idle timeout. On a real site an administrator should raise the lifetime to 8 hours: `wp option update indieauth_expires_in 28800`.
   - After you log out of WordPress in the browser. This revokes the MCP tokens of that user.
   - After you run the `logout` command.
   - After an administrator revokes the token or removes the plugin.

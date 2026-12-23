@@ -1,8 +1,9 @@
 <?php
 /**
- * Auth glue for a remote MCP endpoint that MCP clients (Kiro) sign in to natively with OAuth:
- * protected resource metadata (RFC 9728), the 401 challenge, the MCP-client and scope check, the loopback
- * redirect filter and forced re-authentication.
+ * Auth module of the plugin. Auth glue for a remote MCP endpoint that MCP clients (Kiro) sign in to natively with
+ * OAuth: protected resource metadata (RFC 9728), the 401 challenge, the MCP-client and scope check, the loopback
+ * redirect filter and forced re-authentication. IndieAuth sits behind this file; a later own authorization
+ * server replaces IndieAuth here and nowhere else. Code outside this file calls mcp_authorize() and never IndieAuth.
  *
  * @package AccuWeaverMcpAuth
  */
@@ -10,6 +11,7 @@ namespace AccuWeaver\McpAuth;
 
 defined( 'ABSPATH' ) || exit;
 
+const MCP_API_VERSION  = 1;
 const MCP_ROUTE        = '/mcp';
 const MCP_REQUIRED     = 'read';
 const FORCE_REAUTH_OPT = 'accuweaver_mcp_force_reauth';
@@ -119,17 +121,34 @@ function register_resource_routes() {
 }
 
 /**
- * The WWW-Authenticate challenge value.
+ * The WWW-Authenticate challenge value. With $missing set it is the insufficient_scope form (403).
  *
+ * @param string $missing Missing scopes joined by a space, or '' for the 401 form.
  * @return string
  */
-function challenge_header() {
+function challenge_header( $missing = '' ) {
+	if ( '' !== $missing ) {
+		return 'Bearer error="insufficient_scope", scope="' . $missing . '", resource_metadata="' . prm_url() . '"';
+	}
 	return 'Bearer resource_metadata="' . prm_url() . '", scope="' . MCP_REQUIRED . '"';
 }
-
+/**
+ * Scopes missing for the current request, set by mcp_authorize() and read by unauthorized_header().
+ *
+ * @param string|null $set Value to store, or null to read.
+ * @return string
+ */
+function insufficient_scope_state( $set = null ) {
+	static $missing = '';
+	if ( null !== $set ) {
+		$missing = $set;
+	}
+	return $missing;
+}
 /**
  * rest_post_dispatch filter: add the challenge to every 401 on the MCP route, including the errors IndieAuth
- * raises for a bad or expired token before the permission callback runs.
+ * raises for a bad or expired token before the permission callback runs. A 403 for missing scopes gets the
+ * insufficient_scope form.
  *
  * @param mixed            $result  Response.
  * @param \WP_REST_Server  $server  Server.
@@ -137,34 +156,61 @@ function challenge_header() {
  * @return mixed
  */
 function unauthorized_header( $result, $server, $request ) {
-	if ( is_object( $result ) && method_exists( $result, 'get_status' ) && 401 === (int) $result->get_status()
-		&& is_object( $request ) && '/' . REST_NAMESPACE . MCP_ROUTE === $request->get_route() ) {
+	if ( ! is_object( $result ) || ! method_exists( $result, 'get_status' ) || ! is_object( $request )
+		|| '/' . REST_NAMESPACE . MCP_ROUTE !== $request->get_route() ) {
+		return $result;
+	}
+	$status = (int) $result->get_status();
+	if ( 401 === $status ) {
 		$result->header( 'WWW-Authenticate', challenge_header() );
 		$result->header( 'Cache-Control', 'no-store' );
+	} elseif ( 403 === $status && '' !== insufficient_scope_state() ) {
+		$result->header( 'WWW-Authenticate', challenge_header( insufficient_scope_state() ) );
+		$result->header( 'Cache-Control', 'no-store' );
+		insufficient_scope_state( '' );
 	}
 	return $result;
 }
-
 /**
- * Permission check for the MCP route: 401 without a user, 403 for a token of a non-MCP client or without the
- * read scope.
+ * Authorize the current request: 401 without a user, 403 for a token of a non-MCP client, 403 insufficient_scope
+ * when the token lacks one of the scopes (read is always required). Returns true when allowed.
  *
- * @param \WP_REST_Request $request Request.
+ * @param string[] $scopes Required scopes.
  * @return true|\WP_Error
  */
-function mcp_permission( $request = null ) {
+function mcp_authorize( array $scopes = array( 'read' ) ) {
+	insufficient_scope_state( '' );
 	if ( ! is_user_logged_in() ) {
 		return new \WP_Error( 'unauthorized', __( 'Authentication required.', 'accuweaver-mcp-auth' ), array( 'status' => 401 ) );
 	}
 	if ( ! is_mcp_client_any_host( \IndieAuth\indieauth_get_client_id() ) ) {
 		return new \WP_Error( 'forbidden', __( 'This endpoint accepts tokens of the MCP client only.', 'accuweaver-mcp-auth' ), array( 'status' => 403 ) );
 	}
-	if ( ! in_array( MCP_REQUIRED, (array) \IndieAuth\indieauth_get_scopes(), true ) ) {
-		return new \WP_Error( 'insufficient_scope', __( 'The token needs the read scope.', 'accuweaver-mcp-auth' ), array( 'status' => 403 ) );
+	$needed  = array_values( array_unique( array_merge( array( MCP_REQUIRED ), $scopes ) ) );
+	$missing = array_values( array_diff( $needed, (array) \IndieAuth\indieauth_get_scopes() ) );
+	if ( $missing ) {
+		$list = implode( ' ', $missing );
+		insufficient_scope_state( $list );
+		return new \WP_Error(
+			'insufficient_scope',
+			__( 'The token lacks a required scope.', 'accuweaver-mcp-auth' ),
+			array(
+				'status' => 403,
+				'scope'  => $list,
+			)
+		);
 	}
 	return true;
 }
-
+/**
+ * Permission check for the MCP route.
+ *
+ * @param \WP_REST_Request $request Request.
+ * @return true|\WP_Error
+ */
+function mcp_permission( $request = null ) {
+	return mcp_authorize( array( MCP_REQUIRED ) );
+}
 /**
  * indieauth_verify_redirect_uri filter: for MCP clients also accept a loopback redirect on any port from 1024
  * (RFC 8252 section 7.3), path /callback or /oauth/callback, no query or fragment. Only raises false to true.

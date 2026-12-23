@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       AccuWeaver MCP Auth
+ * Plugin Name:       AccuWeaver MCP
  * Description:       Companion for the WordPress MCP server login via IndieAuth: serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, revokes the MCP tokens when the user logs out of WordPress, and (spike) protects a stub remote MCP endpoint with OAuth metadata, a 401 challenge and forced re-authentication.
- * Version:           0.4.0
+ * Version:           0.5.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  indieauth
@@ -128,7 +128,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP Auth needs the IndieAuth plugin to be installed and active. It does nothing until then.', 'accuweaver-mcp-auth' )
+		. esc_html__( 'AccuWeaver MCP needs the IndieAuth plugin to be installed and active. It does nothing until then.', 'accuweaver-mcp-auth' )
 		. '</p></div>';
 }
 
@@ -148,6 +148,7 @@ function boot() {
 	add_action( 'init', __NAMESPACE__ . '\serve_well_known', 1 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
 	add_action( 'admin_init', __NAMESPACE__ . '\register_reauth_setting' );
 	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
@@ -399,7 +400,8 @@ function allowed_caps( $allowed, $scopes ) {
 
 /**
  * Delete the user's access tokens, refresh tokens and unused auth codes issued to MCP clients.
- * Tokens of other IndieAuth clients stay.
+ * Tokens of other IndieAuth clients stay. Access and refresh tokens live as posts in IndieAuth builds that have
+ * \IndieAuth\Tokens; auth codes (and all tokens in stock builds) live in user meta.
  *
  * @param int $user_id User being logged out.
  */
@@ -408,7 +410,20 @@ function revoke_on_logout( $user_id ) {
 	if ( $user_id <= 0 || ! indieauth_active() ) {
 		return;
 	}
-	foreach ( array( '_indieauth_token_', '_indieauth_refresh_', '_indieauth_code_' ) as $prefix ) {
+	$prefixes = array( '_indieauth_code_' );
+	if ( class_exists( '\IndieAuth\Tokens' ) ) {
+		foreach ( array( 'access', 'refresh' ) as $type ) {
+			$tokens = new \IndieAuth\Tokens( $type, $user_id );
+			foreach ( $tokens->get_all() as $key => $info ) {
+				if ( is_array( $info ) && isset( $info['client_id'] ) && is_mcp_client_any_host( $info['client_id'] ) ) {
+					$tokens->revoke( $key );
+				}
+			}
+		}
+	} else {
+		$prefixes = array( '_indieauth_token_', '_indieauth_refresh_', '_indieauth_code_' );
+	}
+	foreach ( $prefixes as $prefix ) {
 		$store = new Token_User( $prefix, $user_id );
 		foreach ( $store->get_all() as $key => $info ) {
 			if ( is_array( $info ) && isset( $info['client_id'] ) && is_mcp_client_any_host( $info['client_id'] ) ) {
@@ -417,7 +432,40 @@ function revoke_on_logout( $user_id ) {
 		}
 	}
 }
-
+/**
+ * login_form_indieauth hook (priority 4): make the consent page show the client name. IndieAuth never fetches
+ * the client document for localhost or an IP, so it would name the client after its URL. Names the client term
+ * from the client document unless it already has a custom name. GET only, MCP clients only.
+ */
+function seed_client_name() {
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	if ( 'GET' !== $method || empty( $_GET['client_id'] ) || ! is_string( $_GET['client_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- Read-only naming of a client term.
+		return;
+	}
+	seed_client_name_for( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+}
+/**
+ * Create the client term with the document name, or replace the fallback URL-slug name.
+ *
+ * @param string $client_id Client ID.
+ */
+function seed_client_name_for( $client_id ) {
+	if ( ! class_exists( '\IndieAuth\Clients' ) || ! is_mcp_client( $client_id ) ) {
+		return;
+	}
+	$name   = (string) build_client_document()['client_name'];
+	$url    = untrailingslashit( $client_id );
+	$client = \IndieAuth\Clients::get_client( $url );
+	if ( is_wp_error( $client ) ) {
+		if ( 'not_found' === $client->get_error_code() ) {
+			\IndieAuth\Clients::add_client( $url, $name );
+		}
+		return;
+	}
+	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && \IndieAuth\Clients::generate_slug( $url ) === $client['name'] ) {
+		wp_update_term( (int) $client['id'], 'indieauth_client', array( 'name' => $name ) );
+	}
+}
 /**
  * Whether an approval request is for an MCP client and returns to a redirect URI its client document publishes.
  * The redirect URI must match one published URI exactly.
