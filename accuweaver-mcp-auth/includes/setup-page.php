@@ -164,9 +164,77 @@ function register_setup_page() {
  * @return string|null
  */
 function saved_lifetime_option() {
+	return saved_option( 'indieauth_expires_in' );
+}
+/**
+ * An option as saved in the database, without filters. Null when it has never been saved.
+ *
+ * @param string $name Option name.
+ * @return string|null
+ */
+function saved_option( $name ) {
 	global $wpdb;
-	$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'indieauth_expires_in' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	return null === $value ? null : (string) $value;
+}
+/**
+ * Text for the "IndieAuth source" status row.
+ *
+ * @param array $info Result of indieauth_source().
+ * @return string
+ */
+function indieauth_source_text( array $info ) {
+	$unknown = __( 'unknown version', 'accuweaver-mcp-auth' );
+	if ( SOURCE_BUNDLED === $info['source'] ) {
+		/* translators: %s: IndieAuth version */
+		return sprintf( __( 'Bundled with this plugin (%s)', 'accuweaver-mcp-auth' ), '' !== $info['version'] ? $info['version'] : $unknown );
+	}
+	if ( SOURCE_STANDALONE === $info['source'] ) {
+		return sprintf(
+			/* translators: 1: installed IndieAuth version, 2: bundled IndieAuth version */
+			__( 'Installed IndieAuth plugin (%1$s); the bundled copy (%2$s) is not loaded', 'accuweaver-mcp-auth' ),
+			'' !== $info['version'] ? $info['version'] : $unknown,
+			'' !== $info['bundled_version'] ? $info['bundled_version'] : $unknown
+		);
+	}
+	return __( 'None available', 'accuweaver-mcp-auth' );
+}
+/**
+ * Where the refresh token idle limit comes from, and its value.
+ *
+ * @param bool        $supported  Whether the active IndieAuth has indieauth_get_refresh_lifetime().
+ * @param int         $days       The plugin setting in days.
+ * @param int|null    $effective  Effective refresh lifetime in seconds (supported builds only).
+ * @return string
+ */
+function refresh_limit_text( $supported, $days, $effective ) {
+	if ( ! $supported ) {
+		return __( 'Not supported by the active IndieAuth: a refresh token lasts the access token lifetime plus 5 minutes', 'accuweaver-mcp-auth' );
+	}
+	$seconds = null === $effective ? (int) $days * DAY_IN_SECONDS : (int) $effective;
+	return format_seconds( $seconds ) . ', ' . __( 'setting of this plugin', 'accuweaver-mcp-auth' );
+}
+/**
+ * The refresh days input, shown disabled with an explanation when the active IndieAuth ignores the setting.
+ *
+ * @param int  $days      Current value.
+ * @param bool $supported Whether the active IndieAuth has indieauth_get_refresh_lifetime().
+ * @param mixed $saved    Saved indieauth_refresh_expires_in (ignored by this plugin), or null when never saved.
+ * @return string HTML, escaped.
+ */
+function refresh_days_field_html( $days, $supported, $saved = null ) {
+	$html = '<input type="number" class="small-text" min="' . (int) MIN_REFRESH_DAYS . '" max="' . (int) MAX_REFRESH_DAYS . '" step="1" name="' . esc_attr( REFRESH_DAYS_OPT ) . '" value="' . esc_attr( (string) (int) $days ) . '"' . ( $supported ? '' : ' disabled' ) . '>';
+	$html .= '<p class="description">' . esc_html__( 'How long an MCP client may stay idle before it must sign in again in the browser (1 to 90 days, default 30). The limit renews each time the client refreshes its token, so it is an idle limit, not a session limit.', 'accuweaver-mcp-auth' ) . '</p>';
+	if ( ! $supported ) {
+		$html .= '<p class="description">' . esc_html__( 'This setting is inactive: the IndieAuth plugin in use does not support it. Deactivate the IndieAuth plugin to use the bundled copy, or install the AccuWeaver build 5.1.0.3 or later.', 'accuweaver-mcp-auth' ) . '</p>';
+	} elseif ( null !== $saved && (int) $saved > 0 ) {
+		$html .= '<p class="description">' . esc_html( sprintf(
+			/* translators: %d: seconds saved in the IndieAuth setting */
+			__( 'A saved IndieAuth value of %d seconds is ignored.', 'accuweaver-mcp-auth' ),
+			(int) $saved
+		) ) . '</p>';
+	}
+	return $html;
 }
 
 /**
@@ -207,6 +275,7 @@ function render_setup_page() {
 	}
 	$ia      = indieauth_status( get_plugins(), $active );
 	$ia_live = indieauth_active();
+	$src     = indieauth_source();
 	$builds  = array(
 		'official' => __( 'Official build (WordPress.org)', 'accuweaver-mcp-auth' ),
 		'fork'     => __( 'AccuWeaver build (unofficial, development)', 'accuweaver-mcp-auth' ),
@@ -227,16 +296,15 @@ function render_setup_page() {
 	$snippet = mcp_config_snippet( untrailingslashit( home_url() ), client_url(), $port, $server );
 
 	echo '<div class="wrap"><h1>' . esc_html__( 'MCP Setup', 'accuweaver-mcp-auth' ) . '</h1>';
-	echo '<p>' . esc_html__( 'This page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<p>' . esc_html__( 'Apart from the sign-in setting, this page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-mcp-auth' ) . '</p>';
 
 	echo '<h2>' . esc_html__( 'Status', 'accuweaver-mcp-auth' ) . '</h2><table class="form-table" role="presentation"><tbody>';
+	setup_row( __( 'IndieAuth source', 'accuweaver-mcp-auth' ), esc_html( indieauth_source_text( $src ) ) );
 	if ( $ia['installed'] ) {
 		$text = ( $ia['active'] || $ia_live ? __( 'Installed and active', 'accuweaver-mcp-auth' ) : __( 'Installed, not active', 'accuweaver-mcp-auth' ) );
 		setup_row( __( 'IndieAuth', 'accuweaver-mcp-auth' ), esc_html( $text ) );
 		setup_row( __( 'IndieAuth version', 'accuweaver-mcp-auth' ), esc_html( '' !== $ia['version'] ? $ia['version'] : __( 'unknown', 'accuweaver-mcp-auth' ) ) );
 		setup_row( __( 'IndieAuth build', 'accuweaver-mcp-auth' ), esc_html( $builds[ $ia['build'] ] ) );
-	} else {
-		setup_row( __( 'IndieAuth', 'accuweaver-mcp-auth' ), esc_html__( 'Not installed', 'accuweaver-mcp-auth' ) );
 	}
 	setup_row( __( 'Client document URL (client_id)', 'accuweaver-mcp-auth' ), '<code>' . esc_html( client_url() ) . '</code>' );
 	$list = array();
@@ -251,8 +319,22 @@ function render_setup_page() {
 	);
 	echo '</tbody></table>';
 
+	echo '<h2>' . esc_html__( 'Sign-in', 'accuweaver-mcp-auth' ) . '</h2>';
+	echo '<form method="post" action="options.php">';
+	settings_fields( 'accuweaver_mcp_settings' );
+	echo '<table class="form-table" role="presentation"><tbody>';
+	setup_row(
+		__( 'Force a fresh sign-in', 'accuweaver-mcp-auth' ),
+		'<input type="hidden" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="0"><label><input type="checkbox" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="1"' . checked( force_reauth_enabled(), true, false ) . '> '
+		. esc_html__( 'MCP clients must sign in to WordPress again on every authorization, even if this browser is already signed in.', 'accuweaver-mcp-auth' ) . '</label>'
+	);
+	setup_row( __( 'Refresh token idle limit (days)', 'accuweaver-mcp-auth' ), refresh_days_field_html( refresh_days(), $src['refresh_supported'], get_option( 'indieauth_refresh_expires_in', null ) ) );
+	echo '</tbody></table>';
+	submit_button();
+	echo '</form>';
+
 	echo '<h2>' . esc_html__( 'Install order', 'accuweaver-mcp-auth' ) . '</h2><ol>';
-	echo '<li><strong>IndieAuth.</strong> ' . esc_html( install_text( 'indieauth' ) ) . '</li>';
+	echo '<li><strong>' . esc_html__( 'IndieAuth (bundled)', 'accuweaver-mcp-auth' ) . '.</strong> ' . esc_html( install_text( 'indieauth' ) ) . '</li>';
 	echo '<li><strong>accuweaver-mcp-auth.</strong> ' . esc_html( install_text( 'plugin' ) ) . '</li>';
 	echo '<li><strong>' . esc_html__( 'The MCP server', 'accuweaver-mcp-auth' ) . '.</strong> ' . esc_html( install_text( 'server' ) ) . '</li></ol>';
 
@@ -269,11 +351,8 @@ function render_setup_page() {
 	if ( isset( $bundle['mcp_server'] ) ) {
 		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-mcp-auth' ), download_html( $bundle['mcp_server'] ) );
 	}
-	if ( isset( $bundle['indieauth_fork'] ) ) {
-		setup_row( __( 'AccuWeaver IndieAuth build (optional)', 'accuweaver-mcp-auth' ), download_html( $bundle['indieauth_fork'] ) );
-	}
 	echo '</tbody></table>';
-	echo '<h3>' . esc_html__( 'About the AccuWeaver IndieAuth build', 'accuweaver-mcp-auth' ) . '</h3><p>' . esc_html( install_text( 'fork' ) ) . '</p>';
+	echo '<h3>' . esc_html__( 'About IndieAuth', 'accuweaver-mcp-auth' ) . '</h3><p>' . esc_html( install_text( 'fork' ) ) . '</p>';
 
 	wp_print_inline_script_tag(
 		"document.getElementById('accuweaver-mcp-copy').addEventListener('click',function(e){var b=e.target,t=document.getElementById('accuweaver-mcp-snippet');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){b.textContent=b.dataset.done;});}else{document.execCommand('copy');b.textContent=b.dataset.done;}});"
@@ -290,13 +369,13 @@ function render_setup_page() {
 function install_text( $part ) {
 	switch ( $part ) {
 		case 'indieauth':
-			return __( 'Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.', 'accuweaver-mcp-auth' );
+			return __( 'Nothing to install. IndieAuth, the AccuWeaver build, is bundled in this plugin and loads by itself. A standalone IndieAuth plugin is optional: if one is active, it is used instead and the bundled copy stays unloaded.', 'accuweaver-mcp-auth' );
 		case 'plugin':
 			return __( 'This plugin. Upload the zip under Plugins > Add New > Upload Plugin and activate it.', 'accuweaver-mcp-auth' );
 		case 'server':
 			return __( 'The MCP server on your computer (Node 20+): add the config snippet below to your MCP client. It runs the pinned release with npx; nothing to unpack. Always use the full release URL from the snippet, never npx wordpress-mcp-server by name, because that name on the npm registry belongs to an unrelated package.', 'accuweaver-mcp-auth' );
 		case 'fork':
-			return __( 'Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). Use it only to test those fixes. It shows the user\'s name on the consent screen and a softer loopback notice. It includes IndieAuth\'s unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions. Turn off auto-updates for IndieAuth while using it. Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again. This option will be removed once an upstream IndieAuth release includes the fixes.', 'accuweaver-mcp-auth' );
+			return __( 'The bundled IndieAuth is the AccuWeaver build: IndieAuth (MIT licensed, see lib/indieauth/LICENSE.md) plus fixes proposed upstream, post-based token storage, a softer loopback notice and the refresh token idle limit. It brings IndieAuth\'s full feature set, including its own settings page. If a standalone IndieAuth plugin is active, that copy wins whatever its version, and the idle limit setting only works when it is an AccuWeaver build 5.1.0.2 or later. To switch to a standalone copy, install and activate it; to switch back, deactivate it.', 'accuweaver-mcp-auth' );
 	}
 	return '';
 }

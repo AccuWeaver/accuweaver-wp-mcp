@@ -8,13 +8,15 @@ namespace {
 	define( 'HOUR_IN_SECONDS', 3600 );
 	define( 'MINUTE_IN_SECONDS', 60 );
 	define( 'WEEK_IN_SECONDS', 604800 );
+	define( 'DAY_IN_SECONDS', 86400 );
 	$GLOBALS['opts']     = array();
 	$GLOBALS['current']  = '';
 	$GLOBALS['filters']  = array();
 	$GLOBALS['hooks']    = array();
-	function add_action() {}
+	function add_action( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function add_filter( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function register_activation_hook() {}
+	function register_deactivation_hook() {}
 	function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . $p; }
 	function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 	function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
@@ -27,17 +29,58 @@ namespace {
 	function __( $s ) { return $s; }
 	function esc_url_raw( $s ) { return $s; }
 	function wp_json_encode( $d, $f = 0 ) { return json_encode( $d, $f ); }
+	function is_user_logged_in() { return ! empty( $GLOBALS['logged_in'] ); }
+	function wp_login_url( $redirect = '', $force = false ) { return 'https://example.com/wp-login.php' . ( $redirect ? '?redirect_to=' . rawurlencode( $redirect ) : '' ) . ( $force ? ( $redirect ? '&' : '?' ) . 'reauth=1' : '' ); }
+	function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
+	function wp_hash( $d ) { return hash_hmac( 'sha256', $d, 'test-salt' ); }
+	function is_wp_error( $t ) { return $t instanceof WP_Error; }
+	function wp_update_term( $id, $tax, $args ) { $GLOBALS['updated_terms'][] = array( $id, $tax, $args ); return array( 'term_id' => $id ); }
+	function wp_get_current_user() { return (object) array( 'ID' => 7, 'user_login' => 'admin' ); }
+	class WP_Error {
+		public $code;
+		public $data;
+		public $message;
+		public function __construct( $c = '', $m = '', $d = null ) { $this->code = $c; $this->message = $m; $this->data = $d; }
+		public function get_error_code() { return $this->code; }
+		public function get_error_message() { return $this->message; }
+		public function get_error_data() { return $this->data; }
+	}
+	class WP_REST_Request {
+		public $route;
+		public $method = 'GET';
+		public $body = '';
+		public $query = array();
+		public $post = array();
+		public function __construct( $a = '', $b = null ) { if ( null === $b ) { $this->route = $a; } else { $this->method = $a; $this->route = $b; } }
+		public function get_route() { return $this->route; }
+		public function get_body() { return $this->body; }
+		public function set_query_params( $p ) { $this->query = $p; }
+		public function set_body_params( $p ) { $this->post = $p; }
+	}
 }
 namespace {
 	class WP_REST_Response {
 		public $headers;
 		public $data;
-		public function __construct( $d = null, $s = 200, $h = array() ) { $this->data = $d; $this->headers = $h; }
+		public $status;
+		public function __construct( $d = null, $s = 200, $h = array() ) { $this->data = $d; $this->status = $s; $this->headers = $h; }
+		public function get_status() { return $this->status; }
+		public function get_data() { return $this->data; }
+		public function header( $k, $v ) { $this->headers[ $k ] = $v; }
+		public function is_error() { return $this->status >= 400; }
+		public function as_error() { return new WP_Error( $this->data['code'] ?? 'error', $this->data['message'] ?? '', array( 'status' => $this->status ) ); }
 	}
 }
 namespace IndieAuth {
-	class IndieAuth {}
+	class IndieAuth {
+		public static $calls = array();
+		public static function activation() { self::$calls[] = 'activation'; }
+		public static function deactivation() { self::$calls[] = 'deactivation'; }
+		public static function schedule() { self::$calls[] = 'schedule'; }
+	}
 	function indieauth_get_client_id() { return $GLOBALS['current']; }
+	function indieauth_get_scopes() { return $GLOBALS['scopes'] ?? array(); }
+	function indieauth_get_issuer() { return 'https://example.com/wp-json/indieauth/1.0'; }
 }
 namespace IndieAuth\Token {
 	class User {
@@ -179,6 +222,36 @@ namespace {
 	check( 'revokes refresh and code too', in_array( '_indieauth_refresh_a', $d, true ) && in_array( '_indieauth_code_b', $d, true ) );
 	check( 'keeps other client token', ! in_array( '_indieauth_token_c', $d, true ) );
 	check( 'keeps different path', ! in_array( '_indieauth_token_d', $d, true ) );
+	// Post-based token store (IndieAuth\Tokens): access and refresh tokens are posts, codes stay in user meta.
+	eval( 'namespace IndieAuth; class Tokens {
+		public static $data = array();
+		public static $revoked = array();
+		public $type;
+		public function __construct( $type, $uid ) { $this->type = $type; }
+		public function get_all() { return self::$data[ $this->type ] ?? array(); }
+		public function revoke( $k ) { self::$revoked[] = $this->type . ":" . $k; return true; }
+	}' );
+	IndieAuth\Token\User::$destroyed = array();
+	IndieAuth\Tokens::$data = array(
+		'access'  => array(
+			'a' => array( 'client_id' => $mcp ),
+			'b' => array( 'client_id' => 'https://www.example.com/wp-json/accuweaver-mcp/v1/client' ),
+			'c' => array( 'client_id' => 'https://micropub.example.org/' ),
+			'd' => array( 'client_id' => 'https://example.com/other/wp-json/accuweaver-mcp/v1/client' ),
+		),
+		'refresh' => array(
+			'e' => array( 'client_id' => $mcp ),
+			'f' => array( 'client_id' => 'https://micropub.example.org/' ),
+		),
+	);
+	M\revoke_on_logout( 5 );
+	$rv = IndieAuth\Tokens::$revoked;
+	$d  = IndieAuth\Token\User::$destroyed;
+	check( 'post store: revokes MCP access and refresh tokens', in_array( 'access:a', $rv, true ) && in_array( 'refresh:e', $rv, true ) );
+	check( 'post store: revokes MCP token under another host', in_array( 'access:b', $rv, true ) );
+	check( 'post store: keeps other client and different path', ! in_array( 'access:c', $rv, true ) && ! in_array( 'access:d', $rv, true ) && ! in_array( 'refresh:f', $rv, true ) );
+	check( 'post store: auth codes still removed from user meta', in_array( '_indieauth_code_a', $d, true ) && in_array( '_indieauth_code_b', $d, true ) && ! in_array( '_indieauth_code_c', $d, true ) );
+	check( 'post store: user-meta tokens and refresh are not touched', ! in_array( '_indieauth_token_a', $d, true ) && ! in_array( '_indieauth_refresh_a', $d, true ) );
 	// Redirect warning note.
 	$redir = 'http://127.0.0.1:53682/callback';
 	check( 'note: MCP client + published redirect', M\is_published_redirect( $mcp, $redir ) );
@@ -219,5 +292,149 @@ namespace {
 	$bd = M\bundle_data();
 	check( 'bundle: mcp server is the pinned versioned .tgz, never a bare npm name', 1 === preg_match( '#^https://github\\.com/roboweaver/wordpress-mcp-server/releases/download/v[0-9.]+/wordpress-mcp-server-[0-9.]+\\.tgz$#', $bd['mcp_server']['assetUrl'] ?? '' ) );
 	check( 'bundle data has both entries with sha256', 64 === strlen( $bd['mcp_server']['sha256'] ?? '' ) && 64 === strlen( $bd['indieauth_fork']['sha256'] ?? '' ) && 'fork' === M\indieauth_build( $bd['indieauth_fork']['version'] ) );
+	// Protected resource metadata and 401 challenge.
+	$mcp_url = 'https://example.com/wp-json/accuweaver-mcp/v1/mcp';
+	$prm     = 'https://example.com/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp';
+	check( 'mcp route url', M\mcp_route_url() === $mcp_url );
+	check( 'prm url', M\prm_url() === $prm );
+	$doc = M\prm_document();
+	check( 'prm document', $doc['resource'] === $mcp_url && $doc['authorization_servers'] === array( 'https://example.com/wp-json/indieauth/1.0' ) && in_array( 'read', $doc['scopes_supported'], true ) && $doc['bearer_methods_supported'] === array( 'header' ) );
+	check( 'well-known path serves prm', M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp' ) === $doc && M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp/' ) === $doc );
+	check( 'other well-known path ignored', null === M\well_known_document( '/.well-known/oauth-protected-resource' ) && null === M\well_known_document( '/x' ) );
+	check( 'challenge header exact', M\challenge_header() === 'Bearer resource_metadata="' . $prm . '", scope="read"' );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( '401 on mcp route gets WWW-Authenticate', ( $r->headers['WWW-Authenticate'] ?? '' ) === M\challenge_header() );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/client' ) );
+	check( '401 elsewhere gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
+	$r = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( '403 gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
+	// Permission helper.
+	$GLOBALS['logged_in'] = false;
+	$p = M\mcp_permission();
+	check( 'permission: no user is 401', $p instanceof WP_Error && 401 === $p->data['status'] );
+	$GLOBALS['logged_in'] = true;
+	$GLOBALS['current']   = 'https://micropub.example.org/';
+	$GLOBALS['scopes']    = array( 'read' );
+	$p = M\mcp_permission();
+	check( 'permission: non-MCP client is 403', $p instanceof WP_Error && 403 === $p->data['status'] );
+	$GLOBALS['current'] = $mcp;
+	$GLOBALS['scopes']  = array( 'create' );
+	$p = M\mcp_permission();
+	check( 'permission: missing read scope is 403 insufficient_scope', $p instanceof WP_Error && 403 === $p->data['status'] && 'insufficient_scope' === $p->code );
+	$GLOBALS['scopes'] = array( 'read', 'create' );
+	check( 'permission: MCP client with read is allowed', true === M\mcp_permission() );
+	// mcp_authorize and the insufficient_scope challenge.
+	check( 'api version is 1', 1 === M\MCP_API_VERSION );
+	$GLOBALS['logged_in'] = false;
+	$a = M\mcp_authorize();
+	check( 'authorize: no user is 401', $a instanceof WP_Error && 'unauthorized' === $a->code && 401 === $a->data['status'] );
+	$GLOBALS['logged_in'] = true;
+	$GLOBALS['current']   = 'https://micropub.example.org/';
+	$GLOBALS['scopes']    = array( 'read' );
+	$a = M\mcp_authorize();
+	check( 'authorize: non-MCP client is 403 forbidden', $a instanceof WP_Error && 'forbidden' === $a->code && 403 === $a->data['status'] );
+	$GLOBALS['current'] = $mcp;
+	$GLOBALS['scopes']  = array( 'create' );
+	$a = M\mcp_authorize( array( 'create' ) );
+	check( 'authorize: read is always required', $a instanceof WP_Error && 'insufficient_scope' === $a->code && 'read' === $a->data['scope'] );
+	$GLOBALS['scopes'] = array( 'read' );
+	$a = M\mcp_authorize( array( 'read', 'create', 'users' ) );
+	check( 'authorize: missing scopes listed with a space', $a instanceof WP_Error && 403 === $a->data['status'] && 'create users' === $a->data['scope'] );
+	$hdr = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( 'insufficient_scope challenge form', ( $hdr->headers['WWW-Authenticate'] ?? '' ) === 'Bearer error="insufficient_scope", scope="create users", resource_metadata="' . $prm . '"' );
+	$hdr = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
+	check( 'insufficient_scope state is cleared after use', ! isset( $hdr->headers['WWW-Authenticate'] ) );
+	M\mcp_authorize( array( 'create' ) );
+	$hdr = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/client' ) );
+	check( 'insufficient_scope challenge only on the MCP route', ! isset( $hdr->headers['WWW-Authenticate'] ) );
+	M\mcp_authorize( array( 'read' ) );
+	check( 'authorize: success resets the state and returns true', true === M\mcp_authorize( array( 'read' ) ) && '' === M\insufficient_scope_state() );
+	$GLOBALS['scopes'] = array( 'read', 'create' );
+	check( 'authorize: all scopes present is true', true === M\mcp_authorize( array( 'read', 'create' ) ) );
+	check( 'mcp_permission matches mcp_authorize', true === M\mcp_permission() );
+	// Consent name seeding.
+	$doc_name = 'WordPress MCP server';
+	$_SERVER['REQUEST_METHOD'] = 'GET';
+	$_GET = array( 'client_id' => $mcp );
+	M\seed_client_name();
+	check( 'seed: guard without IndieAuth\\Clients does nothing', array() === ( $GLOBALS['updated_terms'] ?? array() ) );
+	eval( 'namespace IndieAuth; class Clients {
+		public static $terms = array();
+		public static $added = array();
+		public static function generate_slug( $url ) { return "slug:" . $url; }
+		public static function get_client( $url = null ) { return self::$terms[ $url ] ?? new \\WP_Error( "not_found" ); }
+		public static function add_client( $url, $name = null ) { self::$added[] = array( $url, $name ); }
+	}' );
+	M\seed_client_name();
+	check( 'seed: creates the client with the document name', IndieAuth\Clients::$added === array( array( $mcp, $doc_name ) ) );
+	IndieAuth\Clients::$added = array();
+	IndieAuth\Clients::$terms[ $mcp ] = array( 'id' => 19, 'name' => 'slug:' . $mcp );
+	M\seed_client_name();
+	check( 'seed: replaces the fallback slug name', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+	$GLOBALS['updated_terms'] = array();
+	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'My custom name';
+	M\seed_client_name();
+	check( 'seed: keeps a custom name', array() === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+	IndieAuth\Clients::$terms = array();
+	$_GET = array( 'client_id' => 'https://micropub.example.org/' );
+	M\seed_client_name();
+	check( 'seed: ignores a non-MCP client', array() === IndieAuth\Clients::$added );
+	$_GET = array( 'client_id' => $mcp );
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	M\seed_client_name();
+	check( 'seed: GET only', array() === IndieAuth\Clients::$added );
+	unset( $_SERVER['REQUEST_METHOD'] );
+	$_GET = array();
+	check( 'seed hook registered before force_reauth (priority 4)', isset( $GLOBALS['hooks']['login_form_indieauth'][4] ) );
+	// Loopback redirect filter.
+	check( 'redirect filter: pinned loopback', M\filter_redirect_uri( false, 'http://127.0.0.1:53682/callback', $mcp ) );
+	check( 'redirect filter: localhost any port /oauth/callback', M\filter_redirect_uri( false, 'http://localhost:41234/oauth/callback', $mcp ) );
+	foreach ( array( 'https://127.0.0.1:41234/callback', 'http://127.0.0.1:41234/callback?x=1', 'http://127.0.0.1:80/callback', 'http://127.0.0.1/callback', 'http://127.0.0.1:41234/evil', 'http://evil.example.org:41234/callback', 'http://127.0.0.1:41234/callback#f', 'http://u@127.0.0.1:41234/callback', 'http://127.0.0.1:70000/callback' ) as $bad ) {
+		check( 'redirect filter rejects ' . $bad, false === M\filter_redirect_uri( false, $bad, $mcp ) );
+	}
+	check( 'redirect filter: non-MCP client rejected', false === M\filter_redirect_uri( false, 'http://127.0.0.1:53682/callback', 'https://micropub.example.org/' ) );
+	check( 'redirect filter never lowers true', true === M\filter_redirect_uri( true, 'https://evil.example.org/', $mcp ) );
+	// Fresh token.
+	$tok = M\fresh_token( $mcp, 'st', 1000 );
+	check( 'fresh token valid', M\valid_fresh_token( $tok, $mcp, 'st', 1100 ) );
+	check( 'fresh token expired', ! M\valid_fresh_token( $tok, $mcp, 'st', 1000 + 301 ) );
+	check( 'fresh token tampered', ! M\valid_fresh_token( '9999999999.' . explode( '.', $tok )[1], $mcp, 'st', 1100 ) && ! M\valid_fresh_token( $tok . '0', $mcp, 'st', 1100 ) );
+	check( 'fresh token other client', ! M\valid_fresh_token( $tok, 'https://other.example.org/c', 'st', 1100 ) );
+	check( 'fresh token other state', ! M\valid_fresh_token( $tok, $mcp, 'other', 1100 ) );
+	check( 'fresh token junk', ! M\valid_fresh_token( null, $mcp, 'st' ) && ! M\valid_fresh_token( 'abc', $mcp, 'st' ) && ! M\valid_fresh_token( array(), $mcp, 'st' ) );
+	// Forced re-auth.
+	$q = array( 'client_id' => $mcp, 'redirect_to' => 'http://127.0.0.1:53682/callback', 'state' => 'st', 'scope' => 'read' );
+	$GLOBALS['logged_in'] = true;
+	$url = M\reauth_redirect_url( 'GET', $q );
+	check( 'reauth: logged-in MCP request goes to login with reauth=1', is_string( $url ) && false !== strpos( $url, 'reauth=1' ) && false !== strpos( $url, rawurlencode( 'awmcp_fresh=' ) ) );
+	check( 'reauth: client-supplied fresh param is replaced', is_string( M\reauth_redirect_url( 'GET', $q + array( 'awmcp_fresh' => '1.abc' ) ) ) );
+	$q2 = $q + array( 'awmcp_fresh' => M\fresh_token( $mcp, 'st' ) );
+	check( 'reauth: valid fresh token continues', null === M\reauth_redirect_url( 'GET', $q2 ) );
+	check( 'reauth: fresh token for another state does not continue', is_string( M\reauth_redirect_url( 'GET', array_merge( $q2, array( 'state' => 'zz' ) ) ) ) );
+	check( 'reauth: POST is untouched', null === M\reauth_redirect_url( 'POST', $q ) );
+	check( 'reauth: non-MCP client is untouched', null === M\reauth_redirect_url( 'GET', array_merge( $q, array( 'client_id' => 'https://micropub.example.org/' ) ) ) );
+	check( 'reauth: missing client_id is untouched', null === M\reauth_redirect_url( 'GET', array( 'state' => 'st' ) ) );
+	$GLOBALS['logged_in'] = false;
+	$url = M\reauth_redirect_url( 'GET', $q );
+	check( 'reauth: logged-out request signs in once, with the fresh param and no reauth flag', is_string( $url ) && false === strpos( $url, 'reauth=1' ) && false !== strpos( $url, rawurlencode( 'awmcp_fresh=' ) ) );
+	$GLOBALS['logged_in'] = true;
+	foreach ( array( '0', 0, false ) as $off ) {
+		$GLOBALS['opts']['accuweaver_mcp_force_reauth'] = $off;
+		check( 'reauth: setting off (' . var_export( $off, true ) . ') is untouched', null === M\reauth_redirect_url( 'GET', $q ) );
+	}
+	$GLOBALS['opts']['accuweaver_mcp_force_reauth'] = '1';
+	check( 'reauth: setting on redirects', is_string( M\reauth_redirect_url( 'GET', $q ) ) );
+	unset( $GLOBALS['opts']['accuweaver_mcp_force_reauth'] );
+	check( 'reauth: unset setting is on', M\force_reauth_enabled() );
+	$GLOBALS['filters']['accuweaver_mcp_force_reauth'] = false;
+	check( 'reauth: filter can turn it off', null === M\reauth_redirect_url( 'GET', $q ) );
+	unset( $GLOBALS['filters']['accuweaver_mcp_force_reauth'] );
+	check( 'reauth: sanitize', 0 === M\sanitize_force_reauth( '0' ) && 0 === M\sanitize_force_reauth( '' ) && 1 === M\sanitize_force_reauth( '1' ) );
+	check( 'reauth hook registered before IndieAuth (priority 5)', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
+	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
+	// Tools module (registry, access, execute, server).
+	require __DIR__ . '/tools-test.php';
+	// Bundled IndieAuth loader, notices, refresh setting. Needs the stubs tools-test.php defines.
+	require __DIR__ . '/loader-test.php';
 	exit( $fail ? 1 : 0 );
 }

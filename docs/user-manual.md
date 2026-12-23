@@ -35,14 +35,14 @@ The approval page is WordPress's IndieAuth consent page. It shows:
 
 If you cancel, the server stores no login, and the next request starts a new login.
 
-> The approval page comes from the IndieAuth plugin, so its layout and wording change with the IndieAuth version. The AccuWeaver IndieAuth build also shows your user name.
+> The approval page comes from IndieAuth, which is bundled in the AccuWeaver MCP plugin (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
 
 ## Day-to-day use
 
 - **While you work.** The server renews the token before it fails. You see nothing.
 - **Token lifetime.** The default is 4 hours. Settings > MCP Setup shows the lifetime in use and where it comes from. An administrator changes it in **Settings > IndieAuth**, or with `wp option update indieauth_expires_in <seconds>`. Values are limited to 5 minutes through 14 days. The plugin's default applies to every IndieAuth client on the site, not only the MCP server. See the [README](../README.md#token-lifetime) for the filters.
 - **When you will sign in again.**
-  - After you were idle for longer than the token lifetime plus about 5 minutes. The renewal code lives only that long, so the lifetime is also the idle timeout.
+  - After you were idle for longer than the **refresh token idle limit**: 30 days by default, set by an administrator from 1 to 90 days in Settings > MCP Setup. Each silent renewal restarts the limit, so it counts idle time, not total session length. The limit applies with the bundled IndieAuth or a standalone AccuWeaver build 5.1.0.2 or later. With stock IndieAuth 5.1.0 or an older AccuWeaver build as a standalone plugin, the renewal code lasts only the token lifetime plus 5 minutes (4 hours 5 minutes at the default), and Settings > MCP Setup shows the setting disabled. If a standalone IndieAuth plugin is active, it is used instead of the bundled copy whatever its version; Settings > MCP Setup tells you which copy is in use.
   - After you log out of WordPress in the browser. This revokes the MCP tokens of that user.
   - After you run the `logout` command.
   - After an administrator revokes the token or removes the plugin.
@@ -154,6 +154,28 @@ Use an account with the lowest role that covers your work:
 - Use an administrator only for tasks that need it, such as site stats or user management.
 
 Create a separate Editor account for the MCP, sign in to WordPress as that user in the browser before you approve, and your administrator account stays out of reach of the assistant. If your browser is signed in as an administrator, WordPress shows the approval page for that administrator.
+
+## The remote endpoint and its tools
+Besides the local server above, the plugin itself is a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp` (WordPress 6.9 or later). Your MCP client signs in with the same browser sign-in; no local server or npx is needed. The tool names start with `accuweaver-`:
+
+| Tool | What it does | Scopes (besides read) |
+|---|---|---|
+| `accuweaver-get-users`, `accuweaver-get-user` | List users, get one user or `me` | none |
+| `accuweaver-create-user`, `accuweaver-update-user` | Create or update a user | create or update, and `users` |
+| `accuweaver-delete-user` | Delete a user and reassign their posts (destructive) | delete and `users` |
+| `accuweaver-list-posts`, `accuweaver-get-post` | List posts, get one post | none |
+| `accuweaver-create-post`, `accuweaver-update-post` | Create or update a post | create or update |
+| `accuweaver-delete-post` | Move a post to the Trash; with `force` delete it permanently (destructive) | delete |
+| `accuweaver-get-comments`, `accuweaver-create-comment` | List comments, add a comment | create (for adding) |
+| `accuweaver-list-categories`, `accuweaver-get-category` | List categories, get one category | none |
+| `accuweaver-create-category`, `accuweaver-update-category` | Create or update a category | create or update |
+| `accuweaver-delete-category` | Delete a category (destructive) | delete |
+
+- After an update, reconnect the client once. The remote endpoint keeps a session per connection (at most 32 per user, one day idle); clients handle this for you.
+- A tool that needs a scope your token lacks fails with HTTP 403 `insufficient_scope`. The three user tools need the `users` scope: add `"users"` to `oauthScopes` in the remote entry of your MCP config and sign in again.
+- Deleting users, deleting categories and permanently deleting posts (`force`) is off until the site owner enables it with the filter `accuweaver_mcp_allow_destructive`. Moving a post to the Trash always works with the delete scope.
+- Login, logout and the stats tools exist only in the local server.
+- On WordPress older than 6.9 no tools are offered and an admin notice explains why.
 
 ## The users scope
 

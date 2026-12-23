@@ -8,7 +8,7 @@ When setup is done, read the [user manual](user-manual.md) to sign in and stay s
 
 | Piece | Where it runs | What it does |
 | --- | --- | --- |
-| IndieAuth plugin | Your WordPress site | Runs the login and approval page and issues the tokens. |
+| IndieAuth (bundled in the plugin below) | Your WordPress site | Runs the login and approval page and issues the tokens. |
 | accuweaver-mcp-auth plugin (this repository) | Your WordPress site | Tells IndieAuth which MCP server is allowed to ask for a login, and sets a 4 hour default token lifetime. |
 | [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server) | Your computer, started by your MCP client | Lets the MCP client work with the site. Stores the login tokens in the macOS Keychain. |
 
@@ -18,7 +18,7 @@ You never type a WordPress password into the MCP client. WordPress asks you to s
 
 You need all of these:
 
-- WordPress 6.5 or later, with PHP 7.4 or later.
+- WordPress 6.5 or later, with PHP 7.4 or later. To use the remote MCP endpoint and its 17 tools you need WordPress 6.9 or later; on older versions sign-in works but no tools are offered.
 - A site that uses HTTPS. The MCP server refuses plain `http:` sites unless you turn on a local-development override.
 - A WordPress administrator account, to install plugins.
 - Permalinks set to anything except **Plain** (Settings > Permalinks). The plugin's address starts with `/wp-json/`, which needs pretty permalinks.
@@ -33,16 +33,11 @@ node --version
 
 You should see `v20.` or higher.
 
-## Step 2. Install IndieAuth
+## Step 2. IndieAuth (nothing to install)
 
-IndieAuth is the official plugin from WordPress.org. Use version 5.1.0 or later.
+The AccuWeaver MCP plugin bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
 
-1. In wp-admin, go to **Plugins > Add New Plugin**, search for **IndieAuth**, and choose **Install Now**, then **Activate**.
-2. If you install accuweaver-mcp-auth first (step 3), WordPress prompts you to install IndieAuth. Choose the prompt and activate it.
-
-**Check:** Plugins shows IndieAuth as active, with version 5.1.0 or later.
-
-The release page also offers an optional AccuWeaver build of IndieAuth. It is an unofficial development build that you only need to test fixes that are not yet in the official plugin. Do not use it for normal setup. Read the [caveats](../README.md#optional-the-accuweaver-indieauth-build) first.
+Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-indieauth) if you want to know how it interacts with a standalone IndieAuth plugin.
 
 ## Step 3. Install accuweaver-mcp-auth
 
@@ -51,7 +46,7 @@ The release page also offers an optional AccuWeaver build of IndieAuth. It is an
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
 
-**Check:** Plugins shows AccuWeaver MCP Auth as active. WordPress blocks activation if IndieAuth is missing.
+**Check:** Plugins shows AccuWeaver MCP Auth as active. IndieAuth comes with it.
 
 ### Check the client document
 
@@ -78,9 +73,7 @@ curl -s https://example.com/wp-json/accuweaver-mcp/v1/client
 
 | Row | What it should show |
 | --- | --- |
-| IndieAuth | Installed and active |
-| IndieAuth version | 5.1.0 or later |
-| IndieAuth build | Official build (WordPress.org) |
+| IndieAuth source | `Bundled with this plugin (5.1.0.3-accuweaver)` (or the installed plugin, if you run one) |
 | Client document URL (client_id) | `https://example.com/wp-json/accuweaver-mcp/v1/client`, with your site name |
 | Redirect URI | `http://127.0.0.1:53682/callback` |
 | Token lifetime | `4 hours (14400 s)` with the source, such as "default of this plugin" |
@@ -141,6 +134,9 @@ Do not add `WP_OAUTH_REDIRECT_PORT` unless you changed the port. If you change t
 
 You can also check the stored login on a Mac: Keychain Access shows an item with the service `wordpress-mcp-oauth` and your site address as the account. Do not copy or share its contents.
 
+## Optional: the remote MCP endpoint
+Once the plugin is active on WordPress 6.9 or later, the site is also a remote MCP server at `https://your-site.example/wp-json/accuweaver-mcp/v1/mcp`. Add that URL as a remote server in your MCP client (for Kiro, an entry with `url` and, for user tools, `oauthScopes` including `users`). The client opens the browser to sign in. The tools are listed in the user manual. Check with an unauthenticated request: it must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=...` header. The tools use the prefix `accuweaver-`. The vendored mcp-adapter (GPL-2.0-or-later) ships inside the plugin; nothing else needs installing.
+
 ## Several sites
 
 Add one entry per site, with a different name for each, for example `wordpress-blog` and `wordpress-shop`. Each entry has its own `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID`. Install both plugins on each site. Each site gets its own login and its own Keychain item.
@@ -151,7 +147,7 @@ All sites use the same local port, 53682, for the login callback. Only one login
 
 | Piece | How to update |
 | --- | --- |
-| IndieAuth | Update it from the Plugins page as usual. |
+| IndieAuth | Bundled: it updates with accuweaver-mcp-auth. A standalone IndieAuth plugin updates from the Plugins page as usual. |
 | accuweaver-mcp-auth | Download the new zip, go to **Plugins > Add New Plugin > Upload Plugin**, and choose **Replace current with uploaded**. |
 | MCP server | The release URL is the version. Change both the tag (`v2.0.1`) and the file name (`2.0.1`) in `args` to the new version, then restart the server in your MCP client. Settings > MCP Setup shows the URL of the pinned release for the plugin version you installed. |
 
@@ -169,7 +165,7 @@ If you copy the plugin files to a server by other means than the upload installe
 
    It prints `Logged out of https://example.com: tokens revoked at the server and removed locally.`
 2. Remove the `wordpress` entry from your MCP config.
-3. In wp-admin, deactivate and delete **AccuWeaver MCP Auth**. Keep IndieAuth if you use it for anything else. While AccuWeaver MCP Auth is active, WordPress will not let you deactivate IndieAuth.
+3. In wp-admin, deactivate and delete **AccuWeaver MCP Auth**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
 4. Optional: delete the server log folder `~/.wordpress-mcp` on your computer.
 
 Because the server runs with `npx`, there is no separate server install to remove.
@@ -184,7 +180,7 @@ Because the server runs with `npx`, there is no separate server install to remov
 | The server says `Port 53682 is busy: another login may be in progress or the port is in use.` | Another login is waiting, or another program uses the port. | Finish or wait out the other login (it times out after 5 minutes). If another program owns the port, change the port in both places (see step 5). |
 | The MCP client shows that the server did not start, or `npx: command not found` | A GUI app does not see your shell PATH. | Use the full path from `which npx` as `command`. Check that `node --version` shows 20 or higher. |
 | Nothing opens, or a security plugin (such as Wordfence) or a CDN shows a block page | The firewall or CDN blocks `/wp-json/` or the login page for some requests. | Allow `/wp-json/accuweaver-mcp/v1/client` and the IndieAuth endpoints (`/wp-json/indieauth/1.0/`) in the firewall, or add an exception for your own IP address. Do not turn the firewall off. |
-| IndieAuth is not found, or WordPress refuses to activate the plugin | IndieAuth is not installed or active. | Install and activate IndieAuth (step 2). |
+| The plugin shows a notice that it could not load IndieAuth | The bundled copy is missing or unreadable and no IndieAuth plugin is active. | Reinstall the accuweaver-mcp-auth zip (step 3). |
 | You expected to create an application password | This setup does not use application passwords. | Nothing to do. WordPress owns the login. The server only supports application passwords as a separate legacy option that this guide does not use. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
