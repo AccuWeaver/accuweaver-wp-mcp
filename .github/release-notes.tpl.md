@@ -2,7 +2,7 @@
 
 1. **IndieAuth.** Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
 2. **accuweaver-mcp-auth** (this plugin): [accuweaver-mcp-auth-{{VERSION}}.zip]({{PLUGIN_ZIP_URL}}). In wp-admin, go to Plugins > Add New > Upload Plugin, then activate it.
-3. **The MCP server on your computer** (Node 20+): [{{MCP_VERSION}} tarball]({{MCP_URL}}) (sha256 `{{MCP_SHA256}}`, [source release]({{MCP_SOURCE_URL}})). Configure it with the snippet from Settings > MCP Setup.
+3. **The MCP server on your computer** (Node 20+): add the config snippet from Settings > MCP Setup; it runs the pinned release with npx. The snippet uses `"command": "npx"` and `"args": ["-y", "{{MCP_URL}}"]` ({{MCP_VERSION}}, sha256 `{{MCP_SHA256}}`, [release page]({{MCP_SOURCE_URL}})). To log in from a terminal, run `npx -y {{MCP_URL}} login`. If your MCP client cannot find npx, use its absolute path as the command (`which npx`). Always use the full release URL: the name `wordpress-mcp-server` on the npm registry belongs to an unrelated package, so never run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server`.
 
 ## Optional: the AccuWeaver IndieAuth build
 
@@ -16,7 +16,7 @@ This is an unofficial development build of IndieAuth plus fixes proposed upstrea
 - Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again.
 - This option will be removed once an upstream IndieAuth release includes the fixes.
 
-The IndieAuth zip and the MCP server tarball on this page are copies of the pinned releases listed in `bundle.json`. Their sha256 files are attached.
+The IndieAuth zip on this page is a copy of the pinned release listed in `bundle.json`. Its sha256 file is attached. The MCP server is not mirrored: npx downloads it from its own release.
 
 ## Changes in {{VERSION}}
 

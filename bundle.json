@@ -1,9 +1,9 @@
 {
   "mcpServer": {
-    "version": "2.0.0",
-    "releaseUrl": "https://github.com/roboweaver/wordpress-mcp-server/releases/tag/v2.0.0",
-    "assetUrl": "https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.0/wordpress-mcp-server-2.0.0.tar.gz",
-    "sha256": "b3cc84a673526f2e6c046e7fe6461ac2d85c561b2f41aa7d9dd2002e092fd8b8"
+    "version": "2.0.1",
+    "releaseUrl": "https://github.com/roboweaver/wordpress-mcp-server/releases/tag/v2.0.1",
+    "assetUrl": "https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz",
+    "sha256": "1b023c61be0f453814e21d7129d0a1485d56a3f36c327c160ea7110c24e94e35"
   },
   "indieAuthFork": {
     "version": "5.1.0.1-accuweaver",

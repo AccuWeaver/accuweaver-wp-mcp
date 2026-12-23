@@ -3,7 +3,7 @@
 //   node scripts/bundle.mjs sync            write accuweaver-mcp-auth/bundle-data.php from bundle.json
 //   node scripts/bundle.mjs check           validate bundle.json and fail if bundle-data.php is out of date
 //   node scripts/bundle.mjs verify          download each asset, compare sha256 (network)
-//   node scripts/bundle.mjs mirror <dir>    verify, then write the assets and <asset>.sha256 files into <dir>
+//   node scripts/bundle.mjs mirror <dir>    verify, then write the IndieAuth zip and <asset>.sha256 files into <dir>
 //   node scripts/bundle.mjs notes <version> render the release notes from .github/release-notes.tpl.md
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -60,7 +60,7 @@ export function renderNotes(template, m, changelog, version, tag) {
     TAG: tag,
     PLUGIN_ZIP_URL: `https://github.com/roboweaver/accuweaver-mcp-auth/releases/download/${tag}/accuweaver-mcp-auth-${version}.zip`,
     MCP_VERSION: m.mcpServer.version,
-    MCP_URL: rel('mcpServer'),
+    MCP_URL: m.mcpServer.assetUrl,
     MCP_SOURCE_URL: m.mcpServer.releaseUrl,
     MCP_SHA256: m.mcpServer.sha256,
     FORK_VERSION: m.indieAuthFork.version,
@@ -98,10 +98,11 @@ async function main() {
     console.log('OK: bundle.json is valid and bundle-data.php is in sync.');
   } else if (cmd === 'verify' || cmd === 'mirror') {
     if (cmd === 'mirror') mkdirSync(arg, { recursive: true });
+    // The MCP server runs from its original release with npx, so only the IndieAuth zip is mirrored.
     for (const k of KEYS) {
       const buf = await download(m[k]);
       console.log(`OK ${assetName(m[k])} sha256 ${m[k].sha256}`);
-      if (cmd === 'mirror') {
+      if (cmd === 'mirror' && k === 'indieAuthFork') {
         writeFileSync(path.join(arg, assetName(m[k])), buf);
         writeFileSync(path.join(arg, `${assetName(m[k])}.sha256`), `${m[k].sha256}  ${assetName(m[k])}\n`);
       }
