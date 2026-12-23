@@ -1,7 +1,7 @@
 // Shared helpers for the accuweaver-mcp-auth plugin version scripts.
 // Single version source: the `Version:` header in accuweaver-mcp-auth.php.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -112,4 +112,35 @@ export function evaluateCheck({ changed, header, stable, baseVersion }) {
 
 export function git(args, root = REPO_ROOT) {
   return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+/** Problems with the vendored IndieAuth copy in lib/indieauth (empty list = ok). */
+export function checkBundledIndieauth(root = REPO_ROOT) {
+  const errors = [];
+  const dir = path.join(pluginPaths(root).dir, 'lib', 'indieauth');
+  const rel = `${PLUGIN_REL}/lib/indieauth`;
+  const versionFile = path.join(dir, 'VERSION.txt');
+  const mainFile = path.join(dir, 'indieauth.php');
+  if (!existsSync(mainFile)) errors.push(`${rel}/indieauth.php is missing`);
+  if (!existsSync(path.join(dir, 'LICENSE.md'))) errors.push(`${rel}/LICENSE.md is missing`);
+  if (!existsSync(versionFile)) {
+    errors.push(`${rel}/VERSION.txt is missing`);
+  } else if (existsSync(mainFile)) {
+    const recorded = /^Version:\s*(\S+)\s*$/m.exec(readFileSync(versionFile, 'utf8'));
+    const header = parseHeaderVersion(readFileSync(mainFile, 'utf8'));
+    if (!recorded || !header || recorded[1] !== header) {
+      errors.push(`${rel}/VERSION.txt version (${recorded ? recorded[1] : 'none'}) does not match the indieauth.php header (${header})`);
+    }
+  }
+  const stack = existsSync(dir) ? [dir] : [];
+  while (stack.length) {
+    const d = stack.pop();
+    for (const n of readdirSync(d)) {
+      const full = path.join(d, n);
+      if (!statSync(full).isDirectory()) continue;
+      if (n === 'vendor') errors.push(`${path.relative(root, full).split(path.sep).join('/')} must not be shipped`);
+      else stack.push(full);
+    }
+  }
+  return errors;
 }

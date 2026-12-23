@@ -35,14 +35,14 @@ The approval page is WordPress's IndieAuth consent page. It shows:
 
 If you cancel, the server stores no login, and the next request starts a new login.
 
-> The approval page comes from the IndieAuth plugin, so its layout and wording change with the IndieAuth version. The AccuWeaver IndieAuth build also shows your user name.
+> The approval page comes from IndieAuth, which is bundled in the AccuWeaver MCP plugin (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
 
 ## Day-to-day use
 
 - **While you work.** The server renews the token before it fails. You see nothing.
 - **Token lifetime.** The default is 4 hours. Settings > MCP Setup shows the lifetime in use and where it comes from. An administrator changes it in **Settings > IndieAuth**, or with `wp option update indieauth_expires_in <seconds>`. Values are limited to 5 minutes through 14 days. The plugin's default applies to every IndieAuth client on the site, not only the MCP server. See the [README](../README.md#token-lifetime) for the filters.
 - **When you will sign in again.**
-  - After you were idle for longer than the token lifetime plus 5 minutes (4 hours 5 minutes at the default). The renewal code lives only that long, so the lifetime is also the idle timeout. On a real site an administrator should raise the lifetime to 8 hours: `wp option update indieauth_expires_in 28800`.
+  - After you were idle for longer than the **refresh token idle limit**: 30 days by default, set by an administrator from 1 to 90 days in Settings > MCP Setup. Each silent renewal restarts the limit, so it counts idle time, not total session length. The limit applies with the bundled IndieAuth or a standalone AccuWeaver build 5.1.0.2 or later. With stock IndieAuth 5.1.0 or an older AccuWeaver build as a standalone plugin, the renewal code lasts only the token lifetime plus 5 minutes (4 hours 5 minutes at the default), and Settings > MCP Setup shows the setting disabled. If a standalone IndieAuth plugin is active, it is used instead of the bundled copy whatever its version; Settings > MCP Setup tells you which copy is in use.
   - After you log out of WordPress in the browser. This revokes the MCP tokens of that user.
   - After you run the `logout` command.
   - After an administrator revokes the token or removes the plugin.

@@ -68,6 +68,11 @@ describe('bump, zip and check end to end', () => {
     writeFileSync(path.join(dir, 'accuweaver-mcp-auth.php'), `<?php\n/**\n${PHP} */\n`);
     writeFileSync(path.join(dir, 'readme.txt'), README);
     writeFileSync(path.join(dir, 'tests/run.php'), '<?php\n');
+    const ia = path.join(dir, 'lib/indieauth');
+    mkdirSync(ia, { recursive: true });
+    writeFileSync(path.join(ia, 'indieauth.php'), '<?php\n/**\n * Version: 5.1.0.2-accuweaver\n */\n');
+    writeFileSync(path.join(ia, 'LICENSE.md'), 'MIT\n');
+    writeFileSync(path.join(ia, 'VERSION.txt'), 'Version: 5.1.0.2-accuweaver\n');
     return root;
   }
 
@@ -82,12 +87,33 @@ describe('bump, zip and check end to end', () => {
     const out = buildZip(root);
     expect(out).toBe('dist/accuweaver-mcp-auth-0.1.0.zip');
     const list = execFileSync('unzip', ['-Z1', path.join(root, out)], { encoding: 'utf8' }).trim().split('\n');
-    expect(list).toEqual(['accuweaver-mcp-auth/accuweaver-mcp-auth.php', 'accuweaver-mcp-auth/readme.txt']);
+    expect(list).toEqual([
+      'accuweaver-mcp-auth/accuweaver-mcp-auth.php',
+      'accuweaver-mcp-auth/lib/indieauth/LICENSE.md',
+      'accuweaver-mcp-auth/lib/indieauth/VERSION.txt',
+      'accuweaver-mcp-auth/lib/indieauth/indieauth.php',
+      'accuweaver-mcp-auth/readme.txt',
+    ]);
+    expect(list).toContain('accuweaver-mcp-auth/lib/indieauth/indieauth.php');
+    expect(list).toContain('accuweaver-mcp-auth/lib/indieauth/LICENSE.md');
     const a = readFileSync(path.join(root, out));
     buildZip(root);
     expect(readFileSync(path.join(root, out)).equals(a)).toBe(true);
   });
 
+  it('checks the vendored IndieAuth copy', () => {
+    const root = fixture();
+    expect(v.checkBundledIndieauth(root)).toEqual([]);
+    const ia = path.join(root, R, 'lib/indieauth');
+    writeFileSync(path.join(ia, 'VERSION.txt'), 'Version: 1.0.0\n');
+    expect(v.checkBundledIndieauth(root).join('\n')).toMatch(/does not match/);
+    writeFileSync(path.join(ia, 'VERSION.txt'), 'Version: 5.1.0.2-accuweaver\n');
+    mkdirSync(path.join(ia, 'lib/x/vendor'), { recursive: true });
+    expect(v.checkBundledIndieauth(root).join('\n')).toMatch(/vendor must not be shipped/);
+    rmSync(path.join(ia, 'lib'), { recursive: true });
+    rmSync(path.join(ia, 'LICENSE.md'));
+    expect(v.checkBundledIndieauth(root).join('\n')).toMatch(/LICENSE\.md is missing/);
+  });
   it('check script fails on unbumped change and passes after bump', () => {
     const root = fixture();
     cpSync(path.join(__dirname, 'plugin-version.mjs'), path.join(root, 'scripts/plugin-version.mjs'), { recursive: true });

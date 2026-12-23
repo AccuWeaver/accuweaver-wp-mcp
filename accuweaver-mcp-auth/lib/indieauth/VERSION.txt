@@ -1,0 +1,5 @@
+Ref:     c547dc57a26a5a88e04a07bdc60e1f2b1929e291
+SHA:     c547dc57a26a5a88e04a07bdc60e1f2b1929e291
+Version: 5.1.0.2-accuweaver
+Source:  /Users/robweaver/scratch/wordpress-indieauth-fork
+License: MIT (see LICENSE.md)

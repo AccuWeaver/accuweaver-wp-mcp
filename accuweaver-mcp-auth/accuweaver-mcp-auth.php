@@ -1,11 +1,10 @@
 <?php
 /**
  * Plugin Name:       AccuWeaver MCP
- * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.5.0
+ * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
+ * Version:           0.6.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
- * Requires Plugins:  indieauth
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       accuweaver-mcp-auth
@@ -21,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/setup-page.php';
 require_once __DIR__ . '/includes/mcp-resource.php';
+require_once __DIR__ . '/includes/bundled-indieauth.php';
 require_once __DIR__ . '/includes/tools/registry.php';
 require_once __DIR__ . '/includes/tools/access.php';
 require_once __DIR__ . '/includes/tools/execute.php';
@@ -67,7 +67,7 @@ function redirect_uri() {
 }
 
 /**
- * Whether the IndieAuth plugin is loaded.
+ * Whether IndieAuth (the bundled copy or a standalone plugin) is loaded.
  *
  * @return bool
  */
@@ -132,7 +132,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP needs the IndieAuth plugin to be installed and active. It does nothing until then.', 'accuweaver-mcp-auth' )
+		. esc_html__( 'AccuWeaver MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-mcp-auth' )
 		. '</p></div>';
 }
 
@@ -154,10 +154,13 @@ function boot() {
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
 	add_action( 'admin_init', __NAMESPACE__ . '\register_reauth_setting' );
+	add_action( 'admin_init', __NAMESPACE__ . '\register_refresh_days_setting' );
 	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
 	// which would otherwise replace our value with IndieAuth's 14-day default. Run after it.
 	add_filter( 'default_option_indieauth_expires_in', __NAMESPACE__ . '\default_lifetime', 20 );
 	add_filter( 'option_indieauth_expires_in', __NAMESPACE__ . '\clamp_lifetime' );
+	// Same priority reason. Only a build with indieauth_get_refresh_lifetime() reads this option.
+	add_filter( 'default_option_indieauth_refresh_expires_in', __NAMESPACE__ . '\default_refresh_expires_in', 20 );
 	add_filter( 'indieauth_allowed_caps', __NAMESPACE__ . '\allowed_caps', 10, 2 );
 	add_action( 'wp_logout', __NAMESPACE__ . '\revoke_on_logout', 10, 1 );
 	add_action( 'login_head', __NAMESPACE__ . '\redirect_note_styles' );
@@ -169,12 +172,20 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\boot' );
  * Seed the lifetime option on activation, only if it has never been saved.
  */
 function activate() {
+	activate_bundled_indieauth();
 	$default = configured_default_lifetime();
 	if ( null !== $default && false === get_option( 'indieauth_expires_in', false ) ) {
 		add_option( 'indieauth_expires_in', $default );
 	}
 }
 register_activation_hook( __FILE__, __NAMESPACE__ . '\activate' );
+/**
+ * Plugin deactivation: undo IndieAuth's activation work, only when the bundled copy is the one in use.
+ */
+function deactivate() {
+	deactivate_bundled_indieauth();
+}
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\deactivate' );
 
 /**
  * The plugin's default lifetime after the accuweaver_mcp_default_lifetime filter: 4 hours unless replaced.

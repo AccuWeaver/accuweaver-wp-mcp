@@ -15,6 +15,10 @@ const MCP_API_VERSION  = 1;
 const MCP_ROUTE        = '/mcp';
 const MCP_REQUIRED     = 'read';
 const FORCE_REAUTH_OPT = 'accuweaver_mcp_force_reauth';
+const REFRESH_DAYS_OPT = 'accuweaver_mcp_refresh_days';
+const DEFAULT_REFRESH_DAYS = 30;
+const MIN_REFRESH_DAYS = 1;
+const MAX_REFRESH_DAYS = 90;
 const FRESH_PARAM      = 'awmcp_fresh';
 const FRESH_LIFETIME   = 5 * MINUTE_IN_SECONDS;
 const WELL_KNOWN_PRM   = '/.well-known/oauth-protected-resource';
@@ -277,6 +281,59 @@ function register_reauth_setting() {
 	);
 }
 
+/**
+ * Clamp a number of days to the allowed range. Anything that is not a number gives the default.
+ *
+ * @param mixed $value Days.
+ * @return int
+ */
+function clamp_refresh_days( $value ) {
+	if ( ! is_numeric( $value ) ) {
+		return DEFAULT_REFRESH_DAYS;
+	}
+	return max( MIN_REFRESH_DAYS, min( MAX_REFRESH_DAYS, (int) $value ) );
+}
+/**
+ * The refresh token idle limit in days: the saved setting, or 30, always within 1 to 90.
+ *
+ * @return int
+ */
+function refresh_days() {
+	return clamp_refresh_days( get_option( REFRESH_DAYS_OPT, DEFAULT_REFRESH_DAYS ) );
+}
+/**
+ * Sanitize callback of the refresh days setting.
+ *
+ * @param mixed $value Posted value.
+ * @return int
+ */
+function sanitize_refresh_days( $value ) {
+	return clamp_refresh_days( $value );
+}
+/**
+ * Register the refresh days setting.
+ */
+function register_refresh_days_setting() {
+	register_setting(
+		'accuweaver_mcp_settings',
+		REFRESH_DAYS_OPT,
+		array(
+			'type'              => 'integer',
+			'default'           => DEFAULT_REFRESH_DAYS,
+			'sanitize_callback' => __NAMESPACE__ . '\sanitize_refresh_days',
+		)
+	);
+}
+/**
+ * Value for indieauth_refresh_expires_in when it has never been saved: the setting in seconds. A build that
+ * reads the option never lets it fall below the access lifetime plus 5 minutes.
+ *
+ * @param mixed $default Default passed by get_option (unused).
+ * @return int
+ */
+function default_refresh_expires_in( $default = false ) {
+	return refresh_days() * DAY_IN_SECONDS;
+}
 /**
  * Hint that an authorize request already went through a fresh sign-in: expiry.hmac. It grants nothing else.
  *

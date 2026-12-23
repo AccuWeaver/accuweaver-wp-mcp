@@ -21,6 +21,10 @@ Bundled components
    Path: lib/mcp-adapter/vendor/composer/
    License: MIT (Nils Adermann, Jordi Boggiano). License file: lib/mcp-adapter/vendor/composer/LICENSE
 
-Placeholder (not bundled yet)
-
-5. IndieAuth, AccuWeaver fork. License: MIT. To be bundled in a later phase; today it is a required separate plugin (Requires Plugins: indieauth). Its version and license file will be listed here when it is bundled.
+5. IndieAuth, AccuWeaver fork, version 5.1.0.2-accuweaver (commit c547dc57a26a5a88e04a07bdc60e1f2b1929e291; the exact version and commit are in lib/indieauth/VERSION.txt)
+   Path: lib/indieauth/
+   License: MIT. Copyright © `2017` `<Indieweb WordPress Outreach Club>` (as written in the license file). License file: lib/indieauth/LICENSE.md
+   Source: https://github.com/indieweb/wordpress-indieauth (upstream); the AccuWeaver changes are on top of it.
+6. php-mf2 (Microformats 2 parser), part of IndieAuth
+   Path: lib/indieauth/lib/mf2/
+   License: CC0 1.0 Universal (public domain dedication). License file: lib/indieauth/lib/mf2/LICENSE.md

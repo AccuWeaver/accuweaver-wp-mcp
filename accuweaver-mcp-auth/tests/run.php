@@ -8,6 +8,7 @@ namespace {
 	define( 'HOUR_IN_SECONDS', 3600 );
 	define( 'MINUTE_IN_SECONDS', 60 );
 	define( 'WEEK_IN_SECONDS', 604800 );
+	define( 'DAY_IN_SECONDS', 86400 );
 	$GLOBALS['opts']     = array();
 	$GLOBALS['current']  = '';
 	$GLOBALS['filters']  = array();
@@ -15,6 +16,7 @@ namespace {
 	function add_action( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function add_filter( $t, $cb, $prio = 10 ) { $GLOBALS['hooks'][ $t ][ $prio ][] = $cb; }
 	function register_activation_hook() {}
+	function register_deactivation_hook() {}
 	function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . $p; }
 	function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 	function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
@@ -70,7 +72,12 @@ namespace {
 	}
 }
 namespace IndieAuth {
-	class IndieAuth {}
+	class IndieAuth {
+		public static $calls = array();
+		public static function activation() { self::$calls[] = 'activation'; }
+		public static function deactivation() { self::$calls[] = 'deactivation'; }
+		public static function schedule() { self::$calls[] = 'schedule'; }
+	}
 	function indieauth_get_client_id() { return $GLOBALS['current']; }
 	function indieauth_get_scopes() { return $GLOBALS['scopes'] ?? array(); }
 	function indieauth_get_issuer() { return 'https://example.com/wp-json/indieauth/1.0'; }
@@ -427,5 +434,7 @@ namespace {
 	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
 	// Tools module (registry, access, execute, server).
 	require __DIR__ . '/tools-test.php';
+	// Bundled IndieAuth loader, notices, refresh setting. Needs the stubs tools-test.php defines.
+	require __DIR__ . '/loader-test.php';
 	exit( $fail ? 1 : 0 );
 }

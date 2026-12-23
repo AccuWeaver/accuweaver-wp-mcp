@@ -9,22 +9,25 @@ This README keeps the technical reference: the contract with the MCP server, tok
 ## Requirements
 
 - WordPress 6.5 or later, PHP 7.4 or later. The remote tools need WordPress 6.9 or later (the Abilities API). On older versions sign-in works, no tools are offered, and an admin notice says so.
-- The [IndieAuth](https://wordpress.org/plugins/indieauth/) plugin (5.1.0 or later). The plugin declares it as required, so WordPress blocks activation without it.
+- Nothing else to install. IndieAuth is bundled in the plugin (the AccuWeaver build, MIT). A standalone IndieAuth plugin is optional; see [Bundled IndieAuth](#bundled-indieauth).
 
 ## Install
 For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) has the downloads):
-1. **IndieAuth.** Installing accuweaver-mcp-auth prompts you to install IndieAuth from WordPress.org (official 5.1.0). This is the recommended choice and works with the MCP server today.
+1. **IndieAuth.** Nothing to install: it is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
 2. **accuweaver-mcp-auth** (this plugin). Upload [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
 3. **The MCP server on your computer** (Node 20+): add the config snippet from Settings > MCP Setup. It runs the pinned release with npx. Always use the full release URL: the name `wordpress-mcp-server` on the npm registry belongs to an unrelated package, so never run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server`.
-Settings > MCP Setup (administrators) shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, the config snippet and the download links.
-### Optional: the AccuWeaver IndieAuth build
-Optional: the AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream ([indieweb/wordpress-indieauth#389](https://github.com/indieweb/wordpress-indieauth/pull/389) token lookup recursion, [indieweb/wordpress-indieauth#390](https://github.com/indieweb/wordpress-indieauth/pull/390) redirect notice, and the legacy-token migration). Use it only to test those fixes.
+Settings > MCP Setup (administrators) shows the IndieAuth source and version, the client document URL, the redirect URI, the token lifetime, the refresh idle limit, the config snippet and the download links.
+### Bundled IndieAuth
+The plugin ships the AccuWeaver build of IndieAuth in `accuweaver-mcp-auth/lib/indieauth/` (version and pinned commit in `VERSION.txt`, refreshed with `npm run vendor:indieauth`). IndieAuth is MIT licensed; its `LICENSE.md` is kept in that folder and it is listed in `THIRD-PARTY-NOTICES.txt` (its `lib/mf2` parser is CC0). The bundle brings IndieAuth's full feature set: its settings page, FedCM, Web Sign-In and discovery headers.
+- **A standalone IndieAuth plugin always wins**, whatever its version. Two copies cannot load together (classes, functions and constants would be declared twice), and both use the same options, tokens and rewrite rules, so the bundled copy stays unloaded. The plugin never refuses to run and never changes the standalone copy. It shows a notice on the Plugins screen and Settings > MCP Setup saying which copy is in use, as a warning when the installed copy is stock IndieAuth or older than the bundled one (the refresh idle limit then has no effect).
+- To switch to a standalone copy, install and activate it. To go back, deactivate it. Activation and deactivation of this plugin run IndieAuth's own activation and deactivation only when the bundled copy is in use.
+
+The AccuWeaver build is an unofficial development build of IndieAuth plus fixes proposed upstream ([indieweb/wordpress-indieauth#389](https://github.com/indieweb/wordpress-indieauth/pull/389) token lookup recursion, [indieweb/wordpress-indieauth#390](https://github.com/indieweb/wordpress-indieauth/pull/390) redirect notice, and the legacy-token migration). Its changes over stock IndieAuth:
 
 - It shows the user's name on the consent screen and a softer loopback notice.
 - It includes IndieAuth's unreleased post-based token storage and a per-request migration of existing tokens with known narrow race conditions.
-- Turn off auto-updates for IndieAuth while using it.
-- Switching back to the official 5.1.0 means tokens moved to the new storage are no longer seen, so MCP clients must log in again.
-- This option will be removed once an upstream IndieAuth release includes the fixes.
+- Switching to the official 5.1.0 as a standalone plugin means tokens moved to the new storage are no longer seen, so MCP clients must log in again.
+- The bundle will move to an upstream release once one includes the fixes.
 
 ## Remote MCP endpoint and tools
 The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-mcp-auth/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the plugin as distributed is therefore GPL-2.0-or-later, and AccuWeaver's own files may remain MIT-licensed within that combined work. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
@@ -80,7 +83,7 @@ add_filter( 'accuweaver_mcp_default_lifetime', fn() => 12 * HOUR_IN_SECONDS );
 add_filter( 'accuweaver_mcp_default_lifetime', '__return_zero' );
 ```
 
-The refresh token lives for the access lifetime plus 5 minutes (IndieAuth `set_refresh_token()` uses `expires_in + 300`) and the MCP client refreshes only after a 401. An idle gap longer than that forces a new browser sign-in: 4 h 5 min at the 14400 default. On real sites, set 8 hours: `wp option update indieauth_expires_in 28800`.
+The MCP client refreshes only after a 401, and each refresh issues a new refresh token. The **refresh token idle limit** is 30 days by default, adjustable from 1 to 90 days in Settings > MCP Setup (option `accuweaver_mcp_refresh_days`). It renews on every refresh, so it limits idle time, not total session length. It works only with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later (function `\IndieAuth\indieauth_get_refresh_lifetime()`); with stock IndieAuth 5.1.0 or an older AccuWeaver build a refresh token lasts the access lifetime plus 5 minutes (`expires_in + 300`, 4 h 5 min at the 14400 default), and the setting is shown disabled. A value saved in the IndieAuth option `indieauth_refresh_expires_in` takes precedence over the plugin setting. On real sites, set an access lifetime of 8 hours: `wp option update indieauth_expires_in 28800`.
 
 Saving a value in Settings > IndieAuth (or `wp option update indieauth_expires_in <seconds>`) also overrides the default. Activation seeds the option with the default unless the filter disables it.
 
@@ -136,6 +139,7 @@ Also shipped in the plugin as `THIRD-PARTY-NOTICES.txt`; each component keeps it
 | automattic/jetpack-autoloader | 6.0.4 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/automattic/jetpack-autoloader/` |
 | wordpress/php-mcp-schema | 0.2.0 | GPL-2.0-or-later | `lib/mcp-adapter/vendor/wordpress/php-mcp-schema/` |
 | Composer runtime | n/a | MIT | `lib/mcp-adapter/vendor/composer/` |
-| IndieAuth (AccuWeaver fork) | placeholder | MIT | to be bundled in a later phase |
+| IndieAuth (AccuWeaver fork) | 5.1.0.2-accuweaver | MIT | `lib/indieauth/` |
+| php-mf2 (inside IndieAuth) | n/a | CC0 | `lib/indieauth/lib/mf2/` |
 
 All are GPL-2.0-compatible.
