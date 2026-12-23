@@ -9,6 +9,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
+// wp eval-file runs this file inside a function, so bind the shared state to the global scope.
+global $live_fail, $live_client, $live_scopes, $live_cleanup;
 $live_fail    = 0;
 $live_client  = '';
 $live_scopes  = array();
