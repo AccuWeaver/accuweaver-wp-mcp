@@ -57,6 +57,30 @@ Tool names carry the prefix `accuweaver-` (the adapter names a tool after its ab
 - The adapter's own default server (`/wp-json/mcp/mcp-adapter-default-server`) is turned off, because it would expose these tools without the MCP-client check.
 
 ## Connect Kiro
+The simplest entry is the site URL and nothing else. Kiro signs in with its built-in identity (see [Kiro's built-in identity](#kiros-built-in-identity)), once per site, and picks its own loopback port for each sign-in. Add it to `~/.kiro/settings/mcp.json`:
+```json
+{
+  "mcpServers": {
+    "accuweaver-example-com": {
+      "type": "http",
+      "url": "https://example.com/wp-json/accuweaver-mcp/v1/mcp"
+    }
+  }
+}
+```
+The first connection to a new host asks you once to trust the domain.
+
+### AccuWeaver WordPress Sites power (optional)
+The Kiro power `accuweaver-wp-sites` adds, lists, enables, disables and removes site entries for you. It has no site URL built in, so it works for any site that runs this plugin. Entries are the plain entry above; they work the same without the power.
+
+Install: in Kiro, open Powers > Add Custom Power > Import power from a repository URL, and use
+`https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites`
+(or "Import power from a folder" with a local copy of `powers/accuweaver-wp-sites`). Update it with "Check for updates". Then ask Kiro, for example, "add the WordPress site https://example.com". Kiro shows its own confirmation before it writes the entry. The power needs Node 20 or later for its helper script. It supports user scope (all workspaces) only. Powers of this kind appear under `mcpServers` in your user `mcp.json`, not under `powers`.
+
+Without the power, Settings > MCP Setup on each site shows an "Add to Kiro" link, the `kiro-cli mcp add` command and the entry to paste.
+
+### Fixed client entry (advanced)
+Use this only when you want the site's own client document and a fixed redirect port instead of Kiro's built-in identity.
 
 Add one entry per site to `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro/settings/mcp.json` (one workspace):
 

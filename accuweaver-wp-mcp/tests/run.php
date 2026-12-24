@@ -296,6 +296,17 @@ namespace {
 	$snip = json_decode( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 54000, 'https://example.com/s.tgz' ), true );
 	check( 'snippet: non-default port included as string', '54000' === $snip['mcpServers']['wordpress']['env']['WP_OAUTH_REDIRECT_PORT'] );
 	check( 'snippet: slashes not escaped', false === strpos( M\mcp_config_snippet( 'https://example.com', 'https://example.com/c', 53682, 'https://example.com/s.tgz' ), '\\/' ) );
+	$kurl = 'https://www.Dev.example.com:8443/wp-json/accuweaver-mcp/v1/mcp';
+	check( 'kiro entry: url only', array( 'type' => 'http', 'url' => $kurl ) === M\kiro_url_entry( $kurl ) );
+	check( 'kiro name: derived from host and port', 'accuweaver-dev-example-com-8443' === M\kiro_server_name( $kurl ) );
+	check( 'kiro name: plain host', 'accuweaver-example-com' === M\kiro_server_name( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) );
+	$klink = M\kiro_add_link( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp', 'accuweaver-example-com' );
+	check( 'kiro link: scheme and name', 0 === strpos( $klink, 'kiro://kiro.mcp/add?name=accuweaver-example-com&config=' ) );
+	check( 'kiro link: config is the url-only entry', array( 'type' => 'http', 'url' => 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) === json_decode( rawurldecode( substr( $klink, strpos( $klink, 'config=' ) + 7 ) ), true ) );
+	check( 'kiro link/snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', $klink . M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
+	check( 'kiro command: quoted values, global scope', "kiro-cli mcp add --name 'n' --url 'https://example.com/m' --scope global" === M\kiro_cli_command( 'https://example.com/m', 'n' ) );
+	check( 'kiro command: quote in value is escaped', false !== strpos( M\kiro_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
+	check( 'kiro snippet: server entry under mcpServers', array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl ) ) ) === json_decode( M\kiro_url_snippet( $kurl, 'n' ), true ) );
 	$bd = M\bundle_data();
 	check( 'bundle: mcp server is the pinned versioned .tgz, never a bare npm name', 1 === preg_match( '#^https://github\\.com/roboweaver/wordpress-mcp-server/releases/download/v[0-9.]+/wordpress-mcp-server-[0-9.]+\\.tgz$#', $bd['mcp_server']['assetUrl'] ?? '' ) );
 	check( 'bundle data has both entries with sha256', 64 === strlen( $bd['mcp_server']['sha256'] ?? '' ) && 64 === strlen( $bd['indieauth_fork']['sha256'] ?? '' ) && 'fork' === M\indieauth_build( $bd['indieauth_fork']['version'] ) );

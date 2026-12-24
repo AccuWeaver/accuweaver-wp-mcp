@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "accuweaver-wp-sites",
+  "displayName": "AccuWeaver WordPress Sites",
+  "version": "1.0.0",
+  "description": "Add, list, enable, disable and remove the WordPress sites that Kiro connects to through the accuweaver-wp-mcp plugin. Each site is a URL-only Kiro MCP entry; Kiro signs in with its built-in identity, once per site. Nothing is tied to a particular site.",
+  "author": {
+    "name": "Rob Weaver",
+    "url": "https://github.com/roboweaver"
+  },
+  "keywords": [
+    "wordpress",
+    "mcp",
+    "accuweaver",
+    "sites"
+  ],
+  "license": "GPL-2.0-or-later",
+  "repository": "https://github.com/roboweaver/accuweaver-wp-mcp",
+  "homepage": "https://github.com/roboweaver/accuweaver-wp-mcp"
+}

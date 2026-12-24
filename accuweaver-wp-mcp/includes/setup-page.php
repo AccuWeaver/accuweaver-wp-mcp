@@ -132,36 +132,73 @@ function mcp_config_snippet( $site_url, $client_id, $port, $server_url ) {
 }
 
 /**
- * Suggested Kiro loopback port for this site: stable, derived from the site URL, in 53690-53789, so different sites
- * get different values. Replace it with any free port 1024 to 65535 (for example 53682 to 53685).
+ * Kiro remote server entry for this site: URL only. Kiro signs in with its built-in identity and picks its own
+ * loopback port for each sign-in, so there is no oauth block and no pinned port.
  *
- * @return int Port.
+ * @param string $mcp_url MCP endpoint URL.
+ * @return array Entry.
  */
-function kiro_site_port() {
-	return 53690 + ( abs( crc32( untrailingslashit( home_url() ) ) ) % 100 );
+function kiro_url_entry( $mcp_url ) {
+	return array(
+		'type' => 'http',
+		'url'  => (string) $mcp_url,
+	);
 }
 
 /**
- * Kiro remote server entry for this site. oauth.redirectUri pins the loopback port; use a different port for every
- * site, because Kiro listens on that port during sign-in.
+ * Suggested Kiro server name for this site, for example accuweaver-example-com.
  *
  * @param string $mcp_url MCP endpoint URL.
- * @param int    $port    Loopback port for this site.
+ * @return string Name of 1 to 63 characters: lowercase letters, digits and hyphens.
+ */
+function kiro_server_name( $mcp_url ) {
+	$parts = wp_parse_url( (string) $mcp_url );
+	$host  = is_array( $parts ) && ! empty( $parts['host'] ) ? strtolower( $parts['host'] ) : 'site';
+	$host  = preg_replace( '/^www\./', '', $host );
+	if ( is_array( $parts ) && ! empty( $parts['port'] ) ) {
+		$host .= '-' . (int) $parts['port'];
+	}
+	$label = trim( (string) preg_replace( '/[^a-z0-9]+/', '-', $host ), '-' );
+	$name  = substr( 'accuweaver-' . ( '' === $label ? 'site' : $label ), 0, 63 );
+	return rtrim( $name, '-' );
+}
+
+/**
+ * Kiro snippet for the user MCP config: the URL-only entry for this site.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param string $name    Server name.
  * @return string JSON.
  */
-function kiro_remote_snippet( $mcp_url, $port ) {
-	$config = array(
-		'mcpServers' => array(
-			'wordpress' => array(
-				'url'   => (string) $mcp_url,
-				'oauth' => array(
-					'redirectUri' => 'http://127.0.0.1:' . (int) $port . '/oauth/callback',
-					'oauthScopes' => array( 'read', 'create', 'update', 'delete' ),
-				),
-			),
-		),
-	);
+function kiro_url_snippet( $mcp_url, $name ) {
+	$config = array( 'mcpServers' => array( $name => kiro_url_entry( $mcp_url ) ) );
 	return wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+}
+
+/**
+ * Kiro deep link that adds this site after the user confirms in Kiro (user MCP config, disabled until enabled).
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param string $name    Server name.
+ * @return string Link.
+ */
+function kiro_add_link( $mcp_url, $name ) {
+	$json = wp_json_encode( kiro_url_entry( $mcp_url ), JSON_UNESCAPED_SLASHES );
+	return 'kiro://kiro.mcp/add?name=' . rawurlencode( $name ) . '&config=' . rawurlencode( (string) $json );
+}
+
+/**
+ * kiro-cli command that adds this site to the user MCP config.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param string $name    Server name.
+ * @return string Shell command, values single-quoted.
+ */
+function kiro_cli_command( $mcp_url, $name ) {
+	$q = static function ( $v ) {
+		return "'" . str_replace( "'", "'\\''", (string) $v ) . "'";
+	};
+	return 'kiro-cli mcp add --name ' . $q( $name ) . ' --url ' . $q( $mcp_url ) . ' --scope global';
 }
 /**
  * Pinned bundle data (generated from bundle.json at build time), or an empty array.
@@ -379,9 +416,16 @@ function render_setup_page() {
 		echo '<p>' . esc_html__( 'To log in from a terminal, set the same WP_SITE_URL and WP_OAUTH_CLIENT_ID and run:', 'accuweaver-wp-mcp' ) . '</p>';
 		echo '<p><code>' . esc_html( 'npx -y ' . $server . ' login' ) . '</code></p>';
 	}
-	echo '<h2>' . esc_html__( 'Kiro remote entry', 'accuweaver-wp-mcp' ) . '</h2>';
-	echo '<p>' . esc_html__( 'For Kiro, add this entry to ~/.kiro/settings/mcp.json (rename "wordpress" for each site). Use a different port in redirectUri for every site (1024 to 65535; the port shown is derived from the site URL), because Kiro listens on that port while you sign in. Add "users" to oauthScopes for the user tools.', 'accuweaver-wp-mcp' ) . '</p>';
-	echo '<textarea class="large-text code" rows="12" readonly>' . esc_textarea( (string) kiro_remote_snippet( mcp_route_url(), kiro_site_port() ) ) . '</textarea>';
+	$kiro_url  = mcp_route_url();
+	$kiro_name = kiro_server_name( $kiro_url );
+	echo '<h2>' . esc_html__( 'Add this site to Kiro', 'accuweaver-wp-mcp' ) . '</h2>';
+	echo '<p>' . esc_html__( 'The entry is only the URL of this site. There is no oauth block and no port: Kiro signs in with its built-in identity, once per site, and chooses its own loopback port. Pick one of the ways below.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p><a class="button button-primary" href="' . esc_url( kiro_add_link( $kiro_url, $kiro_name ), array( 'kiro' ) ) . '">' . esc_html__( 'Add to Kiro', 'accuweaver-wp-mcp' ) . '</a> ' . esc_html__( 'Kiro asks you to confirm, saves the entry in your user MCP config, and asks whether to enable it.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'Or run this command in a terminal:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p><code>' . esc_html( kiro_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
+	echo '<p>' . esc_html__( 'Or paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<textarea class="large-text code" rows="8" readonly>' . esc_textarea( (string) kiro_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
+	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
 		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-wp-mcp' ), download_html( $bundle['mcp_server'] ) );
