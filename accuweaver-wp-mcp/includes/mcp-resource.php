@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 const MCP_API_VERSION  = 1;
 const MCP_ROUTE        = '/mcp';
 const MCP_REQUIRED     = 'read';
+const MCP_SCOPES       = array( 'read', 'create', 'update', 'delete' );
 const FORCE_REAUTH_OPT = 'accuweaver_mcp_force_reauth';
 const REFRESH_DAYS_OPT = 'accuweaver_mcp_refresh_days';
 const DEFAULT_REFRESH_DAYS = 30;
@@ -65,7 +66,7 @@ function prm_document() {
 	return array(
 		'resource'                 => mcp_route_url(),
 		'authorization_servers'    => array( \IndieAuth\indieauth_get_issuer() ),
-		'scopes_supported'         => array( 'read', 'create', 'update', 'delete' ),
+		'scopes_supported'         => MCP_SCOPES,
 		'bearer_methods_supported' => array( 'header' ),
 	);
 }

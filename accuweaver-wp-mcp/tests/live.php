@@ -137,7 +137,7 @@ try {
 	$live_client = '';
 	$r           = live_rpc( 'initialize', array( 'protocolVersion' => '2025-06-18' ) );
 	live_check( 'unauthenticated: 401', 401 === $r['status'] );
-	live_check( 'unauthenticated: challenge with resource_metadata and scope="read"', 'Bearer resource_metadata="' . $prm . '", scope="read"' === (string) ( $r['headers']['WWW-Authenticate'] ?? '' ) );
+	live_check( 'unauthenticated: challenge with resource_metadata and scope="read create update delete"', 'Bearer resource_metadata="' . $prm . '", scope="read create update delete"' === (string) ( $r['headers']['WWW-Authenticate'] ?? '' ) );
 	wp_set_current_user( $admin );
 	$live_client = 'https://micropub.example.org/';
 	$live_scopes = $all_scopes;

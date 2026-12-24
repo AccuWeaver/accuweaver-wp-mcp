@@ -450,6 +450,15 @@ namespace {
 	M\map_known_client_scope( null, null, $req );
 	check( 'kiro scope: default set when none requested are granted', 'read create update delete' === $req->get_param( 'scope' ) );
 	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'read create update delete' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: read create update delete requested gives those four', 'read create update delete' === $req->get_param( 'scope' ) );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'read create' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: a narrower request stays narrow', 'read create' === $req->get_param( 'scope' ) );
+	check( 'prm scopes_supported matches challenge', $doc['scopes_supported'] === M\MCP_SCOPES );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
 	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'openid read users' ) );
 	M\map_known_client_scope( null, null, $req );
 	check( 'kiro scope: users dropped, read kept', 'read' === $req->get_param( 'scope' ) );
