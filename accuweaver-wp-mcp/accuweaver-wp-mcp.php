@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver WordPress MCP
  * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
- * Version:           0.6.5
+ * Version:           0.6.6
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -34,6 +34,11 @@ const MAX_LIFETIME     = 2 * WEEK_IN_SECONDS;
 const USER_ADMIN_SCOPE = 'users';
 const REDIRECT_PORT    = 53682;
 const REDIRECT_PATH    = '/callback';
+// Client ID Kiro sends when an MCP entry has no oauth block, and the scopes its default scopes map to.
+const KIRO_CLIENT_ID = 'https://kiro.dev/oauth/client-metadata.json';
+const KIRO_SCOPES    = array( 'read', 'create', 'update', 'delete' );
+// Default of the option accuweaver_mcp_accept_kiro when it is not stored: '1' accepts Kiro's built-in identity, '0' does not.
+const ACCEPT_KIRO_DEFAULT = '1';
 
 /**
  * Loopback port of the published redirect URI, after the accuweaver_mcp_redirect_port filter. Anything that is
@@ -149,9 +154,11 @@ function boot() {
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_resource_routes' );
 	add_action( 'init', __NAMESPACE__ . '\serve_well_known', 1 );
+	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\map_known_client_scope', 5, 3 );
 	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\method_not_allowed', 10, 3 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_action( 'login_form_indieauth', __NAMESPACE__ . '\restrict_known_client_scope', 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\consent_nonce_check', 5 );
@@ -294,6 +301,58 @@ function build_client_document() {
 }
 
 /**
+ * Whether Kiro's built-in client identity is accepted: the option accuweaver_mcp_accept_kiro ('1' or '0', default
+ * ACCEPT_KIRO_DEFAULT), then the filter accuweaver_mcp_accept_kiro.
+ *
+ * @return bool
+ */
+function accept_kiro() {
+	$value = (string) get_option( 'accuweaver_mcp_accept_kiro', ACCEPT_KIRO_DEFAULT );
+	/**
+	 * Filters whether Kiro's built-in client identity is accepted.
+	 *
+	 * @param bool $accept Whether it is accepted.
+	 */
+	return (bool) apply_filters( 'accuweaver_mcp_accept_kiro', '1' === $value );
+}
+
+/**
+ * Known third-party client IDs treated as MCP clients (allow-list). Only the Kiro client ID, and only when
+ * accept_kiro() is true. The filter accuweaver_mcp_known_client_ids can add or remove IDs.
+ *
+ * @return string[]
+ */
+function known_client_ids() {
+	$ids = accept_kiro() ? array( KIRO_CLIENT_ID ) : array();
+	/**
+	 * Filters the allow-list of known third-party MCP client IDs.
+	 *
+	 * @param string[] $ids Client IDs.
+	 */
+	return array_values( array_filter( array_map( __NAMESPACE__ . '\normalize_client_id', (array) apply_filters( 'accuweaver_mcp_known_client_ids', $ids ) ) ) );
+}
+
+/**
+ * Whether a client ID is on the known-client allow-list.
+ *
+ * @param mixed $client_id Client ID.
+ * @return bool
+ */
+function is_known_client( $client_id ) {
+	$client_id = normalize_client_id( $client_id );
+	return '' !== $client_id && in_array( $client_id, known_client_ids(), true );
+}
+/**
+ * Whether a client ID is this plugin's own client document (any allowed host).
+ *
+ * @param mixed $client_id Client ID.
+ * @return bool
+ */
+function is_own_client_id( $client_id ) {
+	$client_id = normalize_client_id( $client_id );
+	return '' !== $client_id && ! is_known_client( $client_id ) && is_mcp_client( $client_id );
+}
+/**
  * Client IDs treated as the MCP server: this plugin's own URL under every allowed host, the option (comma list)
  * and the filter.
  *
@@ -318,6 +377,7 @@ function mcp_client_ids() {
 	 * @param string[] $ids Client IDs.
 	 */
 	$ids = apply_filters( 'accuweaver_mcp_client_ids', $ids );
+	$ids = array_merge( (array) $ids, known_client_ids() );
 	return array_values( array_filter( array_map( __NAMESPACE__ . '\normalize_client_id', (array) $ids ) ) );
 }
 
@@ -474,7 +534,7 @@ const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugi
  * @param string $client_id Client ID.
  */
 function seed_client_name_for( $client_id ) {
-	if ( ! class_exists( '\IndieAuth\Clients' ) || ! is_mcp_client( $client_id ) ) {
+	if ( ! class_exists( '\IndieAuth\Clients' ) || ! is_own_client_id( $client_id ) ) {
 		return;
 	}
 	$name   = (string) build_client_document()['client_name'];
@@ -501,6 +561,9 @@ function seed_client_name_for( $client_id ) {
 function is_published_redirect( $client_id, $redirect_uri ) {
 	if ( ! is_string( $redirect_uri ) || '' === $redirect_uri || ! is_mcp_client( $client_id ) ) {
 		return false;
+	}
+	if ( is_known_client( $client_id ) ) {
+		return known_client_redirect_ok( $redirect_uri );
 	}
 	$document = build_client_document();
 	$uris     = isset( $document['redirect_uris'] ) ? (array) $document['redirect_uris'] : array();

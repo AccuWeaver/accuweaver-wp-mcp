@@ -93,6 +93,9 @@ The filter `accuweaver_mcp_redirect_port` changes only the port in that publishe
 add_filter( 'accuweaver_mcp_redirect_port', fn() => 54000 );
 ```
 
+## Kiro's built-in identity
+Kiro can connect with a URL-only entry (no `oauth` block). It then identifies itself with the client ID `https://kiro.dev/oauth/client-metadata.json` and a loopback redirect. This is on by default. To turn it off, set the option `accuweaver_mcp_accept_kiro` to `0` (WP-CLI: `wp option update accuweaver_mcp_accept_kiro 0`), or return false from the filter `accuweaver_mcp_accept_kiro`. The plugin treats that one client ID as an MCP client (forced sign-in, logout revocation, capability limits and PKCE still apply), accepts http redirects on 127.0.0.1 or localhost, ports 1024 to 65535, paths `/oauth/callback` and `/kiro-mcp/oauth/callback`, and maps Kiro's default scopes (`openid email profile offline_access`) to `read create update delete`, never `users`. The approval page names the client "Kiro". Any local program can send that client ID, so check the redirect and scopes on the approval page. The site must be able to reach kiro.dev. The filter `accuweaver_mcp_known_client_ids` changes the allow-list.
+
 ## Token lifetime
 When the IndieAuth option `indieauth_expires_in` has not been saved, the plugin sets the default access token lifetime to 4 hours (14400 s, the `DEFAULT_LIFETIME` constant) instead of IndieAuth's 14 days. This is a default for unconfigured sites, not a recommendation: on real sites set 8 hours (see below). IndieAuth 5.1.0 has no per-client lifetime hook, so the default applies to **every IndieAuth client on the site**, including Micropub apps, not only MCP clients.
 
