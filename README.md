@@ -1,6 +1,8 @@
 # AccuWeaver MCP
 
-WordPress plugin that serves 17 WordPress tools (users, posts, comments, categories) as a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp`, signed in with IndieAuth, and the companion for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-wp-mcp/readme.txt` for details and the changelog.
+The business reason: this plugin lets LLMs and AI assistants interact with your WordPress site securely. People sign in through their normal WordPress login, using OAuth 2 from the bundled IndieAuth. WordPress capabilities and OAuth scopes limit what an AI client can do, and its tokens are revoked when the user logs out.
+
+Technically, it is a WordPress plugin that serves 17 WordPress tools (users, posts, comments, categories) as a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp`, signed in with IndieAuth, and the companion for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-wp-mcp/readme.txt` for details and the changelog.
 
 ## Documentation
 - [Setup guide](docs/setup-guide.md): step by step, from requirements to the first login.

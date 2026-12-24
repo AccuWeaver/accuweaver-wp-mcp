@@ -1,14 +1,18 @@
-=== AccuWeaver MCP ===
+=== AccuWeaver WordPress MCP ===
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.4
+Stable tag: 0.6.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Remote MCP server for WordPress (17 tools for users, posts, comments and categories) signed in with IndieAuth, and the companion for the WordPress MCP server's IndieAuth login. IndieAuth is bundled in the plugin (MIT), so this is the only plugin to install. Works with wordpress-mcp-server; default redirect port 53682.
+Lets AI assistants work with your site securely. Sign in with your WordPress login and OAuth 2 from IndieAuth; WordPress permissions still apply.
 
 == Description ==
+
+Why use it: it lets LLMs and AI assistants interact with your WordPress site securely. The plugin runs an MCP server at a REST route on your site. People sign in through their normal WordPress login, using OAuth 2 from the bundled IndieAuth. WordPress capabilities and OAuth scopes limit what an AI client can do, and its tokens are revoked when the user logs out.
+
+Technical details:
 
 * Serves the MCP server's client document at /wp-json/accuweaver-mcp/v1/client. That URL is the OAuth client_id. It lists the loopback redirect URI http://127.0.0.1:53682/callback. The port can be changed with the filter `accuweaver_mcp_redirect_port` (integer 1024 to 65535, otherwise 53682), for example in a mu-plugin: `add_filter( 'accuweaver_mcp_redirect_port', fn() => 54000 );`. The MCP server's WP_OAUTH_REDIRECT_PORT must be set to the same port; the server checks this at login and fails early with a clear message.
 * Sets the default token lifetime to 4 hours (14400 s) when the IndieAuth option `indieauth_expires_in` has never been saved. IndieAuth 5.1.0 has no per-client lifetime hook, so this default applies to every IndieAuth client on the site, including Micropub apps, not only the MCP server. To change it, use the filter `accuweaver_mcp_default_lifetime` (seconds, clamped to 300 to 1209600). To opt out, return 0 or false from the filter (IndieAuth's own 14-day default then applies), or save a value in Settings > IndieAuth. Activation seeds the option with the default unless the filter disables it. Change it in Settings > IndieAuth or with `wp option update indieauth_expires_in <seconds>`. Values are clamped to 300 to 1209600 seconds. 0 is not allowed, because IndieAuth issues no refresh token then. The MCP client refreshes only after a 401 and the refresh token rotates on use. The refresh token idle limit is 30 days by default (adjustable from 1 to 90 days in Settings > MCP Setup). It renews each time the client refreshes its token, so it limits idle time, not total session length. It works only with the bundled IndieAuth or an AccuWeaver build 5.1.0.2 or later; with stock IndieAuth 5.1.0 or an older AccuWeaver build the refresh token lasts the access lifetime plus 5 minutes. An 8-hour access lifetime is recommended on real sites: `wp option update indieauth_expires_in 28800`.
@@ -48,6 +52,9 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.5 =
+* Docs: clearer description
+
 = 0.6.4 =
 * Rename: the plugin is now "AccuWeaver MCP plugin", and the repository, plugin folder, main file and zip are named accuweaver-wp-mcp (was accuweaver-mcp-auth). The sign-in page now shows "AccuWeaver MCP plugin" as the app name, and a stored client name of "WordPress MCP server" is renamed on the next sign-in page load.
 * Upgrade: this is a new plugin folder, so WordPress does not update in place. Deactivate accuweaver-mcp-auth first, then install and activate accuweaver-wp-mcp. Settings, clients and tokens are kept. The endpoint URLs are unchanged.
