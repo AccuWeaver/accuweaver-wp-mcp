@@ -34,5 +34,5 @@ jobs:
       # php is preinstalled on ubuntu-latest runners
       - name: Plugin PHP lint and tests
         run: |
-          php -l accuweaver-mcp-auth/accuweaver-mcp-auth.php
-          php accuweaver-mcp-auth/tests/run.php
+          php -l accuweaver-wp-mcp/accuweaver-wp-mcp.php
+          php accuweaver-wp-mcp/tests/run.php

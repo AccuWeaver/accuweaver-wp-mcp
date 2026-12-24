@@ -10,7 +10,7 @@ import { buildZip } from './plugin-zip.mjs';
 
 const PHP = ` * Version:           0.1.0\n * Requires at least: 6.4\n`;
 const README = `=== X ===\nStable tag: 0.1.0\n== Description ==\nd\n== Changelog ==\n= 0.1.0 =\nInitial release.\n`;
-const R = 'accuweaver-mcp-auth';
+const R = 'accuweaver-wp-mcp';
 
 describe('version helpers', () => {
   it('bumps patch/minor/major and explicit versions', () => {
@@ -42,7 +42,7 @@ describe('evaluateCheck', () => {
     expect(v.evaluateCheck({ ...ok, changed: [`${R}/readme.txt`] }).ok).toBe(true);
   });
   it('fails shipped change without bump (php and readme)', () => {
-    for (const f of ['accuweaver-mcp-auth.php', 'readme.txt']) {
+    for (const f of ['accuweaver-wp-mcp.php', 'readme.txt']) {
       const r = v.evaluateCheck({ header: '0.1.0', stable: '0.1.0', baseVersion: '0.1.0', changed: [`${R}/${f}`] });
       expect(r.ok).toBe(false);
     }
@@ -65,7 +65,7 @@ describe('bump, zip and check end to end', () => {
     dirs.push(root);
     const dir = path.join(root, R);
     mkdirSync(path.join(dir, 'tests'), { recursive: true });
-    writeFileSync(path.join(dir, 'accuweaver-mcp-auth.php'), `<?php\n/**\n${PHP} */\n`);
+    writeFileSync(path.join(dir, 'accuweaver-wp-mcp.php'), `<?php\n/**\n${PHP} */\n`);
     writeFileSync(path.join(dir, 'readme.txt'), README);
     writeFileSync(path.join(dir, 'tests/run.php'), '<?php\n');
     const ia = path.join(dir, 'lib/indieauth');
@@ -85,17 +85,17 @@ describe('bump, zip and check end to end', () => {
   it('builds a reproducible zip without tests/', () => {
     const root = fixture();
     const out = buildZip(root);
-    expect(out).toBe('dist/accuweaver-mcp-auth-0.1.0.zip');
+    expect(out).toBe('dist/accuweaver-wp-mcp-0.1.0.zip');
     const list = execFileSync('unzip', ['-Z1', path.join(root, out)], { encoding: 'utf8' }).trim().split('\n');
     expect(list).toEqual([
-      'accuweaver-mcp-auth/accuweaver-mcp-auth.php',
-      'accuweaver-mcp-auth/lib/indieauth/LICENSE.md',
-      'accuweaver-mcp-auth/lib/indieauth/VERSION.txt',
-      'accuweaver-mcp-auth/lib/indieauth/indieauth.php',
-      'accuweaver-mcp-auth/readme.txt',
+      'accuweaver-wp-mcp/accuweaver-wp-mcp.php',
+      'accuweaver-wp-mcp/lib/indieauth/LICENSE.md',
+      'accuweaver-wp-mcp/lib/indieauth/VERSION.txt',
+      'accuweaver-wp-mcp/lib/indieauth/indieauth.php',
+      'accuweaver-wp-mcp/readme.txt',
     ]);
-    expect(list).toContain('accuweaver-mcp-auth/lib/indieauth/indieauth.php');
-    expect(list).toContain('accuweaver-mcp-auth/lib/indieauth/LICENSE.md');
+    expect(list).toContain('accuweaver-wp-mcp/lib/indieauth/indieauth.php');
+    expect(list).toContain('accuweaver-wp-mcp/lib/indieauth/LICENSE.md');
     const a = readFileSync(path.join(root, out));
     buildZip(root);
     expect(readFileSync(path.join(root, out)).equals(a)).toBe(true);
@@ -123,7 +123,7 @@ describe('bump, zip and check end to end', () => {
     git('add', '-A');
     git('commit', '-q', '-m', 'base');
     git('checkout', '-q', '-b', 'f');
-    writeFileSync(path.join(root, R, 'accuweaver-mcp-auth.php'), `<?php\n/**\n${PHP} */\n// change\n`);
+    writeFileSync(path.join(root, R, 'accuweaver-wp-mcp.php'), `<?php\n/**\n${PHP} */\n// change\n`);
     git('commit', '-qam', 'change');
     const run = () => {
       try {

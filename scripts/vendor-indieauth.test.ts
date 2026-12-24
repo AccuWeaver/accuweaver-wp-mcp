@@ -39,7 +39,7 @@ describe('vendor-indieauth', () => {
     git('init', '-q', '-b', 'main');
     git('add', '-A');
     git('commit', '-q', '-m', 'one');
-    mkdirSync(path.join(root, 'accuweaver-mcp-auth'), { recursive: true });
+    mkdirSync(path.join(root, 'accuweaver-wp-mcp'), { recursive: true });
     return { src, root, git };
   }
   it('copies the allowlist, skips vendor and tests, writes VERSION.txt and the pin', () => {
@@ -47,7 +47,7 @@ describe('vendor-indieauth', () => {
     const sha = git('rev-parse', 'HEAD').trim();
     const r = vi.vendor({ root, source: src, ref: 'main' });
     expect(r.sha).toBe(sha);
-    const dest = path.join(root, 'accuweaver-mcp-auth/lib/indieauth');
+    const dest = path.join(root, 'accuweaver-wp-mcp/lib/indieauth');
     for (const f of ['indieauth.php', 'LICENSE.md', 'includes/a.php', 'templates/t.php', 'lib/mf2/LICENSE.md', 'js/x.js', 'languages/x.pot', 'VERSION.txt']) {
       expect(existsSync(path.join(dest, f)), f).toBe(true);
     }
@@ -61,7 +61,7 @@ describe('vendor-indieauth', () => {
   });
   it('replaces previous content and --check detects changes, extras and missing files', () => {
     const { src, root } = fixture();
-    const dest = path.join(root, 'accuweaver-mcp-auth/lib/indieauth');
+    const dest = path.join(root, 'accuweaver-wp-mcp/lib/indieauth');
     mkdirSync(dest, { recursive: true });
     writeFileSync(path.join(dest, 'stale.php'), 'x');
     vi.vendor({ root, source: src, ref: 'main' });

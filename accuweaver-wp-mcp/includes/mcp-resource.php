@@ -193,7 +193,7 @@ function method_not_allowed( $result, $server = null, $request = null ) {
 	return new \WP_REST_Response(
 		array(
 			'code'    => 'method_not_allowed',
-			'message' => __( 'This endpoint accepts POST only.', 'accuweaver-mcp-auth' ),
+			'message' => __( 'This endpoint accepts POST only.', 'accuweaver-wp-mcp' ),
 		),
 		405,
 		array(
@@ -212,10 +212,10 @@ function method_not_allowed( $result, $server = null, $request = null ) {
 function mcp_authorize( array $scopes = array( 'read' ) ) {
 	insufficient_scope_state( '' );
 	if ( ! is_user_logged_in() ) {
-		return new \WP_Error( 'unauthorized', __( 'Authentication required.', 'accuweaver-mcp-auth' ), array( 'status' => 401 ) );
+		return new \WP_Error( 'unauthorized', __( 'Authentication required.', 'accuweaver-wp-mcp' ), array( 'status' => 401 ) );
 	}
 	if ( ! is_mcp_client_any_host( \IndieAuth\indieauth_get_client_id() ) ) {
-		return new \WP_Error( 'forbidden', __( 'This endpoint accepts tokens of the MCP client only.', 'accuweaver-mcp-auth' ), array( 'status' => 403 ) );
+		return new \WP_Error( 'forbidden', __( 'This endpoint accepts tokens of the MCP client only.', 'accuweaver-wp-mcp' ), array( 'status' => 403 ) );
 	}
 	$needed  = array_values( array_unique( array_merge( array( MCP_REQUIRED ), $scopes ) ) );
 	$missing = array_values( array_diff( $needed, (array) \IndieAuth\indieauth_get_scopes() ) );
@@ -224,7 +224,7 @@ function mcp_authorize( array $scopes = array( 'read' ) ) {
 		insufficient_scope_state( $list );
 		return new \WP_Error(
 			'insufficient_scope',
-			__( 'The token lacks a required scope.', 'accuweaver-mcp-auth' ),
+			__( 'The token lacks a required scope.', 'accuweaver-wp-mcp' ),
 			array(
 				'status' => 403,
 				'scope'  => $list,
@@ -371,7 +371,7 @@ function managed_refresh_expires_in( $value = 0, $expires_in = 0 ) {
 function refresh_managed_message( $message = false ) {
 	return sprintf(
 		/* translators: %d: refresh idle limit in days */
-		__( 'Managed by AccuWeaver MCP: set under Settings, MCP Setup (currently %d days). A value saved here is ignored.', 'accuweaver-mcp-auth' ),
+		__( 'Managed by AccuWeaver MCP: set under Settings, MCP Setup (currently %d days). A value saved here is ignored.', 'accuweaver-wp-mcp' ),
 		refresh_days()
 	);
 }
@@ -468,8 +468,8 @@ function consent_nonce_check() {
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
 	if ( consent_nonce_failed( $method, (array) wp_unslash( $_POST ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- This is the nonce check.
 		wp_die(
-			esc_html__( 'This sign-in page has expired, most likely because the sign-in was started twice or you signed in again in another tab. Close this tab and click Authenticate in your MCP client once more.', 'accuweaver-mcp-auth' ),
-			esc_html__( 'Sign-in expired', 'accuweaver-mcp-auth' ),
+			esc_html__( 'This sign-in page has expired, most likely because the sign-in was started twice or you signed in again in another tab. Close this tab and click Authenticate in your MCP client once more.', 'accuweaver-wp-mcp' ),
+			esc_html__( 'Sign-in expired', 'accuweaver-wp-mcp' ),
 			array( 'response' => 403 )
 		);
 	}

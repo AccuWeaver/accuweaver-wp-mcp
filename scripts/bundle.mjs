@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Pinned bundle manifest tools. bundle.json (repo root) is the source of truth.
-//   node scripts/bundle.mjs sync            write accuweaver-mcp-auth/bundle-data.php from bundle.json
+//   node scripts/bundle.mjs sync            write accuweaver-wp-mcp/bundle-data.php from bundle.json
 //   node scripts/bundle.mjs check           validate bundle.json and fail if bundle-data.php is out of date
 //   node scripts/bundle.mjs verify          download each asset, compare sha256 (network)
 //   node scripts/bundle.mjs mirror <dir>    verify, then write the IndieAuth zip and <asset>.sha256 files into <dir>
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { REPO_ROOT } from './plugin-version.mjs';
 
 const KEYS = ['mcpServer', 'indieAuthFork'];
-const DATA_REL = 'accuweaver-mcp-auth/bundle-data.php';
+const DATA_REL = 'accuweaver-wp-mcp/bundle-data.php';
 const GITHUB_URL = /^https:\/\/github\.com\/roboweaver\/[A-Za-z0-9._-]+\/releases\/(tag|download)\/[^\s'"\\]+$/;
 
 export function loadManifest(root = REPO_ROOT) {
@@ -54,11 +54,11 @@ export function renderPhp(m) {
 }
 
 export function renderNotes(template, m, changelog, version, tag) {
-  const rel = (k) => `https://github.com/roboweaver/accuweaver-mcp-auth/releases/download/${tag}/${assetName(m[k])}`;
+  const rel = (k) => `https://github.com/roboweaver/accuweaver-wp-mcp/releases/download/${tag}/${assetName(m[k])}`;
   const vars = {
     VERSION: version,
     TAG: tag,
-    PLUGIN_ZIP_URL: `https://github.com/roboweaver/accuweaver-mcp-auth/releases/download/${tag}/accuweaver-mcp-auth-${version}.zip`,
+    PLUGIN_ZIP_URL: `https://github.com/roboweaver/accuweaver-wp-mcp/releases/download/${tag}/accuweaver-wp-mcp-${version}.zip`,
     MCP_VERSION: m.mcpServer.version,
     MCP_URL: m.mcpServer.assetUrl,
     MCP_SOURCE_URL: m.mcpServer.releaseUrl,

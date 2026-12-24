@@ -9,7 +9,7 @@ When setup is done, read the [user manual](user-manual.md) to sign in and stay s
 | Piece | Where it runs | What it does |
 | --- | --- | --- |
 | IndieAuth (bundled in the plugin below) | Your WordPress site | Runs the login and approval page and issues the tokens. |
-| accuweaver-mcp-auth plugin (this repository) | Your WordPress site | Tells IndieAuth which MCP server is allowed to ask for a login, and sets a 4 hour default token lifetime. |
+| accuweaver-wp-mcp plugin (this repository) | Your WordPress site | Tells IndieAuth which MCP server is allowed to ask for a login, and sets a 4 hour default token lifetime. |
 | [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server) | Your computer, started by your MCP client | Lets the MCP client work with the site. Stores the login tokens in the macOS Keychain. |
 
 You never type a WordPress password into the MCP client. WordPress asks you to sign in and approve in your browser.
@@ -39,14 +39,14 @@ The AccuWeaver MCP plugin bundles the AccuWeaver build of IndieAuth (MIT license
 
 Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-indieauth) if you want to know how it interacts with a standalone IndieAuth plugin.
 
-## Step 3. Install accuweaver-mcp-auth
+## Step 3. Install accuweaver-wp-mcp
 
-1. Download [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip). This link always points to the latest release. The [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) also has versioned zips named `accuweaver-mcp-auth-X.Y.Z.zip`.
+1. Download [accuweaver-wp-mcp.zip](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip). This link always points to the latest release. The [releases page](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest) also has versioned zips named `accuweaver-wp-mcp-X.Y.Z.zip`.
 2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**.
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
 
-**Check:** Plugins shows AccuWeaver MCP Auth as active. IndieAuth comes with it.
+**Check:** Plugins shows AccuWeaver MCP plugin as active. IndieAuth comes with it.
 
 ### Check the client document
 
@@ -168,8 +168,8 @@ The local MCP server (npx) of all sites uses the same local port, 53682, for the
 
 | Piece | How to update |
 | --- | --- |
-| IndieAuth | Bundled: it updates with accuweaver-mcp-auth. A standalone IndieAuth plugin updates from the Plugins page as usual. |
-| accuweaver-mcp-auth | Download the new zip, go to **Plugins > Add New Plugin > Upload Plugin**, and choose **Replace current with uploaded**. |
+| IndieAuth | Bundled: it updates with accuweaver-wp-mcp. A standalone IndieAuth plugin updates from the Plugins page as usual. |
+| accuweaver-wp-mcp | Download the new zip, go to **Plugins > Add New Plugin > Upload Plugin**, and choose **Replace current with uploaded**. |
 | MCP server | The release URL is the version. Change both the tag (`v2.0.1`) and the file name (`2.0.1`) in `args` to the new version, then restart the server in your MCP client. Settings > MCP Setup shows the URL of the pinned release for the plugin version you installed. |
 
 If you copy the plugin files to a server by other means than the upload installer (`rsync -a`, `tar`, `docker cp`), the server may keep running the old code because the release zip stores fixed file times. Touch the files or reset opcache in that case.
@@ -186,7 +186,7 @@ If you copy the plugin files to a server by other means than the upload installe
 
    It prints `Logged out of https://example.com: tokens revoked at the server and removed locally.`
 2. Remove the `wordpress` entry from your MCP config.
-3. In wp-admin, deactivate and delete **AccuWeaver MCP Auth**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
+3. In wp-admin, deactivate and delete **AccuWeaver MCP plugin**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
 4. Optional: delete the server log folder `~/.wordpress-mcp` on your computer.
 
 Because the server runs with `npx`, there is no separate server install to remove.
@@ -195,13 +195,13 @@ Because the server runs with `npx`, there is no separate server install to remov
 
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
-| WordPress says `The redirect_uri does not match the client_id and is not published by the client` | The plugin is inactive, or the request reached a different server than the one with the plugin (for example a staging copy, or a different site address). | Activate accuweaver-mcp-auth. Check that `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID` use the same site, and open the client document address (step 3) to see the redirect URI it lists. |
+| WordPress says `The redirect_uri does not match the client_id and is not published by the client` | The plugin is inactive, or the request reached a different server than the one with the plugin (for example a staging copy, or a different site address). | Activate accuweaver-wp-mcp. Check that `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID` use the same site, and open the client document address (step 3) to see the redirect URI it lists. |
 | The client document address returns 404 | The plugin is inactive or permalinks are set to Plain. | Activate the plugin. Choose any permalink structure except Plain in Settings > Permalinks and save. Test `https://example.com/?rest_route=/accuweaver-mcp/v1/client` to see if the route exists. |
 | The server says the client document does not list the redirect URI for `WP_OAUTH_REDIRECT_PORT` | The port in your MCP config differs from the port the plugin publishes. | Set `WP_OAUTH_REDIRECT_PORT` to the port shown in Settings > MCP Setup, or remove it to use 53682. |
 | The server says `Port 53682 is busy: another login may be in progress or the port is in use.` | Another login is waiting, or another program uses the port. | Finish or wait out the other login (it times out after 5 minutes). If another program owns the port, change the port in both places (see step 5). |
 | The MCP client shows that the server did not start, or `npx: command not found` | A GUI app does not see your shell PATH. | Use the full path from `which npx` as `command`. Check that `node --version` shows 20 or higher. |
 | Nothing opens, or a security plugin (such as Wordfence) or a CDN shows a block page | The firewall or CDN blocks `/wp-json/` or the login page for some requests. | Allow `/wp-json/accuweaver-mcp/v1/client` and the IndieAuth endpoints (`/wp-json/indieauth/1.0/`) in the firewall, or add an exception for your own IP address. Do not turn the firewall off. |
-| The plugin shows a notice that it could not load IndieAuth | The bundled copy is missing or unreadable and no IndieAuth plugin is active. | Reinstall the accuweaver-mcp-auth zip (step 3). |
+| The plugin shows a notice that it could not load IndieAuth | The bundled copy is missing or unreadable and no IndieAuth plugin is active. | Reinstall the accuweaver-wp-mcp zip (step 3). |
 | You expected to create an application password | This setup does not use application passwords. | Nothing to do. WordPress owns the login. The server only supports application passwords as a separate legacy option that this guide does not use. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).

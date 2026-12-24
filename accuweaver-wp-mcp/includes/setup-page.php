@@ -182,8 +182,8 @@ function bundle_data() {
  */
 function register_setup_page() {
 	add_options_page(
-		__( 'MCP Setup', 'accuweaver-mcp-auth' ),
-		__( 'MCP Setup', 'accuweaver-mcp-auth' ),
+		__( 'MCP Setup', 'accuweaver-wp-mcp' ),
+		__( 'MCP Setup', 'accuweaver-wp-mcp' ),
 		'manage_options',
 		SETUP_SLUG,
 		__NAMESPACE__ . '\render_setup_page'
@@ -216,20 +216,20 @@ function saved_option( $name ) {
  * @return string
  */
 function indieauth_source_text( array $info ) {
-	$unknown = __( 'unknown version', 'accuweaver-mcp-auth' );
+	$unknown = __( 'unknown version', 'accuweaver-wp-mcp' );
 	if ( SOURCE_BUNDLED === $info['source'] ) {
 		/* translators: %s: IndieAuth version */
-		return sprintf( __( 'Bundled with this plugin (%s)', 'accuweaver-mcp-auth' ), '' !== $info['version'] ? $info['version'] : $unknown );
+		return sprintf( __( 'Bundled with this plugin (%s)', 'accuweaver-wp-mcp' ), '' !== $info['version'] ? $info['version'] : $unknown );
 	}
 	if ( SOURCE_STANDALONE === $info['source'] ) {
 		return sprintf(
 			/* translators: 1: installed IndieAuth version, 2: bundled IndieAuth version */
-			__( 'Installed IndieAuth plugin (%1$s); the bundled copy (%2$s) is not loaded', 'accuweaver-mcp-auth' ),
+			__( 'Installed IndieAuth plugin (%1$s); the bundled copy (%2$s) is not loaded', 'accuweaver-wp-mcp' ),
 			'' !== $info['version'] ? $info['version'] : $unknown,
 			'' !== $info['bundled_version'] ? $info['bundled_version'] : $unknown
 		);
 	}
-	return __( 'None available', 'accuweaver-mcp-auth' );
+	return __( 'None available', 'accuweaver-wp-mcp' );
 }
 /**
  * Where the refresh token idle limit comes from, and its value.
@@ -241,10 +241,10 @@ function indieauth_source_text( array $info ) {
  */
 function refresh_limit_text( $supported, $days, $effective ) {
 	if ( ! $supported ) {
-		return __( 'Not supported by the active IndieAuth: a refresh token lasts the access token lifetime plus 5 minutes', 'accuweaver-mcp-auth' );
+		return __( 'Not supported by the active IndieAuth: a refresh token lasts the access token lifetime plus 5 minutes', 'accuweaver-wp-mcp' );
 	}
 	$seconds = null === $effective ? (int) $days * DAY_IN_SECONDS : (int) $effective;
-	return format_seconds( $seconds ) . ', ' . __( 'setting of this plugin', 'accuweaver-mcp-auth' );
+	return format_seconds( $seconds ) . ', ' . __( 'setting of this plugin', 'accuweaver-wp-mcp' );
 }
 /**
  * The refresh days input, shown disabled with an explanation when the active IndieAuth ignores the setting.
@@ -256,13 +256,13 @@ function refresh_limit_text( $supported, $days, $effective ) {
  */
 function refresh_days_field_html( $days, $supported, $saved = null ) {
 	$html = '<input type="number" class="small-text" min="' . (int) MIN_REFRESH_DAYS . '" max="' . (int) MAX_REFRESH_DAYS . '" step="1" name="' . esc_attr( REFRESH_DAYS_OPT ) . '" value="' . esc_attr( (string) (int) $days ) . '"' . ( $supported ? '' : ' disabled' ) . '>';
-	$html .= '<p class="description">' . esc_html__( 'How long an MCP client may stay idle before it must sign in again in the browser (1 to 90 days, default 30). The limit renews each time the client refreshes its token, so it is an idle limit, not a session limit.', 'accuweaver-mcp-auth' ) . '</p>';
+	$html .= '<p class="description">' . esc_html__( 'How long an MCP client may stay idle before it must sign in again in the browser (1 to 90 days, default 30). The limit renews each time the client refreshes its token, so it is an idle limit, not a session limit.', 'accuweaver-wp-mcp' ) . '</p>';
 	if ( ! $supported ) {
-		$html .= '<p class="description">' . esc_html__( 'This setting is inactive: the IndieAuth plugin in use does not support it. Deactivate the IndieAuth plugin to use the bundled copy, or install the AccuWeaver build 5.1.0.3 or later.', 'accuweaver-mcp-auth' ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'This setting is inactive: the IndieAuth plugin in use does not support it. Deactivate the IndieAuth plugin to use the bundled copy, or install the AccuWeaver build 5.1.0.3 or later.', 'accuweaver-wp-mcp' ) . '</p>';
 	} elseif ( null !== $saved && (int) $saved > 0 ) {
 		$html .= '<p class="description">' . esc_html( sprintf(
 			/* translators: %d: seconds saved in the IndieAuth setting */
-			__( 'A saved IndieAuth value of %d seconds is ignored.', 'accuweaver-mcp-auth' ),
+			__( 'A saved IndieAuth value of %d seconds is ignored.', 'accuweaver-wp-mcp' ),
 			(int) $saved
 		) ) . '</p>';
 	}
@@ -288,7 +288,7 @@ function setup_row( $label, $html ) {
 function download_html( array $entry ) {
 	return '<a href="' . esc_url( $entry['assetUrl'] ) . '" rel="noopener">' . esc_html( $entry['file'] ) . '</a> '
 		. '(' . esc_html( $entry['version'] ) . ', <a href="' . esc_url( $entry['releaseUrl'] ) . '" rel="noopener">'
-		. esc_html__( 'release page', 'accuweaver-mcp-auth' ) . '</a>)<br><code>sha256 ' . esc_html( $entry['sha256'] ) . '</code>';
+		. esc_html__( 'release page', 'accuweaver-wp-mcp' ) . '</a>)<br><code>sha256 ' . esc_html( $entry['sha256'] ) . '</code>';
 }
 
 /**
@@ -296,7 +296,7 @@ function download_html( array $entry ) {
  */
 function render_setup_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You do not have permission to view this page.', 'accuweaver-mcp-auth' ), 403 );
+		wp_die( esc_html__( 'You do not have permission to view this page.', 'accuweaver-wp-mcp' ), 403 );
 	}
 	if ( ! function_exists( 'get_plugins' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -309,9 +309,9 @@ function render_setup_page() {
 	$ia_live = indieauth_active();
 	$src     = indieauth_source();
 	$builds  = array(
-		'official' => __( 'Official build (WordPress.org)', 'accuweaver-mcp-auth' ),
-		'fork'     => __( 'AccuWeaver build (unofficial, development)', 'accuweaver-mcp-auth' ),
-		'unknown'  => __( 'Unknown', 'accuweaver-mcp-auth' ),
+		'official' => __( 'Official build (WordPress.org)', 'accuweaver-wp-mcp' ),
+		'fork'     => __( 'AccuWeaver build (unofficial, development)', 'accuweaver-wp-mcp' ),
+		'unknown'  => __( 'Unknown', 'accuweaver-wp-mcp' ),
 	);
 	$doc     = build_client_document();
 	$uris    = isset( $doc['redirect_uris'] ) ? (array) $doc['redirect_uris'] : array();
@@ -319,75 +319,75 @@ function render_setup_page() {
 	$saved   = saved_lifetime_option();
 	$life    = lifetime_info( $saved, configured_default_lifetime(), get_option( 'indieauth_expires_in' ) );
 	$sources = array(
-		'saved'     => __( 'saved option (Settings > IndieAuth)', 'accuweaver-mcp-auth' ),
-		'plugin'    => __( 'default of this plugin', 'accuweaver-mcp-auth' ),
-		'indieauth' => __( 'IndieAuth default', 'accuweaver-mcp-auth' ),
+		'saved'     => __( 'saved option (Settings > IndieAuth)', 'accuweaver-wp-mcp' ),
+		'plugin'    => __( 'default of this plugin', 'accuweaver-wp-mcp' ),
+		'indieauth' => __( 'IndieAuth default', 'accuweaver-wp-mcp' ),
 	);
 	$bundle  = bundle_data();
 	$server  = isset( $bundle['mcp_server']['assetUrl'] ) ? (string) $bundle['mcp_server']['assetUrl'] : '';
 	$snippet = mcp_config_snippet( untrailingslashit( home_url() ), client_url(), $port, $server );
 
-	echo '<div class="wrap"><h1>' . esc_html__( 'MCP Setup', 'accuweaver-mcp-auth' ) . '</h1>';
-	echo '<p>' . esc_html__( 'Apart from the sign-in setting, this page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<div class="wrap"><h1>' . esc_html__( 'MCP Setup', 'accuweaver-wp-mcp' ) . '</h1>';
+	echo '<p>' . esc_html__( 'Apart from the sign-in setting, this page is read-only. It shows what the MCP server needs to log in to this site.', 'accuweaver-wp-mcp' ) . '</p>';
 
-	echo '<h2>' . esc_html__( 'Status', 'accuweaver-mcp-auth' ) . '</h2><table class="form-table" role="presentation"><tbody>';
-	setup_row( __( 'IndieAuth source', 'accuweaver-mcp-auth' ), esc_html( indieauth_source_text( $src ) ) );
+	echo '<h2>' . esc_html__( 'Status', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
+	setup_row( __( 'IndieAuth source', 'accuweaver-wp-mcp' ), esc_html( indieauth_source_text( $src ) ) );
 	if ( $ia['installed'] ) {
-		$text = ( $ia['active'] || $ia_live ? __( 'Installed and active', 'accuweaver-mcp-auth' ) : __( 'Installed, not active', 'accuweaver-mcp-auth' ) );
-		setup_row( __( 'IndieAuth', 'accuweaver-mcp-auth' ), esc_html( $text ) );
-		setup_row( __( 'IndieAuth version', 'accuweaver-mcp-auth' ), esc_html( '' !== $ia['version'] ? $ia['version'] : __( 'unknown', 'accuweaver-mcp-auth' ) ) );
-		setup_row( __( 'IndieAuth build', 'accuweaver-mcp-auth' ), esc_html( $builds[ $ia['build'] ] ) );
+		$text = ( $ia['active'] || $ia_live ? __( 'Installed and active', 'accuweaver-wp-mcp' ) : __( 'Installed, not active', 'accuweaver-wp-mcp' ) );
+		setup_row( __( 'IndieAuth', 'accuweaver-wp-mcp' ), esc_html( $text ) );
+		setup_row( __( 'IndieAuth version', 'accuweaver-wp-mcp' ), esc_html( '' !== $ia['version'] ? $ia['version'] : __( 'unknown', 'accuweaver-wp-mcp' ) ) );
+		setup_row( __( 'IndieAuth build', 'accuweaver-wp-mcp' ), esc_html( $builds[ $ia['build'] ] ) );
 	}
-	setup_row( __( 'Client document URL (client_id)', 'accuweaver-mcp-auth' ), '<code>' . esc_html( client_url() ) . '</code>' );
+	setup_row( __( 'Client document URL (client_id)', 'accuweaver-wp-mcp' ), '<code>' . esc_html( client_url() ) . '</code>' );
 	$list = array();
 	foreach ( $uris as $uri ) {
 		$list[] = '<code>' . esc_html( (string) $uri ) . '</code>';
 	}
-	setup_row( __( 'Redirect URI', 'accuweaver-mcp-auth' ), implode( '<br>', $list ) );
-	setup_row( __( 'Redirect port', 'accuweaver-mcp-auth' ), esc_html( (string) $port ) . ( REDIRECT_PORT === $port ? '' : ' ' . esc_html__( '(changed with the accuweaver_mcp_redirect_port filter; set the same WP_OAUTH_REDIRECT_PORT in the MCP server)', 'accuweaver-mcp-auth' ) ) );
+	setup_row( __( 'Redirect URI', 'accuweaver-wp-mcp' ), implode( '<br>', $list ) );
+	setup_row( __( 'Redirect port', 'accuweaver-wp-mcp' ), esc_html( (string) $port ) . ( REDIRECT_PORT === $port ? '' : ' ' . esc_html__( '(changed with the accuweaver_mcp_redirect_port filter; set the same WP_OAUTH_REDIRECT_PORT in the MCP server)', 'accuweaver-wp-mcp' ) ) );
 	setup_row(
-		__( 'Token lifetime', 'accuweaver-mcp-auth' ),
+		__( 'Token lifetime', 'accuweaver-wp-mcp' ),
 		esc_html( format_seconds( $life['seconds'] ) . ', ' . $sources[ $life['source'] ] )
 	);
 	echo '</tbody></table>';
 
-	echo '<h2>' . esc_html__( 'Sign-in', 'accuweaver-mcp-auth' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Sign-in', 'accuweaver-wp-mcp' ) . '</h2>';
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'accuweaver_mcp_settings' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	setup_row(
-		__( 'Force a fresh sign-in', 'accuweaver-mcp-auth' ),
+		__( 'Force a fresh sign-in', 'accuweaver-wp-mcp' ),
 		'<input type="hidden" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="0"><label><input type="checkbox" name="' . esc_attr( FORCE_REAUTH_OPT ) . '" value="1"' . checked( force_reauth_enabled(), true, false ) . '> '
-		. esc_html__( 'MCP clients must sign in to WordPress again on every authorization, even if this browser is already signed in.', 'accuweaver-mcp-auth' ) . '</label>'
+		. esc_html__( 'MCP clients must sign in to WordPress again on every authorization, even if this browser is already signed in.', 'accuweaver-wp-mcp' ) . '</label>'
 	);
-	setup_row( __( 'Refresh token idle limit (days)', 'accuweaver-mcp-auth' ), refresh_days_field_html( refresh_days(), $src['refresh_supported'], get_option( 'indieauth_refresh_expires_in', null ) ) );
+	setup_row( __( 'Refresh token idle limit (days)', 'accuweaver-wp-mcp' ), refresh_days_field_html( refresh_days(), $src['refresh_supported'], get_option( 'indieauth_refresh_expires_in', null ) ) );
 	echo '</tbody></table>';
 	submit_button();
 	echo '</form>';
 
-	echo '<h2>' . esc_html__( 'Install order', 'accuweaver-mcp-auth' ) . '</h2><ol>';
-	echo '<li><strong>' . esc_html__( 'IndieAuth (bundled)', 'accuweaver-mcp-auth' ) . '.</strong> ' . esc_html( install_text( 'indieauth' ) ) . '</li>';
-	echo '<li><strong>accuweaver-mcp-auth.</strong> ' . esc_html( install_text( 'plugin' ) ) . '</li>';
-	echo '<li><strong>' . esc_html__( 'The MCP server', 'accuweaver-mcp-auth' ) . '.</strong> ' . esc_html( install_text( 'server' ) ) . '</li></ol>';
+	echo '<h2>' . esc_html__( 'Install order', 'accuweaver-wp-mcp' ) . '</h2><ol>';
+	echo '<li><strong>' . esc_html__( 'IndieAuth (bundled)', 'accuweaver-wp-mcp' ) . '.</strong> ' . esc_html( install_text( 'indieauth' ) ) . '</li>';
+	echo '<li><strong>accuweaver-wp-mcp.</strong> ' . esc_html( install_text( 'plugin' ) ) . '</li>';
+	echo '<li><strong>' . esc_html__( 'The MCP server', 'accuweaver-wp-mcp' ) . '.</strong> ' . esc_html( install_text( 'server' ) ) . '</li></ol>';
 
-	echo '<h2>' . esc_html__( 'MCP server configuration', 'accuweaver-mcp-auth' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Paste this into the MCP config of your client. It runs the pinned MCP server release with npx, so there is nothing to unpack. If your MCP client cannot find npx, replace "npx" with its absolute path (run which npx in a terminal).', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<h2>' . esc_html__( 'MCP server configuration', 'accuweaver-wp-mcp' ) . '</h2>';
+	echo '<p>' . esc_html__( 'Paste this into the MCP config of your client. It runs the pinned MCP server release with npx, so there is nothing to unpack. If your MCP client cannot find npx, replace "npx" with its absolute path (run which npx in a terminal).', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea id="accuweaver-mcp-snippet" class="large-text code" rows="14" readonly>' . esc_textarea( (string) $snippet ) . '</textarea>';
-	echo '<p><button type="button" class="button" id="accuweaver-mcp-copy" data-done="' . esc_attr__( 'Copied', 'accuweaver-mcp-auth' ) . '">' . esc_html__( 'Copy', 'accuweaver-mcp-auth' ) . '</button></p>';
+	echo '<p><button type="button" class="button" id="accuweaver-mcp-copy" data-done="' . esc_attr__( 'Copied', 'accuweaver-wp-mcp' ) . '">' . esc_html__( 'Copy', 'accuweaver-wp-mcp' ) . '</button></p>';
 
 	if ( '' !== $server ) {
-		echo '<p>' . esc_html__( 'To log in from a terminal, set the same WP_SITE_URL and WP_OAUTH_CLIENT_ID and run:', 'accuweaver-mcp-auth' ) . '</p>';
+		echo '<p>' . esc_html__( 'To log in from a terminal, set the same WP_SITE_URL and WP_OAUTH_CLIENT_ID and run:', 'accuweaver-wp-mcp' ) . '</p>';
 		echo '<p><code>' . esc_html( 'npx -y ' . $server . ' login' ) . '</code></p>';
 	}
-	echo '<h2>' . esc_html__( 'Kiro remote entry', 'accuweaver-mcp-auth' ) . '</h2>';
-	echo '<p>' . esc_html__( 'For Kiro, add this entry to ~/.kiro/settings/mcp.json (rename "wordpress" for each site). Use a different port in redirectUri for every site (1024 to 65535; the port shown is derived from the site URL), because Kiro listens on that port while you sign in. Add "users" to oauthScopes for the user tools.', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<h2>' . esc_html__( 'Kiro remote entry', 'accuweaver-wp-mcp' ) . '</h2>';
+	echo '<p>' . esc_html__( 'For Kiro, add this entry to ~/.kiro/settings/mcp.json (rename "wordpress" for each site). Use a different port in redirectUri for every site (1024 to 65535; the port shown is derived from the site URL), because Kiro listens on that port while you sign in. Add "users" to oauthScopes for the user tools.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="12" readonly>' . esc_textarea( (string) kiro_remote_snippet( mcp_route_url(), kiro_site_port() ) ) . '</textarea>';
-	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-mcp-auth' ) . '</h2><table class="form-table" role="presentation"><tbody>';
+	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
-		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-mcp-auth' ), download_html( $bundle['mcp_server'] ) );
+		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-wp-mcp' ), download_html( $bundle['mcp_server'] ) );
 	}
 	echo '</tbody></table>';
-	echo '<h3>' . esc_html__( 'About IndieAuth', 'accuweaver-mcp-auth' ) . '</h3><p>' . esc_html( install_text( 'fork' ) ) . '</p>';
+	echo '<h3>' . esc_html__( 'About IndieAuth', 'accuweaver-wp-mcp' ) . '</h3><p>' . esc_html( install_text( 'fork' ) ) . '</p>';
 
 	wp_print_inline_script_tag(
 		"document.getElementById('accuweaver-mcp-copy').addEventListener('click',function(e){var b=e.target,t=document.getElementById('accuweaver-mcp-snippet');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){b.textContent=b.dataset.done;});}else{document.execCommand('copy');b.textContent=b.dataset.done;}});"
@@ -404,13 +404,13 @@ function render_setup_page() {
 function install_text( $part ) {
 	switch ( $part ) {
 		case 'indieauth':
-			return __( 'Nothing to install. IndieAuth, the AccuWeaver build, is bundled in this plugin and loads by itself. A standalone IndieAuth plugin is optional: if one is active, it is used instead and the bundled copy stays unloaded.', 'accuweaver-mcp-auth' );
+			return __( 'Nothing to install. IndieAuth, the AccuWeaver build, is bundled in this plugin and loads by itself. A standalone IndieAuth plugin is optional: if one is active, it is used instead and the bundled copy stays unloaded.', 'accuweaver-wp-mcp' );
 		case 'plugin':
-			return __( 'This plugin. Upload the zip under Plugins > Add New > Upload Plugin and activate it.', 'accuweaver-mcp-auth' );
+			return __( 'This plugin. Upload the zip under Plugins > Add New > Upload Plugin and activate it.', 'accuweaver-wp-mcp' );
 		case 'server':
-			return __( 'The MCP server on your computer (Node 20+): add the config snippet below to your MCP client. It runs the pinned release with npx; nothing to unpack. Always use the full release URL from the snippet, never npx wordpress-mcp-server by name, because that name on the npm registry belongs to an unrelated package.', 'accuweaver-mcp-auth' );
+			return __( 'The MCP server on your computer (Node 20+): add the config snippet below to your MCP client. It runs the pinned release with npx; nothing to unpack. Always use the full release URL from the snippet, never npx wordpress-mcp-server by name, because that name on the npm registry belongs to an unrelated package.', 'accuweaver-wp-mcp' );
 		case 'fork':
-			return __( 'The bundled IndieAuth is the AccuWeaver build: IndieAuth (MIT licensed, see lib/indieauth/LICENSE.md) plus fixes proposed upstream, post-based token storage, a softer loopback notice and the refresh token idle limit. It brings IndieAuth\'s full feature set, including its own settings page. If a standalone IndieAuth plugin is active, that copy wins whatever its version, and the idle limit setting only works when it is an AccuWeaver build 5.1.0.2 or later. To switch to a standalone copy, install and activate it; to switch back, deactivate it.', 'accuweaver-mcp-auth' );
+			return __( 'The bundled IndieAuth is the AccuWeaver build: IndieAuth (MIT licensed, see lib/indieauth/LICENSE.md) plus fixes proposed upstream, post-based token storage, a softer loopback notice and the refresh token idle limit. It brings IndieAuth\'s full feature set, including its own settings page. If a standalone IndieAuth plugin is active, that copy wins whatever its version, and the idle limit setting only works when it is an AccuWeaver build 5.1.0.2 or later. To switch to a standalone copy, install and activate it; to switch back, deactivate it.', 'accuweaver-wp-mcp' );
 	}
 	return '';
 }

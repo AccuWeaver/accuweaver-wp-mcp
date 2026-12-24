@@ -1,13 +1,13 @@
 <?php
 /**
- * Plugin Name:       AccuWeaver MCP
+ * Plugin Name:       AccuWeaver MCP plugin
  * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.6.3
+ * Version:           0.6.4
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       accuweaver-mcp-auth
+ * Text Domain:       accuweaver-wp-mcp
  *
  * @package AccuWeaverMcpAuth
  */
@@ -132,7 +132,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-mcp-auth' )
+		. esc_html__( 'AccuWeaver MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 
@@ -281,7 +281,7 @@ function client_document() {
 function build_client_document() {
 	$document = array(
 		'client_id'     => requested_client_url(),
-		'client_name'   => 'WordPress MCP server',
+		'client_name'   => 'AccuWeaver MCP plugin',
 		'client_uri'    => home_url( '/' ),
 		'redirect_uris' => array( redirect_uri() ),
 	);
@@ -465,7 +465,11 @@ function seed_client_name() {
 	seed_client_name_for( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 }
 /**
- * Create the client term with the document name, or replace the fallback URL-slug name.
+ * Client name used before 0.6.4. A stored term with exactly this name is renamed; any other custom name is kept.
+ */
+const LEGACY_CLIENT_NAME = 'WordPress MCP server';
+/**
+ * Create the client term with the document name, or replace the fallback URL-slug name or the legacy default name.
  *
  * @param string $client_id Client ID.
  */
@@ -482,7 +486,7 @@ function seed_client_name_for( $client_id ) {
 		}
 		return;
 	}
-	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && \IndieAuth\Clients::generate_slug( $url ) === $client['name'] ) {
+	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && $name !== $client['name'] && ( \IndieAuth\Clients::generate_slug( $url ) === $client['name'] || LEGACY_CLIENT_NAME === $client['name'] ) ) {
 		wp_update_term( (int) $client['id'], 'indieauth_client', array( 'name' => $name ) );
 	}
 }
@@ -534,7 +538,7 @@ function redirect_note_css( $client_id, $redirect_uri ) {
 	$host = wp_parse_url( $redirect_uri, PHP_URL_HOST );
 	$note = sprintf(
 		/* translators: %s: host name of the redirect URI, such as 127.0.0.1 */
-		__( 'Returns to the MCP server on this computer (%s).', 'accuweaver-mcp-auth' ),
+		__( 'Returns to the MCP server on this computer (%s).', 'accuweaver-wp-mcp' ),
 		is_string( $host ) ? $host : ''
 	);
 	return '.notices > p.notice.redirect > strong{display:none}'

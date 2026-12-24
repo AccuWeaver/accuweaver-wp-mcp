@@ -1,5 +1,5 @@
 {
-  "name": "accuweaver-mcp-auth",
+  "name": "accuweaver-wp-mcp",
   "version": "0.0.0",
   "private": true,
   "description": "WordPress companion plugin for the WordPress MCP server login via IndieAuth",

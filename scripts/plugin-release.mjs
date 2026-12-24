@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Usage: npm run plugin:bump -- <patch|minor|major|X.Y.Z> [--no-zip]
-// Bumps the plugin version (header + Stable tag), adds a changelog stub, builds dist/accuweaver-mcp-auth-<version>.zip.
+// Bumps the plugin version (header + Stable tag), adds a changelog stub, builds dist/accuweaver-wp-mcp-<version>.zip.
 import { bumpPlugin } from './plugin-version.mjs';
 import { buildZip } from './plugin-zip.mjs';
 
