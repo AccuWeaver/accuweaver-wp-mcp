@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       AccuWeaver MCP plugin
- * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.6.4
+ * Plugin Name:       AccuWeaver WordPress MCP
+ * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
+ * Version:           0.6.5
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -281,7 +281,7 @@ function client_document() {
 function build_client_document() {
 	$document = array(
 		'client_id'     => requested_client_url(),
-		'client_name'   => 'AccuWeaver MCP plugin',
+		'client_name'   => 'AccuWeaver WordPress MCP',
 		'client_uri'    => home_url( '/' ),
 		'redirect_uris' => array( redirect_uri() ),
 	);
@@ -465,9 +465,9 @@ function seed_client_name() {
 	seed_client_name_for( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 }
 /**
- * Client name used before 0.6.4. A stored term with exactly this name is renamed; any other custom name is kept.
+ * Client names used before 0.6.5 ("WordPress MCP server" before 0.6.4, "AccuWeaver MCP plugin" in 0.6.4). A stored term with exactly one of these names is renamed; any other custom name is kept.
  */
-const LEGACY_CLIENT_NAME = 'WordPress MCP server';
+const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugin' );
 /**
  * Create the client term with the document name, or replace the fallback URL-slug name or the legacy default name.
  *
@@ -486,7 +486,7 @@ function seed_client_name_for( $client_id ) {
 		}
 		return;
 	}
-	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && $name !== $client['name'] && ( \IndieAuth\Clients::generate_slug( $url ) === $client['name'] || LEGACY_CLIENT_NAME === $client['name'] ) ) {
+	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && $name !== $client['name'] && ( \IndieAuth\Clients::generate_slug( $url ) === $client['name'] || in_array( $client['name'], LEGACY_CLIENT_NAMES, true ) ) ) {
 		wp_update_term( (int) $client['id'], 'indieauth_client', array( 'name' => $name ) );
 	}
 }

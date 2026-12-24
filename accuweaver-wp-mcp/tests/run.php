@@ -370,7 +370,7 @@ namespace {
 	check( 'authorize: all scopes present is true', true === M\mcp_authorize( array( 'read', 'create' ) ) );
 	check( 'mcp_permission matches mcp_authorize', true === M\mcp_permission() );
 	// Consent name seeding.
-	$doc_name = 'AccuWeaver MCP plugin';
+	$doc_name = 'AccuWeaver WordPress MCP';
 	$_SERVER['REQUEST_METHOD'] = 'GET';
 	$_GET = array( 'client_id' => $mcp );
 	M\seed_client_name();
@@ -392,6 +392,10 @@ namespace {
 	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'WordPress MCP server';
 	M\seed_client_name();
 	check( 'seed: renames the legacy default name of an existing term', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+	$GLOBALS['updated_terms'] = array();
+	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'AccuWeaver MCP plugin';
+	M\seed_client_name();
+	check( 'seed: renames the 0.6.4 name "AccuWeaver MCP plugin" of an existing term', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
 	$GLOBALS['updated_terms'] = array();
 	IndieAuth\Clients::$terms[ $mcp ]['name'] = $doc_name;
 	M\seed_client_name();
