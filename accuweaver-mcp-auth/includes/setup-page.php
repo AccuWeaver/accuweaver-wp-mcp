@@ -132,6 +132,38 @@ function mcp_config_snippet( $site_url, $client_id, $port, $server_url ) {
 }
 
 /**
+ * Suggested Kiro loopback port for this site: stable, derived from the site URL, in 53690-53789, so different sites
+ * get different values. Replace it with any free port 1024 to 65535 (for example 53682 to 53685).
+ *
+ * @return int Port.
+ */
+function kiro_site_port() {
+	return 53690 + ( abs( crc32( untrailingslashit( home_url() ) ) ) % 100 );
+}
+
+/**
+ * Kiro remote server entry for this site. oauth.redirectUri pins the loopback port; use a different port for every
+ * site, because Kiro listens on that port during sign-in.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param int    $port    Loopback port for this site.
+ * @return string JSON.
+ */
+function kiro_remote_snippet( $mcp_url, $port ) {
+	$config = array(
+		'mcpServers' => array(
+			'wordpress' => array(
+				'url'   => (string) $mcp_url,
+				'oauth' => array(
+					'redirectUri' => 'http://127.0.0.1:' . (int) $port . '/oauth/callback',
+					'oauthScopes' => array( 'read', 'create', 'update', 'delete' ),
+				),
+			),
+		),
+	);
+	return wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+}
+/**
  * Pinned bundle data (generated from bundle.json at build time), or an empty array.
  *
  * @return array
@@ -347,6 +379,9 @@ function render_setup_page() {
 		echo '<p>' . esc_html__( 'To log in from a terminal, set the same WP_SITE_URL and WP_OAUTH_CLIENT_ID and run:', 'accuweaver-mcp-auth' ) . '</p>';
 		echo '<p><code>' . esc_html( 'npx -y ' . $server . ' login' ) . '</code></p>';
 	}
+	echo '<h2>' . esc_html__( 'Kiro remote entry', 'accuweaver-mcp-auth' ) . '</h2>';
+	echo '<p>' . esc_html__( 'For Kiro, add this entry to ~/.kiro/settings/mcp.json (rename "wordpress" for each site). Use a different port in redirectUri for every site (1024 to 65535; the port shown is derived from the site URL), because Kiro listens on that port while you sign in. Add "users" to oauthScopes for the user tools.', 'accuweaver-mcp-auth' ) . '</p>';
+	echo '<textarea class="large-text code" rows="12" readonly>' . esc_textarea( (string) kiro_remote_snippet( mcp_route_url(), kiro_site_port() ) ) . '</textarea>';
 	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-mcp-auth' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
 		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-mcp-auth' ), download_html( $bundle['mcp_server'] ) );

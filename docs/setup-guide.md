@@ -135,13 +135,34 @@ Do not add `WP_OAUTH_REDIRECT_PORT` unless you changed the port. If you change t
 You can also check the stored login on a Mac: Keychain Access shows an item with the service `wordpress-mcp-oauth` and your site address as the account. Do not copy or share its contents.
 
 ## Optional: the remote MCP endpoint
-Once the plugin is active on WordPress 6.9 or later, the site is also a remote MCP server at `https://your-site.example/wp-json/accuweaver-mcp/v1/mcp`. Add that URL as a remote server in your MCP client (for Kiro, an entry with `url` and, for user tools, `oauthScopes` including `users`). The client opens the browser to sign in. The tools are listed in the user manual. Check with an unauthenticated request: it must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=...` header. The tools use the prefix `accuweaver-`. The vendored mcp-adapter (GPL-2.0-or-later) ships inside the plugin; nothing else needs installing.
+Once the plugin is active on WordPress 6.9 or later, the site is also a remote MCP server at `https://your-site.example/wp-json/accuweaver-mcp/v1/mcp`. Add that URL as a remote server in your MCP client. For Kiro, give every site its own loopback port in `oauth.redirectUri`, because Kiro listens on that port while you sign in. Recommended ports:
+
+| Kiro server name | Site | Port |
+|---|---|---|
+| `accuweaver-prod` | production site | 53682 |
+| `accuweaver-dev` | dev site | 53683 |
+| `wordpress-local` | `http://localhost:8090` | 53684 |
+| `wordpress-scratch` | `http://localhost:8089` | 53685 |
+
+Example entry (change the name, URL and port per site; add `"users"` to `oauthScopes` for the user tools):
+
+```json
+"accuweaver-dev": {
+  "url": "https://dev.example.com/wp-json/accuweaver-mcp/v1/mcp",
+  "oauth": {
+    "redirectUri": "http://127.0.0.1:53683/oauth/callback",
+    "oauthScopes": ["read", "create", "update", "delete"]
+  }
+}
+```
+
+The plugin accepts any loopback port from 1024 to 65535 with the path `/callback` or `/oauth/callback`; a redirect that is not on 127.0.0.1 or localhost is refused with 400. GET and DELETE on the endpoint answer 405, which is expected: the endpoint has no event stream. The client opens the browser to sign in. The tools are listed in the user manual. Check with an unauthenticated request: it must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=...` header. The tools use the prefix `accuweaver-`. The vendored mcp-adapter (GPL-2.0-or-later) ships inside the plugin; nothing else needs installing.
 
 ## Several sites
 
 Add one entry per site, with a different name for each, for example `wordpress-blog` and `wordpress-shop`. Each entry has its own `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID`. Install both plugins on each site. Each site gets its own login and its own Keychain item.
 
-All sites use the same local port, 53682, for the login callback. Only one login runs at a time, so approve one site before you start another. If a second login starts while the first is open, the server says another login is in progress.
+The local MCP server (npx) of all sites uses the same local port, 53682, for the login callback. Only one login runs at a time, so approve one site before you start another. Kiro remote entries are different: give each its own port (see the remote endpoint section above). If a second login starts while the first is open, the server says another login is in progress. Authenticate one MCP server at a time: finish or cancel a pending sign-in before you click Authenticate or Reauthenticate for another server, because pending sign-ins can hold the same port (53682). If Kiro opens two sign-in tabs for one click, that is Kiro sending the request twice; use the tab you need and close the other. A page that says "Sign-in expired" means a tab was left over from an earlier sign-in; close it and click Authenticate once more.
 
 ## Updating
 
