@@ -35,7 +35,7 @@ You should see `v20.` or higher.
 
 ## Step 2. IndieAuth (nothing to install)
 
-The AccuWeaver MCP plugin bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
+The AccuWeaver WordPress MCP bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
 
 Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-indieauth) if you want to know how it interacts with a standalone IndieAuth plugin.
 
@@ -46,7 +46,7 @@ Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
 
-**Check:** Plugins shows AccuWeaver MCP plugin as active. IndieAuth comes with it.
+**Check:** Plugins shows AccuWeaver WordPress MCP as active. IndieAuth comes with it.
 
 ### Check the client document
 
@@ -186,7 +186,7 @@ If you copy the plugin files to a server by other means than the upload installe
 
    It prints `Logged out of https://example.com: tokens revoked at the server and removed locally.`
 2. Remove the `wordpress` entry from your MCP config.
-3. In wp-admin, deactivate and delete **AccuWeaver MCP plugin**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
+3. In wp-admin, deactivate and delete **AccuWeaver WordPress MCP**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
 4. Optional: delete the server log folder `~/.wordpress-mcp` on your computer.
 
 Because the server runs with `npx`, there is no separate server install to remove.

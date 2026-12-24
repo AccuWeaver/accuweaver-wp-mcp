@@ -26,7 +26,7 @@ If no browser page opens, see [Messages you may see](#messages-you-may-see) and 
 
 The approval page is WordPress's IndieAuth consent page. It shows:
 
-- The name of the app that asks for access: **AccuWeaver MCP plugin**.
+- The name of the app that asks for access: **AccuWeaver WordPress MCP**.
 - The WordPress user whose credentials the app will use. This is the account you are signed in as.
 - A note that says "Returns to the MCP server on this computer (127.0.0.1)." and, below the form, the address you will be redirected to after approval: `http://127.0.0.1:53682/callback`. This address is on your own computer. If it shows a different host, do not approve.
 - The permissions to grant (create, read, update, delete, media). Leave the defaults unless you know why you want fewer.
@@ -35,7 +35,7 @@ The approval page is WordPress's IndieAuth consent page. It shows:
 
 If you cancel, the server stores no login, and the next request starts a new login.
 
-> The approval page comes from IndieAuth, which is bundled in the AccuWeaver MCP plugin (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
+> The approval page comes from IndieAuth, which is bundled in the AccuWeaver WordPress MCP (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
 
 ## Day-to-day use
 

@@ -53,7 +53,9 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.6.5 =
-* Docs: clearer description
+* Docs: clearer description. The readme and README now start with the business reason: letting LLMs and AI assistants interact with the site securely.
+* Rename: the plugin is shown as "AccuWeaver WordPress MCP" everywhere: plugin header Plugin Name, readme title, README title, setup guide, user manual and the consent page (client_name, was "AccuWeaver MCP plugin"). The slug, Text Domain and REST namespace are unchanged.
+* Upgrade: a stored client name "AccuWeaver MCP plugin" (0.6.4) is renamed to "AccuWeaver WordPress MCP" on the next sign-in. Custom names are kept.
 
 = 0.6.4 =
 * Rename: the plugin is now "AccuWeaver MCP plugin", and the repository, plugin folder, main file and zip are named accuweaver-wp-mcp (was accuweaver-mcp-auth). The sign-in page now shows "AccuWeaver MCP plugin" as the app name, and a stored client name of "WordPress MCP server" is renamed on the next sign-in page load.
