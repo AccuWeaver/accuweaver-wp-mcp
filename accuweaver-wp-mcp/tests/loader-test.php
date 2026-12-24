@@ -97,7 +97,7 @@ namespace {
 	check( 'refresh: junk saved value gives the default', 30 === M\refresh_days() && 2592000 === M\managed_refresh_expires_in( 12345 ) );
 	unset( $GLOBALS['opts']['accuweaver_mcp_refresh_days'] );
 	check( 'refresh: sanitize clamps to 1..90 and junk gives 30', 1 === M\sanitize_refresh_days( '0' ) && 90 === M\sanitize_refresh_days( '1000' ) && 45 === M\sanitize_refresh_days( '45' ) && 30 === M\sanitize_refresh_days( 'x' ) && 30 === M\sanitize_refresh_days( null ) );
-	$main = (string) file_get_contents( dirname( __DIR__ ) . '/accuweaver-mcp-auth.php' );
+	$main = (string) file_get_contents( dirname( __DIR__ ) . '/accuweaver-wp-mcp.php' );
 	check( 'refresh: indieauth_refresh_expires_in filter registered at priority 20', isset( $GLOBALS['hooks']['indieauth_refresh_expires_in'][20] ) && in_array( 'AccuWeaver\McpAuth\managed_refresh_expires_in', $GLOBALS['hooks']['indieauth_refresh_expires_in'][20], true ) );
 	check( 'refresh: filter takes 2 arguments', false !== strpos( $main, "'indieauth_refresh_expires_in', __NAMESPACE__ . '\\managed_refresh_expires_in', 20, 2 )" ) );
 	check( 'refresh: default_option filter is not registered', ! isset( $GLOBALS['hooks']['default_option_indieauth_refresh_expires_in'] ) );
@@ -120,7 +120,7 @@ namespace {
 	check( 'field: ignored saved value note shown when supported and saved above 0', false !== strpos( M\refresh_days_field_html( 30, true, '86400' ), 'A saved IndieAuth value of 86400 seconds is ignored.' ) );
 	check( 'field: no ignored note when saved is 0, null or unsupported', false === strpos( M\refresh_days_field_html( 30, true, '0' ), 'ignored' ) && false === strpos( M\refresh_days_field_html( 30, true, null ), 'ignored' ) && false === strpos( M\refresh_days_field_html( 30, false, '86400' ), 'is ignored' ) );
 	// Header: no Requires Plugins line.
-	$head = (string) file_get_contents( dirname( __DIR__ ) . '/accuweaver-mcp-auth.php', false, null, 0, 2000 );
+	$head = (string) file_get_contents( dirname( __DIR__ ) . '/accuweaver-wp-mcp.php', false, null, 0, 2000 );
 	check( 'header: no Requires Plugins', false === stripos( $head, 'Requires Plugins' ) );
 	// Child process: class absent.
 	$out = array();

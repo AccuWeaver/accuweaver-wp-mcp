@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds dist/accuweaver-mcp-auth-<version>.zip (reproducible, tests/ excluded).
+// Builds dist/accuweaver-wp-mcp-<version>.zip (reproducible, tests/ excluded).
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync } from 'node:fs';
 import path from 'node:path';

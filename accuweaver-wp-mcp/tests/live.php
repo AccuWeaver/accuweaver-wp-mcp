@@ -1,6 +1,6 @@
 <?php
 /**
- * Live check inside WordPress: `wp eval-file wp-content/plugins/accuweaver-mcp-auth/tests/live.php`.
+ * Live check inside WordPress: `wp eval-file wp-content/plugins/accuweaver-wp-mcp/tests/live.php`.
  * Runs the full MCP protocol in-process through the REST server (no HTTP, no real token): initialize, session,
  * tools/list, every tool against real WordPress, and the 401/403 cases. IndieAuth's response and scope filters are
  * faked for the MCP client id. Temporary users, posts, comments and categories are removed at the end. Prints only
@@ -232,7 +232,7 @@ try {
 	// IndieAuth source and refresh lifetime (expects the bundled copy, the cutover state).
 	$ia = \AccuWeaver\McpAuth\indieauth_source();
 	live_check( 'indieauth source is bundled', 'bundled' === $ia['source'] );
-	live_check( 'INDIEAUTH_PLUGIN_DIR is under lib/indieauth/', defined( 'INDIEAUTH_PLUGIN_DIR' ) && false !== strpos( INDIEAUTH_PLUGIN_DIR, 'accuweaver-mcp-auth/lib/indieauth' ) );
+	live_check( 'INDIEAUTH_PLUGIN_DIR is under lib/indieauth/', defined( 'INDIEAUTH_PLUGIN_DIR' ) && false !== strpos( INDIEAUTH_PLUGIN_DIR, 'accuweaver-wp-mcp/lib/indieauth' ) );
 	live_check( 'indieauth_cleanup is scheduled', false !== wp_next_scheduled( 'indieauth_cleanup', array( false ) ) );
 	live_check( 'refresh lifetime function exists', function_exists( 'IndieAuth\\indieauth_get_refresh_lifetime' ) );
 	if ( function_exists( 'IndieAuth\\indieauth_get_refresh_lifetime' ) ) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node scripts/plugin-check.mjs [--base <ref>]   (default base: origin/main, falls back to main)
 // Fails if header Version and readme Stable tag disagree, or if shipped plugin files
-// (everything under accuweaver-mcp-auth/ except tests/) changed vs base without a higher version.
+// (everything under accuweaver-wp-mcp/ except tests/) changed vs base without a higher version.
 import { PLUGIN_REL, checkBundledIndieauth, evaluateCheck, git, readPluginVersions, parseHeaderVersion } from './plugin-version.mjs';
 
 const i = process.argv.indexOf('--base');
@@ -15,7 +15,7 @@ try {
   const changed = git(['diff', '--name-only', `${mergeBase}`, 'HEAD', '--', PLUGIN_REL + '/']).split('\n').filter(Boolean);
   let baseVersion = null;
   try {
-    baseVersion = parseHeaderVersion(git(['show', `${mergeBase}:${PLUGIN_REL}/accuweaver-mcp-auth.php`]));
+    baseVersion = parseHeaderVersion(git(['show', `${mergeBase}:${PLUGIN_REL}/accuweaver-wp-mcp.php`]));
   } catch { /* plugin did not exist at base */ }
   const { header, stable } = readPluginVersions();
   const result = evaluateCheck({ changed, header, stable, baseVersion });

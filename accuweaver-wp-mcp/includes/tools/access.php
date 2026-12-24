@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 function access( $key, $input = null ) {
 	$defs = registry();
 	if ( ! isset( $defs[ $key ] ) ) {
-		return new \WP_Error( 'unknown_tool', __( 'Unknown tool.', 'accuweaver-mcp-auth' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'unknown_tool', __( 'Unknown tool.', 'accuweaver-wp-mcp' ), array( 'status' => 404 ) );
 	}
 	$def  = $defs[ $key ];
 	$auth = \AccuWeaver\McpAuth\mcp_authorize( $def['scopes'] );
@@ -27,7 +27,7 @@ function access( $key, $input = null ) {
 	if ( is_callable( $def['cap'] ) ) {
 		$cap = call_user_func( $def['cap'], is_array( $input ) ? $input : array() );
 		if ( is_array( $cap ) && ! current_user_can( ...$cap ) ) {
-			return new \WP_Error( 'forbidden', __( 'Your WordPress user may not do this.', 'accuweaver-mcp-auth' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'forbidden', __( 'Your WordPress user may not do this.', 'accuweaver-wp-mcp' ), array( 'status' => 403 ) );
 		}
 	}
 	return true;

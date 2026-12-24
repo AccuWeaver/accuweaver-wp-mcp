@@ -1,6 +1,6 @@
 # AccuWeaver MCP
 
-WordPress plugin that serves 17 WordPress tools (users, posts, comments, categories) as a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp`, signed in with IndieAuth, and the companion for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-mcp-auth/readme.txt` for details and the changelog.
+WordPress plugin that serves 17 WordPress tools (users, posts, comments, categories) as a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp`, signed in with IndieAuth, and the companion for the login of [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server). It serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the MCP tools need, and revokes the MCP tokens when the user logs out of WordPress. See `accuweaver-wp-mcp/readme.txt` for details and the changelog.
 
 ## Documentation
 - [Setup guide](docs/setup-guide.md): step by step, from requirements to the first login.
@@ -12,13 +12,13 @@ This README keeps the technical reference: the contract with the MCP server, tok
 - Nothing else to install. IndieAuth is bundled in the plugin (the AccuWeaver build, MIT). A standalone IndieAuth plugin is optional; see [Bundled IndieAuth](#bundled-indieauth).
 
 ## Install
-For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest) has the downloads):
+For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest) has the downloads):
 1. **IndieAuth.** Nothing to install: it is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
-2. **accuweaver-mcp-auth** (this plugin). Upload [accuweaver-mcp-auth.zip](https://github.com/roboweaver/accuweaver-mcp-auth/releases/latest/download/accuweaver-mcp-auth.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
+2. **accuweaver-wp-mcp** (this plugin). Upload [accuweaver-wp-mcp.zip](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
 3. **The MCP server on your computer** (Node 20+): add the config snippet from Settings > MCP Setup. It runs the pinned release with npx. Always use the full release URL: the name `wordpress-mcp-server` on the npm registry belongs to an unrelated package, so never run `npx wordpress-mcp-server` or `npm i wordpress-mcp-server`.
 Settings > MCP Setup (administrators) shows the IndieAuth source and version, the client document URL, the redirect URI, the token lifetime, the refresh idle limit, the config snippet and the download links.
 ### Bundled IndieAuth
-The plugin ships the AccuWeaver build of IndieAuth in `accuweaver-mcp-auth/lib/indieauth/` (version and pinned commit in `VERSION.txt`, refreshed with `npm run vendor:indieauth`). IndieAuth is MIT licensed; its `LICENSE.md` is kept in that folder and it is listed in `THIRD-PARTY-NOTICES.txt` (its `lib/mf2` parser is CC0). The bundle brings IndieAuth's full feature set: its settings page, FedCM, Web Sign-In and discovery headers.
+The plugin ships the AccuWeaver build of IndieAuth in `accuweaver-wp-mcp/lib/indieauth/` (version and pinned commit in `VERSION.txt`, refreshed with `npm run vendor:indieauth`). IndieAuth is MIT licensed; its `LICENSE.md` is kept in that folder and it is listed in `THIRD-PARTY-NOTICES.txt` (its `lib/mf2` parser is CC0). The bundle brings IndieAuth's full feature set: its settings page, FedCM, Web Sign-In and discovery headers.
 - **A standalone IndieAuth plugin always wins**, whatever its version. Two copies cannot load together (classes, functions and constants would be declared twice), and both use the same options, tokens and rewrite rules, so the bundled copy stays unloaded. The plugin never refuses to run and never changes the standalone copy. It shows a notice on the Plugins screen and Settings > MCP Setup saying which copy is in use, as a warning when the installed copy is stock IndieAuth or older than the bundled one (the refresh idle limit then has no effect).
 - To switch to a standalone copy, install and activate it. To go back, deactivate it. Activation and deactivation of this plugin run IndieAuth's own activation and deactivation only when the bundled copy is in use.
 
@@ -30,7 +30,7 @@ The AccuWeaver build is an unofficial development build of IndieAuth plus fixes 
 - The bundle will move to an upstream release once one includes the fixes.
 
 ## Remote MCP endpoint and tools
-The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-mcp-auth/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the plugin as distributed is therefore GPL-2.0-or-later, and AccuWeaver's own files may remain MIT-licensed within that combined work. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
+The plugin serves a remote MCP server (Streamable HTTP) at `/wp-json/accuweaver-mcp/v1/mcp`. The URL is the same one the earlier 0.4.0 preview used, so existing MCP client entries keep working; reconnect the client once to get a new session. It is built on the WordPress [mcp-adapter](https://github.com/WordPress/mcp-adapter) v0.7.4, vendored in `accuweaver-wp-mcp/lib/mcp-adapter/` (release zip, sha256 in `VERSION.txt`). The adapter is GPL-2.0-or-later (its `LICENSE.md` is kept in that folder); the plugin as distributed is therefore GPL-2.0-or-later, and AccuWeaver's own files may remain MIT-licensed within that combined work. If the adapter plugin is installed separately, that copy is used and the vendored one is not loaded.
 
 Tool names carry the prefix `accuweaver-` (the adapter names a tool after its ability, `accuweaver/get-users`), so they differ from the local server's bare names:
 
@@ -92,27 +92,27 @@ Saving a value in Settings > IndieAuth (or `wp option update indieauth_expires_i
 ```bash
 npm ci
 npm test                  # vitest tests for the version scripts
-php accuweaver-mcp-auth/tests/run.php
+php accuweaver-wp-mcp/tests/run.php
 npm run plugin:check      # version consistency; compares with origin/main
 ```
 
 `tests/live.php` runs inside WordPress (`wp eval-file`) and exercises the full protocol and all 17 tools in-process; it is not part of CI.
 
-The plugin lives in `accuweaver-mcp-auth/`; everything in it except `tests/` ships in the zip, including the vendored `lib/mcp-adapter/`. `bundle.json` and the scripts stay in the repo.
+The plugin lives in `accuweaver-wp-mcp/`; everything in it except `tests/` ships in the zip, including the vendored `lib/mcp-adapter/`. `bundle.json` and the scripts stay in the repo.
 
 ## Versioning and release
 
-The plugin version has one source: the `Version:` header in `accuweaver-mcp-auth/accuweaver-mcp-auth.php`. The `Stable tag:` in `readme.txt` is written from it and checked against it.
+The plugin version has one source: the `Version:` header in `accuweaver-wp-mcp/accuweaver-wp-mcp.php`. The `Stable tag:` in `readme.txt` is written from it and checked against it.
 
 ```bash
 npm run plugin:bump -- patch        # or minor, major, or an explicit X.Y.Z
 # edit the TODO line under == Changelog == in readme.txt, then open a PR
-npm run plugin:zip                  # optional local build: dist/accuweaver-mcp-auth-<version>.zip
+npm run plugin:zip                  # optional local build: dist/accuweaver-wp-mcp-<version>.zip
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests, `php -l`, the PHP tests and `plugin:check` on pull requests and pushes to main. The check fails when the two version fields disagree, or when any shipped file (anything in `accuweaver-mcp-auth/` except `tests/`, including `readme.txt`) changed against the base branch without a higher version.
+CI (`.github/workflows/ci.yml`) runs the tests, `php -l`, the PHP tests and `plugin:check` on pull requests and pushes to main. The check fails when the two version fields disagree, or when any shipped file (anything in `accuweaver-wp-mcp/` except `tests/`, including `readme.txt`) changed against the base branch without a higher version.
 
-`bundle.json` pins the MCP server `.tgz` (run with npx) and the AccuWeaver IndieAuth zip (version, release URLs, sha256). After editing it, run `node scripts/bundle.mjs sync` to regenerate `accuweaver-mcp-auth/bundle-data.php`, which the MCP Setup page reads (no JSON parsing or network at runtime). CI fails when the two disagree (`node scripts/bundle.mjs check`).
+`bundle.json` pins the MCP server `.tgz` (run with npx) and the AccuWeaver IndieAuth zip (version, release URLs, sha256). After editing it, run `node scripts/bundle.mjs sync` to regenerate `accuweaver-wp-mcp/bundle-data.php`, which the MCP Setup page reads (no JSON parsing or network at runtime). CI fails when the two disagree (`node scripts/bundle.mjs check`).
 
 To release, merge the bump PR, then tag and push:
 
@@ -120,7 +120,7 @@ To release, merge the bump PR, then tag and push:
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-The release workflow (`.github/workflows/release.yml`) checks that the tag equals the `Version:` header and `Stable tag`, that `readme.txt` has a changelog entry for it, and that lint and tests pass. It also downloads every asset in `bundle.json` and checks that the sha256 matches. It then builds the zip and creates one GitHub release with `accuweaver-mcp-auth-X.Y.Z.zip`, a copy named `accuweaver-mcp-auth.zip`, a mirrored copy of the IndieAuth zip with a `.sha256` file (the MCP server is not mirrored, npx uses its own release), and release notes rendered from `.github/release-notes.tpl.md` (install order, the IndieAuth build text, and the changelog entry).
+The release workflow (`.github/workflows/release.yml`) checks that the tag equals the `Version:` header and `Stable tag`, that `readme.txt` has a changelog entry for it, and that lint and tests pass. It also downloads every asset in `bundle.json` and checks that the sha256 matches. It then builds the zip and creates one GitHub release with `accuweaver-wp-mcp-X.Y.Z.zip`, a copy named `accuweaver-wp-mcp.zip`, a mirrored copy of the IndieAuth zip with a `.sha256` file (the MCP server is not mirrored, npx uses its own release), and release notes rendered from `.github/release-notes.tpl.md` (install order, the IndieAuth build text, and the changelog entry).
 
 ## Origin
 

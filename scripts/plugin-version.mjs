@@ -1,12 +1,12 @@
-// Shared helpers for the accuweaver-mcp-auth plugin version scripts.
-// Single version source: the `Version:` header in accuweaver-mcp-auth.php.
+// Shared helpers for the accuweaver-wp-mcp plugin version scripts.
+// Single version source: the `Version:` header in accuweaver-wp-mcp.php.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PLUGIN_SLUG = 'accuweaver-mcp-auth';
+export const PLUGIN_SLUG = 'accuweaver-wp-mcp';
 export const PLUGIN_REL = PLUGIN_SLUG;
 export const SEMVER = /^\d+\.\d+\.\d+$/;
 
@@ -93,7 +93,7 @@ export function bumpPlugin(spec, { root = REPO_ROOT, note } = {}) {
 /** Pure check logic. `changed` = files changed vs base (repo-relative), `baseVersion` = header version at base (or null). */
 export function evaluateCheck({ changed, header, stable, baseVersion }) {
   const errors = [];
-  if (!header) errors.push('Version: header missing in accuweaver-mcp-auth.php');
+  if (!header) errors.push('Version: header missing in accuweaver-wp-mcp.php');
   if (!stable) errors.push('Stable tag: missing in readme.txt');
   if (header && stable && header !== stable) {
     errors.push(`Version header (${header}) and readme Stable tag (${stable}) disagree`);

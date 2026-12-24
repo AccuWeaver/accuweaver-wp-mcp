@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: node scripts/vendor-indieauth.mjs [--source <git repo>] [--ref <ref>] [--check]
 // Copies the allowlisted files of the AccuWeaver IndieAuth fork at a pinned commit into
-// accuweaver-mcp-auth/lib/indieauth/ and writes VERSION.txt. The pin lives in indieauth-pin.json
+// accuweaver-wp-mcp/lib/indieauth/ and writes VERSION.txt. The pin lives in indieauth-pin.json
 // ({ source, ref, sha }). Without --check the ref (default: the pin's ref) is resolved to a SHA and the pin is
 // rewritten. With --check the pinned SHA is re-extracted and any difference from the checked-in copy fails.
 import { execFileSync } from 'node:child_process';

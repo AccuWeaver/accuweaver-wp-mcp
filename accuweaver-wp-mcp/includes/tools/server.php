@@ -17,7 +17,7 @@ function unsupported_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP serves its WordPress tools on WordPress 6.9 or later. Sign-in works, but no tools are offered until WordPress is updated.', 'accuweaver-mcp-auth' )
+		. esc_html__( 'AccuWeaver MCP serves its WordPress tools on WordPress 6.9 or later. Sign-in works, but no tools are offered until WordPress is updated.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 /**
@@ -63,8 +63,8 @@ function register_category() {
 	wp_register_ability_category(
 		ABILITY_CATEGORY,
 		array(
-			'label'       => __( 'AccuWeaver MCP', 'accuweaver-mcp-auth' ),
-			'description' => __( 'WordPress users, posts, comments and categories for MCP clients.', 'accuweaver-mcp-auth' ),
+			'label'       => __( 'AccuWeaver MCP', 'accuweaver-wp-mcp' ),
+			'description' => __( 'WordPress users, posts, comments and categories for MCP clients.', 'accuweaver-wp-mcp' ),
 		)
 	);
 }
@@ -127,7 +127,7 @@ function ability_names() {
  * @param object $adapter The adapter.
  */
 function create_server( $adapter ) {
-	$file = dirname( __DIR__, 2 ) . '/accuweaver-mcp-auth.php';
+	$file = dirname( __DIR__, 2 ) . '/accuweaver-wp-mcp.php';
 	$data = get_file_data( $file, array( 'Version' => 'Version' ) );
 	$adapter->create_server(
 		SERVER_ID,

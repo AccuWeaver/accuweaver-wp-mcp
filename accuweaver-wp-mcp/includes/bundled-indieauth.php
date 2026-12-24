@@ -134,7 +134,7 @@ function indieauth_notice( array $info ) {
 		return array(
 			'level' => 'info',
 			/* translators: %s: IndieAuth version */
-			'text'  => sprintf( __( 'AccuWeaver MCP is using the bundled IndieAuth %s.', 'accuweaver-mcp-auth' ), $info['version'] ),
+			'text'  => sprintf( __( 'AccuWeaver MCP is using the bundled IndieAuth %s.', 'accuweaver-wp-mcp' ), $info['version'] ),
 		);
 	}
 	if ( SOURCE_STANDALONE !== $info['source'] ) {
@@ -143,21 +143,21 @@ function indieauth_notice( array $info ) {
 	$older = '' !== $info['bundled_version'] && '' !== $info['version'] && version_compare( $info['version'], $info['bundled_version'], '<' );
 	$text  = sprintf(
 		/* translators: 1: installed IndieAuth version, 2: bundled IndieAuth version */
-		__( 'AccuWeaver MCP is using the installed IndieAuth plugin %1$s. The bundled copy %2$s is not loaded.', 'accuweaver-mcp-auth' ),
-		'' !== $info['version'] ? $info['version'] : __( '(unknown version)', 'accuweaver-mcp-auth' ),
-		'' !== $info['bundled_version'] ? $info['bundled_version'] : __( '(unknown version)', 'accuweaver-mcp-auth' )
+		__( 'AccuWeaver MCP is using the installed IndieAuth plugin %1$s. The bundled copy %2$s is not loaded.', 'accuweaver-wp-mcp' ),
+		'' !== $info['version'] ? $info['version'] : __( '(unknown version)', 'accuweaver-wp-mcp' ),
+		'' !== $info['bundled_version'] ? $info['bundled_version'] : __( '(unknown version)', 'accuweaver-wp-mcp' )
 	);
 	// What counts is whether the installed copy supports the refresh lifetime, not what its version string says.
 	if ( empty( $info['refresh_supported'] ) ) {
 		return array(
 			'level' => 'warning',
-			'text'  => $text . ' ' . __( 'This copy does not support the refresh token idle limit, so that setting has no effect. Deactivate the IndieAuth plugin to use the bundled copy.', 'accuweaver-mcp-auth' ),
+			'text'  => $text . ' ' . __( 'This copy does not support the refresh token idle limit, so that setting has no effect. Deactivate the IndieAuth plugin to use the bundled copy.', 'accuweaver-wp-mcp' ),
 		);
 	}
 	if ( $older ) {
 		return array(
 			'level' => 'warning',
-			'text'  => $text . ' ' . __( 'The refresh token idle limit setting works, but this copy is older than the bundled one and may lack the 90 day cap and the settings page lock.', 'accuweaver-mcp-auth' ),
+			'text'  => $text . ' ' . __( 'The refresh token idle limit setting works, but this copy is older than the bundled one and may lack the 90 day cap and the settings page lock.', 'accuweaver-wp-mcp' ),
 		);
 	}
 	return array(

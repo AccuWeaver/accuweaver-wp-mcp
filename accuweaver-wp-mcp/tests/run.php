@@ -1,6 +1,6 @@
 <?php
 /**
- * Standalone checks, no WordPress needed: `php wordpress-plugin/accuweaver-mcp-auth/tests/run.php`.
+ * Standalone checks, no WordPress needed: `php wordpress-plugin/accuweaver-wp-mcp/tests/run.php`.
  * WordPress and IndieAuth functions are stubbed. Exits 1 on failure.
  */
 namespace {
@@ -97,7 +97,7 @@ namespace IndieAuth\Token {
 	}
 }
 namespace {
-	require dirname( __DIR__ ) . '/accuweaver-mcp-auth.php';
+	require dirname( __DIR__ ) . '/accuweaver-wp-mcp.php';
 	use AccuWeaver\McpAuth as M;
 	$fail = 0;
 	function check( $name, $ok ) { global $fail; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { $fail++; } }
@@ -370,7 +370,7 @@ namespace {
 	check( 'authorize: all scopes present is true', true === M\mcp_authorize( array( 'read', 'create' ) ) );
 	check( 'mcp_permission matches mcp_authorize', true === M\mcp_permission() );
 	// Consent name seeding.
-	$doc_name = 'WordPress MCP server';
+	$doc_name = 'AccuWeaver MCP plugin';
 	$_SERVER['REQUEST_METHOD'] = 'GET';
 	$_GET = array( 'client_id' => $mcp );
 	M\seed_client_name();
@@ -389,6 +389,13 @@ namespace {
 	M\seed_client_name();
 	check( 'seed: replaces the fallback slug name', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
 	$GLOBALS['updated_terms'] = array();
+	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'WordPress MCP server';
+	M\seed_client_name();
+	check( 'seed: renames the legacy default name of an existing term', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+	$GLOBALS['updated_terms'] = array();
+	IndieAuth\Clients::$terms[ $mcp ]['name'] = $doc_name;
+	M\seed_client_name();
+	check( 'seed: leaves a term that already has the new name', array() === $GLOBALS['updated_terms'] );
 	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'My custom name';
 	M\seed_client_name();
 	check( 'seed: keeps a custom name', array() === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );

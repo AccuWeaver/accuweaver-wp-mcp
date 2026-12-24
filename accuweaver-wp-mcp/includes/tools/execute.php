@@ -91,7 +91,7 @@ function destructive_message( $key ) {
 function execute( $key, $input = null ) {
 	$defs = registry();
 	if ( ! isset( $defs[ $key ] ) ) {
-		return new \WP_Error( 'unknown_tool', __( 'Unknown tool.', 'accuweaver-mcp-auth' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'unknown_tool', __( 'Unknown tool.', 'accuweaver-wp-mcp' ), array( 'status' => 404 ) );
 	}
 	$def   = $defs[ $key ];
 	$input = apply_defaults( $def, is_array( $input ) ? $input : array() );
@@ -100,7 +100,7 @@ function execute( $key, $input = null ) {
 	}
 	$req = build_request( $def, $input );
 	if ( 'POST' === $req['method'] && ! $req['params'] ) {
-		return new \WP_Error( 'no_update_data', __( 'No update data provided. Please specify at least one field to update.', 'accuweaver-mcp-auth' ), array( 'status' => 400 ) );
+		return new \WP_Error( 'no_update_data', __( 'No update data provided. Please specify at least one field to update.', 'accuweaver-wp-mcp' ), array( 'status' => 400 ) );
 	}
 	$request = new \WP_REST_Request( $req['method'], $req['route'] );
 	if ( 'POST' === $req['method'] ) {

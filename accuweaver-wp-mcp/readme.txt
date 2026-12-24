@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.3
+Stable tag: 0.6.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,9 +28,9 @@ Remote MCP server for WordPress (17 tools for users, posts, comments and categor
 == Installation ==
 Install in this order:
 1. IndieAuth: nothing to install. It is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
-2. accuweaver-mcp-auth (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
+2. accuweaver-wp-mcp (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
 3. The MCP server on your computer (Node 20+): add the config snippet from Settings > MCP Setup; it runs the pinned release with npx. The snippet uses "command": "npx" and "args": ["-y", "https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz"]. To log in from a terminal, run: npx -y https://github.com/roboweaver/wordpress-mcp-server/releases/download/v2.0.1/wordpress-mcp-server-2.0.1.tgz login (with the same WP_SITE_URL and WP_OAUTH_CLIENT_ID). If your MCP client cannot find npx, use its absolute path as the command (which npx). Always use the full release URL: the name wordpress-mcp-server on the npm registry belongs to an unrelated package, so never run npx wordpress-mcp-server or npm i wordpress-mcp-server.
-The release page https://github.com/roboweaver/accuweaver-mcp-auth/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, a config snippet and the download links.
+The release page https://github.com/roboweaver/accuweaver-wp-mcp/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI, the token lifetime, a config snippet and the download links.
 = The bundled IndieAuth =
 The bundled AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). 
 * It shows the user's name on the consent screen and a softer loopback notice.
@@ -48,6 +48,9 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.4 =
+* Rename: the plugin is now "AccuWeaver MCP plugin", and the repository, plugin folder, main file and zip are named accuweaver-wp-mcp (was accuweaver-mcp-auth). The sign-in page now shows "AccuWeaver MCP plugin" as the app name, and a stored client name of "WordPress MCP server" is renamed on the next sign-in page load.
+* Upgrade: this is a new plugin folder, so WordPress does not update in place. Deactivate accuweaver-mcp-auth first, then install and activate accuweaver-wp-mcp. Settings, clients and tokens are kept. The endpoint URLs are unchanged.
 = 0.6.3 =
 * Fix: a consent page whose security check fails (for example when two sign-in tabs are open and the second sign-in replaced the first tab's session) now answers 403 with a "Sign-in expired" page asking you to retry, instead of IndieAuth's 500, which a CDN can show as a maintenance page.
 * Hardening: GET and DELETE on the MCP route (/wp-json/accuweaver-mcp/v1/mcp) now answer 405 Method Not Allowed (Allow: POST) without a WWW-Authenticate challenge, as 0.4.0 did. The endpoint offers no event stream. POST without a token still answers 401 with the challenge. This is not a fix for the double Kiro sign-in prompt: server logs show that Kiro itself sends a second unauthenticated POST.
