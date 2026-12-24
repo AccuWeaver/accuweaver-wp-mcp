@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.6
+Stable tag: 0.6.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.7 =
+* The MCP Setup page has an "Add to Kiro" section for this site: a kiro:// add link, a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).
+* New optional Kiro power accuweaver-wp-sites (powers/accuweaver-wp-sites in the GitHub repository) to add, list, enable, disable and remove several sites.
 = 0.6.6 =
 * Sign-in for Kiro's built-in identity, on by default. Set the option `accuweaver_mcp_accept_kiro` to 0 (or return false from the filter `accuweaver_mcp_accept_kiro`) to turn it off. It accepts the client ID https://kiro.dev/oauth/client-metadata.json, so a URL-only Kiro entry works. Redirects: http on 127.0.0.1 or localhost, ports 1024 to 65535, paths /oauth/callback and /kiro-mcp/oauth/callback. Kiro's default scopes (openid email profile offline_access) map to read, create, update and delete, never users. The approval page names the client Kiro. Forced sign-in, logout revocation, capability checks and PKCE still apply. The filter `accuweaver_mcp_known_client_ids` changes the allow-list.
 * Fix: the 401 challenge on the MCP endpoint now advertises scope="read create update delete" (it said read only), matching scopes_supported in the protected resource metadata. Kiro requests the advertised scope, so a URL-only Kiro entry now gets all four scopes and the create, update and delete tools work. The approval page still lets the user untick scopes, and users is never granted. The insufficient_scope 403 challenge already names the missing scopes and is unchanged.
