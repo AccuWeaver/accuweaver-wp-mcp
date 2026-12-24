@@ -15,7 +15,7 @@ Each site is one entry in the user file `~/.kiro/settings/mcp.json` under `mcpSe
 { "type": "http", "url": "https://<site>/wp-json/accuweaver-mcp/v1/mcp" }
 ```
 
-Never add an `oauth` block, `redirectUri` or a port. Kiro signs in with its built-in identity, once per site, and picks its own loopback port. The first connection to a new host shows one "Trust domain" prompt that cannot be pre-granted.
+Never add an `oauth` block, `redirectUri` or a port. Kiro signs in with its built-in identity, once per site, and picks its own loopback port. Before it opens the sign-in page of a host it does not trust yet, Kiro asks once whether to open the external website ("Trust domain"). Kiro trusts localhost by default, so local sites do not ask. Kiro keeps its trusted domains in its own storage; no power, skill or `mcp.json` field can add one, and the agent must not try.
 
 ## Rules
 - Do not write, edit or delete anything under `~/.kiro` or `.kiro/settings`. Every change goes through the user's confirmation in Kiro or a command the user approves.
@@ -44,7 +44,8 @@ If Node is not available, build the same entry by hand and follow the same rules
    1. **Link.** Give the `kiro://kiro.mcp/add?...` link for the user to click. Kiro shows a confirm dialog, writes the entry with `disabled: true` and asks whether to enable it. If the user asks you to open it, run `open '<link>'` on macOS (the user approves the shell command). The link refuses a name that already exists.
    2. **Command.** `kiro-cli mcp add --name '<name>' --url '<url>' --scope global`. Run it only after the user approves the shell command. Add `--force` only to replace an entry the user named.
    3. **Paste.** The snippet from the script, for "Kiro: Open user MCP config (JSON)", merged into `mcpServers`.
-4. After the entry exists, tell the user to enable the server (if it is disabled), then sign in when Kiro opens the browser: approve the site's consent page, and click "Trust domain" once. Finish one site's sign-in before starting another. Afterwards the site should list 17 tools.
+4. If the host is not localhost or 127.0.0.1, tell the user before sign-in that Kiro will ask once to trust the host, and that this is a Kiro check the power cannot skip. Offer the way to avoid it: run the Kiro command "Configure Trusted Domains" and add `https://<host>`, or a wildcard such as `https://*.example.com` for several sites under one domain (the wildcard may not cover the bare domain, so add that too if needed). The user makes this change; do not edit Kiro's storage or settings for it.
+5. After the entry exists, tell the user to enable the server (if it is disabled), then sign in when Kiro opens the browser: click "Trust domain" if Kiro asks, then approve the site's consent page. Finish one site's sign-in before starting another. Afterwards the site should list 17 tools.
 
 ## List sites
 Run `node scripts/sites.mjs list`. It shows entries whose URL ends in `/wp-json/accuweaver-mcp/v1/mcp`, with enabled or disabled. Say so if none are found.
@@ -58,4 +59,7 @@ Run `remove '<name>'` and confirm the name with the user. Use the printed `kiro-
 ## Troubleshooting
 - The site returns 404 at the endpoint: the accuweaver-wp-mcp plugin is not active there, or the URL has a wrong path prefix.
 - Sign-in is refused: the site has turned off the option `accuweaver_mcp_accept_kiro`.
+- Sign-in fails with "The redirect_uri does not match the client_id and is not published by the client", or the server keeps spinning: the site runs accuweaver-wp-mcp older than 0.6.6, which does not accept Kiro's built-in identity on a random loopback port. Upgrade the plugin on the site; the Kiro entry does not change. A 401 challenge from the endpoint that says `scope="read"` instead of `scope="read create update delete"` also shows an older plugin.
+- Two sign-ins (two tabs and two prompts) for one site: more than one enabled entry probably has the same URL, and each one signs in on its own. Run `list` for the user config, and ask the user to look in the Kiro MCP panel for workspace servers with the same URL, for example an older entry with an `oauth` block. Ask the user to disable or remove the extra entry.
+- Kiro asks "Do you want Kiro to open the external website?" before sign-in: expected once per new host. To stop it, the user adds the host under "Configure Trusted Domains". If it asks again on every connection after the user trusted the host, Kiro is not saving the choice; report it to Kiro.
 - Two browser tabs open for one sign-in: complete the newest one ([Kiro issue 12945](https://github.com/kirodotdev/Kiro/issues/12945)).
