@@ -38,7 +38,7 @@ const REDIRECT_PATH    = '/callback';
 const KIRO_CLIENT_ID = 'https://kiro.dev/oauth/client-metadata.json';
 const KIRO_SCOPES    = array( 'read', 'create', 'update', 'delete' );
 // Default of the option accuweaver_mcp_accept_kiro when it is not stored: '1' accepts Kiro's built-in identity, '0' does not.
-const ACCEPT_KIRO_DEFAULT = '0';
+const ACCEPT_KIRO_DEFAULT = '1';
 
 /**
  * Loopback port of the published redirect URI, after the accuweaver_mcp_redirect_port filter. Anything that is

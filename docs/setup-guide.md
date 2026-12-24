@@ -118,7 +118,7 @@ If Kiro opens two sign-in tabs for one click, complete the newest tab; it works.
 
 ## Kiro's built-in identity (optional)
 
-By default the plugin accepts only its own client document. To let Kiro connect with a URL-only entry (no `oauth` block), set the option `accuweaver_mcp_accept_kiro` to `1`, for example `wp option update accuweaver_mcp_accept_kiro 1`. Kiro's default scopes are then mapped to read, create, update and delete (never users). Check the app name "Kiro", the redirect and the scopes on the approval page. See the README section "Kiro's built-in identity".
+By default the plugin accepts its own client document and Kiro's built-in identity, so Kiro can connect with a URL-only entry (no `oauth` block). To turn Kiro's built-in identity off, set the option `accuweaver_mcp_accept_kiro` to `0`, for example `wp option update accuweaver_mcp_accept_kiro 0`, or return false from the filter `accuweaver_mcp_accept_kiro`. Kiro's default scopes are then mapped to read, create, update and delete (never users). Check the app name "Kiro", the redirect and the scopes on the approval page. See the README section "Kiro's built-in identity".
 
 ## Token lifetime
 

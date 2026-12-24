@@ -428,8 +428,8 @@ namespace {
 	// Kiro known client.
 	$kiro = M\KIRO_CLIENT_ID;
 	check( 'kiro: unset option follows ACCEPT_KIRO_DEFAULT', M\accept_kiro() === ( '1' === M\ACCEPT_KIRO_DEFAULT ) && M\is_mcp_client( $kiro ) === ( '1' === M\ACCEPT_KIRO_DEFAULT ) );
-	check( 'kiro: default constant is off', '0' === M\ACCEPT_KIRO_DEFAULT );
-	check( 'kiro: off by default rejects redirect', ( '1' === M\ACCEPT_KIRO_DEFAULT ) || false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
+	check( 'kiro: default constant is on', '1' === M\ACCEPT_KIRO_DEFAULT );
+	check( 'kiro: on by default accepts redirect', M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
 	check( 'kiro: is MCP client by default', M\is_mcp_client( $kiro ) && M\is_known_client( $kiro ) && ! M\is_own_client_id( $kiro ) );
 	check( 'kiro: other kiro.dev id rejected', ! M\is_mcp_client( 'https://kiro.dev/other.json' ) && ! M\is_mcp_client( 'https://evil.example/oauth/client-metadata.json' ) );
