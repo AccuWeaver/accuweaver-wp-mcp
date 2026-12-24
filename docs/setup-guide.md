@@ -162,7 +162,7 @@ The plugin accepts any loopback port from 1024 to 65535 with the path `/callback
 
 Add one entry per site, with a different name for each, for example `wordpress-blog` and `wordpress-shop`. Each entry has its own `WP_SITE_URL` and `WP_OAUTH_CLIENT_ID`. Install both plugins on each site. Each site gets its own login and its own Keychain item.
 
-The local MCP server (npx) of all sites uses the same local port, 53682, for the login callback. Only one login runs at a time, so approve one site before you start another. Kiro remote entries are different: give each its own port (see the remote endpoint section above). If a second login starts while the first is open, the server says another login is in progress.
+The local MCP server (npx) of all sites uses the same local port, 53682, for the login callback. Only one login runs at a time, so approve one site before you start another. Kiro remote entries are different: give each its own port (see the remote endpoint section above). If a second login starts while the first is open, the server says another login is in progress. Authenticate one MCP server at a time: finish or cancel a pending sign-in before you click Authenticate or Reauthenticate for another server, because pending sign-ins can hold the same port (53682). If Kiro opens two sign-in tabs for one click, that is Kiro sending the request twice; use the tab you need and close the other. A page that says "Sign-in expired" means a tab was left over from an earlier sign-in; close it and click Authenticate once more.
 
 ## Updating
 

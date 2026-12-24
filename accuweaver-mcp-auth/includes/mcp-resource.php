@@ -444,3 +444,33 @@ function force_reauth() {
 		exit;
 	}
 }
+/**
+ * Whether a consent POST carries a missing or invalid IndieAuth nonce. Only a logged-in POST counts: a logged-out
+ * request is sent to the login form by IndieAuth.
+ *
+ * @param string $method HTTP method.
+ * @param array  $post   POST parameters (unslashed).
+ * @return bool
+ */
+function consent_nonce_failed( $method, array $post ) {
+	if ( 'POST' !== $method || ! is_user_logged_in() ) {
+		return false;
+	}
+	$nonce = isset( $post['_wpnonce'] ) && is_string( $post['_wpnonce'] ) ? sanitize_text_field( $post['_wpnonce'] ) : '';
+	return '' === $nonce || ! wp_verify_nonce( $nonce, 'indieauth_authorize' );
+}
+/**
+ * login_form_indieauth hook (priority 5, before IndieAuth's handler): answer a failed consent nonce with a 403 page.
+ * IndieAuth answers it with a 500, which a CDN can replace with a maintenance page. Two sign-in tabs trigger it,
+ * because the second sign-in replaces the session the first tab's form was made for.
+ */
+function consent_nonce_check() {
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	if ( consent_nonce_failed( $method, (array) wp_unslash( $_POST ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- This is the nonce check.
+		wp_die(
+			esc_html__( 'This sign-in page has expired, most likely because the sign-in was started twice or you signed in again in another tab. Close this tab and click Authenticate in your MCP client once more.', 'accuweaver-mcp-auth' ),
+			esc_html__( 'Sign-in expired', 'accuweaver-mcp-auth' ),
+			array( 'response' => 403 )
+		);
+	}
+}

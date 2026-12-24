@@ -49,6 +49,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.6.3 =
+* Fix: a consent page whose security check fails (for example when two sign-in tabs are open and the second sign-in replaced the first tab's session) now answers 403 with a "Sign-in expired" page asking you to retry, instead of IndieAuth's 500, which a CDN can show as a maintenance page.
 * Hardening: GET and DELETE on the MCP route (/wp-json/accuweaver-mcp/v1/mcp) now answer 405 Method Not Allowed (Allow: POST) without a WWW-Authenticate challenge, as 0.4.0 did. The endpoint offers no event stream. POST without a token still answers 401 with the challenge. This is not a fix for the double Kiro sign-in prompt: server logs show that Kiro itself sends a second unauthenticated POST.
 * Docs: each site's Kiro entry now uses its own loopback port in `oauth.redirectUri` (for example 53682, 53683, 53684) instead of one shared port. MCP Setup shows a Kiro remote entry with a port derived from the site URL.
 = 0.6.2 =

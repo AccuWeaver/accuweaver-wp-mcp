@@ -33,6 +33,9 @@ namespace {
 	function wp_login_url( $redirect = '', $force = false ) { return 'https://example.com/wp-login.php' . ( $redirect ? '?redirect_to=' . rawurlencode( $redirect ) : '' ) . ( $force ? ( $redirect ? '&' : '?' ) . 'reauth=1' : '' ); }
 	function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
 	function wp_hash( $d ) { return hash_hmac( 'sha256', $d, 'test-salt' ); }
+	function wp_verify_nonce( $n, $a ) { return 'good' === $n && 'indieauth_authorize' === $a; }
+	function esc_html__( $s ) { return $s; }
+	function wp_die( $msg = '', $title = '', $args = array() ) { $GLOBALS['died'] = array( 'msg' => $msg, 'title' => $title, 'args' => $args ); }
 	function is_wp_error( $t ) { return $t instanceof WP_Error; }
 	function wp_update_term( $id, $tax, $args ) { $GLOBALS['updated_terms'][] = array( $id, $tax, $args ); return array( 'term_id' => $id ); }
 	function wp_get_current_user() { return (object) array( 'ID' => 7, 'user_login' => 'admin' ); }
@@ -444,6 +447,27 @@ namespace {
 	check( 'reauth: filter can turn it off', null === M\reauth_redirect_url( 'GET', $q ) );
 	unset( $GLOBALS['filters']['accuweaver_mcp_force_reauth'] );
 	check( 'reauth: sanitize', 0 === M\sanitize_force_reauth( '0' ) && 0 === M\sanitize_force_reauth( '' ) && 1 === M\sanitize_force_reauth( '1' ) );
+	// Consent nonce: a failed nonce gets a 403 page, a valid one falls through.
+	$GLOBALS['logged_in'] = true;
+	check( 'nonce: missing fails', M\consent_nonce_failed( 'POST', array() ) );
+	check( 'nonce: invalid fails', M\consent_nonce_failed( 'POST', array( '_wpnonce' => 'bad' ) ) );
+	check( 'nonce: valid passes', ! M\consent_nonce_failed( 'POST', array( '_wpnonce' => 'good' ) ) );
+	check( 'nonce: GET is untouched', ! M\consent_nonce_failed( 'GET', array() ) );
+	$GLOBALS['logged_in'] = false;
+	check( 'nonce: logged out is left to IndieAuth', ! M\consent_nonce_failed( 'POST', array( '_wpnonce' => 'bad' ) ) );
+	$GLOBALS['logged_in'] = true;
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST = array( '_wpnonce' => 'bad' );
+	M\consent_nonce_check();
+	check( 'nonce: bad nonce dies with 403 and message', 403 === ( $GLOBALS['died']['args']['response'] ?? 0 ) && false !== strpos( $GLOBALS['died']['msg'] ?? '', 'expired' ) );
+	$GLOBALS['died'] = null;
+	$_POST = array( '_wpnonce' => 'good' );
+	M\consent_nonce_check();
+	check( 'nonce: good nonce does not die', null === $GLOBALS['died'] );
+	unset( $_SERVER['REQUEST_METHOD'] );
+	$_POST = array();
+	$GLOBALS['logged_in'] = false;
+	check( 'nonce hook registered at priority 5', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) && 2 === count( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
 	check( 'reauth hook registered before IndieAuth (priority 5)', isset( $GLOBALS['hooks']['login_form_indieauth'][5] ) );
 	check( 'boot registers 401 filter and redirect filter', isset( $GLOBALS['hooks']['rest_post_dispatch'][10] ) && isset( $GLOBALS['hooks']['indieauth_verify_redirect_uri'][10] ) );
 	// Adapter loading with an autoloadable but not loaded WP\MCP\Plugin (Jetpack Autoloader classmap case).

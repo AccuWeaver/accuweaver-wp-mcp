@@ -154,6 +154,7 @@ function boot() {
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
+	add_action( 'login_form_indieauth', __NAMESPACE__ . '\consent_nonce_check', 5 );
 	add_action( 'admin_init', __NAMESPACE__ . '\register_reauth_setting' );
 	add_action( 'admin_init', __NAMESPACE__ . '\register_refresh_days_setting' );
 	// Priority 20: IndieAuth's register_setting() (on init) adds WordPress's filter_default_option at priority 10,
