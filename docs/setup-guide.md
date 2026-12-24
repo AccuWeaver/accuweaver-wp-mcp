@@ -116,6 +116,10 @@ Other MCP clients that support a remote HTTP MCP server with OAuth can connect t
 
 If Kiro opens two sign-in tabs for one click, complete the newest tab; it works. This is a Kiro behavior, tracked in [Kiro issue 12945](https://github.com/kirodotdev/Kiro/issues/12945). A page that says "Sign-in expired" belongs to an older tab. Close it.
 
+## Kiro's built-in identity (optional)
+
+By default the plugin accepts only its own client document. To let Kiro connect with a URL-only entry (no `oauth` block), set the option `accuweaver_mcp_accept_kiro` to `1`, for example `wp option update accuweaver_mcp_accept_kiro 1`. Kiro's default scopes are then mapped to read, create, update and delete (never users). Check the app name "Kiro", the redirect and the scopes on the approval page. See the README section "Kiro's built-in identity".
+
 ## Token lifetime
 
 When an administrator has never saved the IndieAuth option `indieauth_expires_in`, the plugin sets the access token lifetime to 4 hours (14400 s). This default applies to every IndieAuth client on the site. On a real site, set 8 hours so that a working day does not need a new sign-in:

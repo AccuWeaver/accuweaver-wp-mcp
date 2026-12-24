@@ -255,18 +255,54 @@ function filter_redirect_uri( $valid, $redirect_uri = '', $client_id = '' ) {
 	if ( $valid || ! is_string( $redirect_uri ) || ! is_mcp_client( $client_id ) ) {
 		return $valid;
 	}
+	if ( is_known_client( $client_id ) ) {
+		return known_client_redirect_ok( $redirect_uri );
+	}
+	return loopback_redirect_ok( $redirect_uri, array( '/callback', '/oauth/callback' ) );
+}
+/**
+ * Whether a redirect URI is an http loopback URI on a port 1024-65535 with one of the paths, no query or fragment.
+ *
+ * @param string   $redirect_uri Redirect URI.
+ * @param string[] $paths        Allowed paths.
+ * @return bool
+ */
+function loopback_redirect_ok( $redirect_uri, array $paths ) {
 	$parts = wp_parse_url( $redirect_uri );
 	if ( ! is_array( $parts ) || isset( $parts['query'] ) || isset( $parts['fragment'] ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
-		return $valid;
+		return false;
 	}
 	$port = isset( $parts['port'] ) ? (int) $parts['port'] : 0;
-	if ( 'http' === ( $parts['scheme'] ?? '' ) && in_array( $parts['host'] ?? '', array( '127.0.0.1', 'localhost' ), true )
-		&& $port >= 1024 && $port <= 65535 && in_array( $parts['path'] ?? '', array( '/callback', '/oauth/callback' ), true ) ) {
-		return true;
-	}
-	return $valid;
+	return 'http' === ( $parts['scheme'] ?? '' ) && in_array( $parts['host'] ?? '', array( '127.0.0.1', 'localhost' ), true )
+		&& $port >= 1024 && $port <= 65535 && in_array( $parts['path'] ?? '', $paths, true );
 }
-
+/**
+ * Redirect check for known third-party clients (Kiro): loopback, random port, the paths its client document lists.
+ *
+ * @param string $redirect_uri Redirect URI.
+ * @return bool
+ */
+function known_client_redirect_ok( $redirect_uri ) {
+	return loopback_redirect_ok( (string) $redirect_uri, array( '/oauth/callback', '/kiro-mcp/oauth/callback' ) );
+}
+/**
+ * rest_pre_dispatch filter: for a known client on the IndieAuth authorize route, keep the requested scopes this
+ * plugin grants (read create update delete) and replace everything else with that default set. Never grants users.
+ *
+ * @param mixed            $result  Pre-dispatch result.
+ * @param \WP_REST_Server  $server  Server.
+ * @param \WP_REST_Request $request Request.
+ * @return mixed
+ */
+function map_known_client_scope( $result, $server = null, $request = null ) {
+	if ( ! is_object( $request ) || '/indieauth/1.0/auth' !== $request->get_route() || ! is_known_client( $request->get_param( 'client_id' ) ) ) {
+		return $result;
+	}
+	$requested = array_filter( explode( ' ', (string) $request->get_param( 'scope' ) ) );
+	$kept      = array_values( array_intersect( KIRO_SCOPES, $requested ) );
+	$request->set_param( 'scope', implode( ' ', $kept ? $kept : KIRO_SCOPES ) );
+	return $result;
+}
 /**
  * Whether sign-in is forced for MCP clients. On unless the option is 0 (or the filter says no).
  *

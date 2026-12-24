@@ -60,6 +60,9 @@ namespace {
 		public function get_body() { return $this->body; }
 		public function set_query_params( $p ) { $this->query = $p; }
 		public function set_body_params( $p ) { $this->post = $p; }
+		public $params = array();
+		public function get_param( $k ) { return $this->params[ $k ] ?? ( $this->query[ $k ] ?? null ); }
+		public function set_param( $k, $v ) { $this->params[ $k ] = $v; }
 	}
 }
 namespace {
@@ -422,6 +425,59 @@ namespace {
 	}
 	check( 'redirect filter: non-MCP client rejected', false === M\filter_redirect_uri( false, 'http://127.0.0.1:53682/callback', 'https://micropub.example.org/' ) );
 	check( 'redirect filter never lowers true', true === M\filter_redirect_uri( true, 'https://evil.example.org/', $mcp ) );
+	// Kiro known client.
+	$kiro = M\KIRO_CLIENT_ID;
+	check( 'kiro: unset option follows ACCEPT_KIRO_DEFAULT', M\accept_kiro() === ( '1' === M\ACCEPT_KIRO_DEFAULT ) && M\is_mcp_client( $kiro ) === ( '1' === M\ACCEPT_KIRO_DEFAULT ) );
+	check( 'kiro: default constant is off', '0' === M\ACCEPT_KIRO_DEFAULT );
+	check( 'kiro: off by default rejects redirect', ( '1' === M\ACCEPT_KIRO_DEFAULT ) || false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	check( 'kiro: is MCP client by default', M\is_mcp_client( $kiro ) && M\is_known_client( $kiro ) && ! M\is_own_client_id( $kiro ) );
+	check( 'kiro: other kiro.dev id rejected', ! M\is_mcp_client( 'https://kiro.dev/other.json' ) && ! M\is_mcp_client( 'https://evil.example/oauth/client-metadata.json' ) );
+	check( 'kiro: own id is own', M\is_own_client_id( $mcp ) );
+	foreach ( array( '/oauth/callback', '/kiro-mcp/oauth/callback' ) as $path ) {
+		check( 'kiro redirect random port ' . $path, M\filter_redirect_uri( false, 'http://127.0.0.1:49321' . $path, $kiro ) && M\filter_redirect_uri( false, 'http://localhost:60000' . $path, $kiro ) );
+	}
+	foreach ( array( 'http://127.0.0.1:80/oauth/callback', 'http://127.0.0.1:1023/oauth/callback', 'http://127.0.0.1:49321/callback', 'https://127.0.0.1:49321/oauth/callback', 'http://evil.example.org:49321/oauth/callback', 'http://127.0.0.1:49321/oauth/callback?x=1' ) as $bad ) {
+		check( 'kiro redirect rejects ' . $bad, false === M\filter_redirect_uri( false, $bad, $kiro ) );
+	}
+	check( 'kiro published redirect accepted', M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/oauth/callback' ) && ! M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/x' ) );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'openid email profile offline_access' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: default set when none requested are granted', 'read create update delete' === $req->get_param( 'scope' ) );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'openid read users' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: users dropped, read kept', 'read' === $req->get_param( 'scope' ) );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+	$req->set_query_params( array( 'client_id' => $mcp, 'scope' => 'email profile' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: own client untouched', array() === $req->params );
+	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/token' );
+	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'x' ) );
+	M\map_known_client_scope( null, null, $req );
+	check( 'kiro scope: other routes untouched', array() === $req->params );
+	IndieAuth\Clients::$added = array();
+	M\seed_client_name_for( $kiro );
+	check( 'kiro: name seeding skipped', array() === IndieAuth\Clients::$added );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
+	check( 'kiro: option 0 switches it off', ! M\is_mcp_client( $kiro ) && false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	$GLOBALS['logged_in'] = true;
+	$kq = array( 'client_id' => $kiro, 'redirect_to' => 'http://127.0.0.1:49321/oauth/callback', 'state' => 'st', 'scope' => 'read' );
+	$ku = M\reauth_redirect_url( 'GET', $kq );
+	check( 'kiro: forced re-auth applies', is_string( $ku ) && false !== strpos( $ku, 'reauth=1' ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
+	check( 'kiro: no forced re-auth when off', null === M\reauth_redirect_url( 'GET', $kq ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	$GLOBALS['filters']['accuweaver_mcp_accept_kiro'] = false;
+	check( 'kiro: filter can switch it off', ! M\accept_kiro() && ! M\is_mcp_client( $kiro ) );
+	unset( $GLOBALS['filters']['accuweaver_mcp_accept_kiro'] );
+	$GLOBALS['filters']['accuweaver_mcp_known_client_ids'] = array();
+	check( 'kiro: known-ids filter can empty the list', ! M\is_known_client( $kiro ) );
+	unset( $GLOBALS['filters']['accuweaver_mcp_known_client_ids'] );
+	unset( $GLOBALS['opts']['accuweaver_mcp_accept_kiro'] );
+	check( 'boot registers scope mapping', isset( $GLOBALS['hooks']['rest_pre_dispatch'][5] ) );
 	// Fresh token.
 	$tok = M\fresh_token( $mcp, 'st', 1000 );
 	check( 'fresh token valid', M\valid_fresh_token( $tok, $mcp, 'st', 1100 ) );
