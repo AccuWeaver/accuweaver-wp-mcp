@@ -156,7 +156,7 @@ Use an account with the lowest role that covers your work:
 Create a separate Editor account for the MCP, sign in to WordPress as that user in the browser before you approve, and your administrator account stays out of reach of the assistant. If your browser is signed in as an administrator, WordPress shows the approval page for that administrator.
 
 ## The remote endpoint and its tools
-Besides the local server above, the plugin itself is a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp` (WordPress 6.9 or later). Your MCP client signs in with the same browser sign-in; no local server or npx is needed. The tool names start with `accuweaver-`:
+Besides the local server above, the plugin itself is a remote MCP server at `/wp-json/accuweaver-mcp/v1/mcp` (WordPress 6.9 or later). Your MCP client signs in with the same browser sign-in; no local server or npx is needed. In Kiro, set `oauth.redirectUri` to `http://127.0.0.1:<port>/oauth/callback` with a different port for every site (recommended: 53682 `accuweaver-prod`, 53683 `accuweaver-dev`, 53684 `wordpress-local`, 53685 `wordpress-scratch`), so two sign-ins never wait on the same port. GET and DELETE on the endpoint answer 405; that is normal. The tool names start with `accuweaver-`:
 
 | Tool | What it does | Scopes (besides read) |
 |---|---|---|

@@ -53,6 +53,7 @@ namespace {
 		public $post = array();
 		public function __construct( $a = '', $b = null ) { if ( null === $b ) { $this->route = $a; } else { $this->method = $a; $this->route = $b; } }
 		public function get_route() { return $this->route; }
+		public function get_method() { return $this->method; }
 		public function get_body() { return $this->body; }
 		public function set_query_params( $p ) { $this->query = $p; }
 		public function set_body_params( $p ) { $this->post = $p; }
@@ -308,6 +309,19 @@ namespace {
 	check( '401 elsewhere gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
 	$r = M\unauthorized_header( new WP_REST_Response( null, 403 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
 	check( '403 gets no challenge', ! isset( $r->headers['WWW-Authenticate'] ) );
+	// GET and DELETE on the MCP route: 405 without a challenge. POST without a token: 401 with the challenge.
+	foreach ( array( 'GET', 'DELETE' ) as $verb ) {
+		$r = M\method_not_allowed( null, null, new WP_REST_Request( $verb, '/accuweaver-mcp/v1/mcp' ) );
+		check( "$verb on mcp route is 405 with Allow POST", $r instanceof WP_REST_Response && 405 === $r->get_status() && 'POST' === ( $r->headers['Allow'] ?? '' ) );
+		$r = M\unauthorized_header( $r, null, new WP_REST_Request( $verb, '/accuweaver-mcp/v1/mcp' ) );
+		check( "$verb 405 has no WWW-Authenticate", ! isset( $r->headers['WWW-Authenticate'] ) );
+	}
+	check( 'POST on mcp route is not short-circuited', null === M\method_not_allowed( null, null, new WP_REST_Request( 'POST', '/accuweaver-mcp/v1/mcp' ) ) );
+	check( 'GET on another route is not short-circuited', null === M\method_not_allowed( null, null, new WP_REST_Request( 'GET', '/accuweaver-mcp/v1/client' ) ) );
+	$GLOBALS['logged_in'] = false;
+	$p = M\mcp_permission();
+	$r = M\unauthorized_header( new WP_REST_Response( null, $p->data['status'] ), null, new WP_REST_Request( 'POST', '/accuweaver-mcp/v1/mcp' ) );
+	check( 'POST without a token is 401 with the challenge', 401 === $r->get_status() && ( $r->headers['WWW-Authenticate'] ?? '' ) === M\challenge_header() );
 	// Permission helper.
 	$GLOBALS['logged_in'] = false;
 	$p = M\mcp_permission();

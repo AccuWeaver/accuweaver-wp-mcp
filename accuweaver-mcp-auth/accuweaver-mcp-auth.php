@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver MCP
  * Description:       Remote MCP server for WordPress: serves 17 tools for users, posts, comments and categories at /wp-json/accuweaver-mcp/v1/mcp, protected by IndieAuth, which is bundled (OAuth metadata, 401 challenge, scope and capability checks, forced re-authentication). Also serves the MCP client document, sets a short default token lifetime, grants the extra capabilities the tools need and revokes the MCP tokens when the user logs out of WordPress.
- * Version:           0.6.2
+ * Version:           0.6.3
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -149,6 +149,7 @@ function boot() {
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_routes' );
 	add_action( 'rest_api_init', __NAMESPACE__ . '\register_resource_routes' );
 	add_action( 'init', __NAMESPACE__ . '\serve_well_known', 1 );
+	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\method_not_allowed', 10, 3 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );

@@ -176,6 +176,33 @@ function unauthorized_header( $result, $server, $request ) {
 	return $result;
 }
 /**
+ * rest_pre_dispatch filter: answer GET and DELETE on the MCP route with 405 and Allow: POST, before any auth check.
+ * The endpoint is stateless request/response and offers no SSE stream (MCP Streamable HTTP allows 405 for that), so a
+ * client probing for a stream is not sent a 401 challenge that could start a second OAuth flow.
+ *
+ * @param mixed            $result  Result so far (null to continue).
+ * @param \WP_REST_Server  $server  Server.
+ * @param \WP_REST_Request $request Request.
+ * @return mixed
+ */
+function method_not_allowed( $result, $server = null, $request = null ) {
+	if ( null !== $result || ! is_object( $request ) || '/' . REST_NAMESPACE . MCP_ROUTE !== $request->get_route()
+		|| ! in_array( strtoupper( (string) $request->get_method() ), array( 'GET', 'DELETE' ), true ) ) {
+		return $result;
+	}
+	return new \WP_REST_Response(
+		array(
+			'code'    => 'method_not_allowed',
+			'message' => __( 'This endpoint accepts POST only.', 'accuweaver-mcp-auth' ),
+		),
+		405,
+		array(
+			'Allow'         => 'POST',
+			'Cache-Control' => 'no-store',
+		)
+	);
+}
+/**
  * Authorize the current request: 401 without a user, 403 for a token of a non-MCP client, 403 insufficient_scope
  * when the token lacks one of the scopes (read is always required). Returns true when allowed.
  *
