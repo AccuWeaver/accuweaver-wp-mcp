@@ -135,7 +135,7 @@ function challenge_header( $missing = '' ) {
 	if ( '' !== $missing ) {
 		return 'Bearer error="insufficient_scope", scope="' . $missing . '", resource_metadata="' . prm_url() . '"';
 	}
-	return 'Bearer resource_metadata="' . prm_url() . '", scope="' . MCP_REQUIRED . '"';
+	return 'Bearer resource_metadata="' . prm_url() . '", scope="' . implode( ' ', MCP_SCOPES ) . '"';
 }
 /**
  * Scopes missing for the current request, set by mcp_authorize() and read by unauthorized_header().

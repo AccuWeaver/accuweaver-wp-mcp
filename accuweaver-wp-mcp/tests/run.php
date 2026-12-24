@@ -308,7 +308,8 @@ namespace {
 	check( 'prm document', $doc['resource'] === $mcp_url && $doc['authorization_servers'] === array( 'https://example.com/wp-json/indieauth/1.0' ) && in_array( 'read', $doc['scopes_supported'], true ) && $doc['bearer_methods_supported'] === array( 'header' ) );
 	check( 'well-known path serves prm', M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp' ) === $doc && M\well_known_document( '/.well-known/oauth-protected-resource/wp-json/accuweaver-mcp/v1/mcp/' ) === $doc );
 	check( 'other well-known path ignored', null === M\well_known_document( '/.well-known/oauth-protected-resource' ) && null === M\well_known_document( '/x' ) );
-	check( 'challenge header exact', M\challenge_header() === 'Bearer resource_metadata="' . $prm . '", scope="read"' );
+	check( 'challenge header exact', M\challenge_header() === 'Bearer resource_metadata="' . $prm . '", scope="read create update delete"' );
+	check( '401 challenge advertises the four scopes, 403 names the missing one', false !== strpos( M\challenge_header(), 'scope="read create update delete"' ) && false !== strpos( M\challenge_header( 'create' ), 'error="insufficient_scope", scope="create"' ) );
 	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/mcp' ) );
 	check( '401 on mcp route gets WWW-Authenticate', ( $r->headers['WWW-Authenticate'] ?? '' ) === M\challenge_header() );
 	$r = M\unauthorized_header( new WP_REST_Response( null, 401 ), null, new WP_REST_Request( '/accuweaver-mcp/v1/client' ) );
