@@ -158,6 +158,7 @@ function boot() {
 	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\method_not_allowed', 10, 3 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_action( 'login_form_indieauth', __NAMESPACE__ . '\restrict_known_client_scope', 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\consent_nonce_check', 5 );

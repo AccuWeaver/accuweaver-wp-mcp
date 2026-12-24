@@ -437,7 +437,11 @@ namespace {
 	foreach ( array( '/oauth/callback', '/kiro-mcp/oauth/callback' ) as $path ) {
 		check( 'kiro redirect random port ' . $path, M\filter_redirect_uri( false, 'http://127.0.0.1:49321' . $path, $kiro ) && M\filter_redirect_uri( false, 'http://localhost:60000' . $path, $kiro ) );
 	}
-	foreach ( array( 'http://127.0.0.1:80/oauth/callback', 'http://127.0.0.1:1023/oauth/callback', 'http://127.0.0.1:49321/callback', 'https://127.0.0.1:49321/oauth/callback', 'http://evil.example.org:49321/oauth/callback', 'http://127.0.0.1:49321/oauth/callback?x=1' ) as $bad ) {
+	foreach ( array( 'http://127.0.0.1:80/oauth/callback', 'http://127.0.0.1:1023/oauth/callback', 'http://127.0.0.1:49321/callback', 'https://127.0.0.1:49321/oauth/callback', 'http://evil.example.org:49321/oauth/callback', 'http://127.0.0.1:49321/oauth/callback?x=1',
+		'http://127.0.0.1:49321@evil.example/oauth/callback', 'http://evil@127.0.0.1:49321/oauth/callback', 'http://u:p@127.0.0.1:49321/oauth/callback',
+		'http://127.0.0.1:49321/oauth/callback#f', 'http://127.0.0.1:49321/oauth/callback?', 'http://127.0.0.1:49321/oauth/callback#',
+		'http://127.0.0.1:49321/oauth%2fcallback', 'http://127.0.0.1:49321/oauth/callback/', 'http://127.0.0.1:49321/oauth/../oauth/callback',
+		'HTTP://127.0.0.1:49321/oauth/callback', 'http://LOCALHOST:49321/oauth/callback', 'http://127.0.0.1/oauth/callback', 'http://127.0.0.1:/oauth/callback', '' ) as $bad ) {
 		check( 'kiro redirect rejects ' . $bad, false === M\filter_redirect_uri( false, $bad, $kiro ) );
 	}
 	check( 'kiro published redirect accepted', M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/oauth/callback' ) && ! M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/x' ) );
@@ -449,6 +453,52 @@ namespace {
 	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'openid read users' ) );
 	M\map_known_client_scope( null, null, $req );
 	check( 'kiro scope: users dropped, read kept', 'read' === $req->get_param( 'scope' ) );
+	foreach ( array( array( 'read', 'x' ), 'users', null ) as $weird ) {
+		$req = new WP_REST_Request( 'POST', '/indieauth/1.0/auth' );
+		$req->set_query_params( array( 'client_id' => $kiro, 'scope' => $weird ) );
+		M\map_known_client_scope( null, null, $req );
+		check( 'kiro scope: odd input ' . json_encode( $weird ), is_string( $req->get_param( 'scope' ) ) && false === strpos( $req->get_param( 'scope' ), 'users' ) );
+	}
+	check( 'kiro scopes: array input falls back to the default set', array( 'read', 'create', 'update', 'delete' ) === M\known_client_scopes( array( 'users', array( 'read' ) ), true ) );
+	check( 'kiro scopes: array scope kept without fallback', array( 'read' ) === M\known_client_scopes( array( 'users', 'read', 1 ), false ) && array() === M\known_client_scopes( array( 'users' ), false ) );
+	check( 'kiro scope hook registered before re-auth', isset( $GLOBALS['hooks']['login_form_indieauth'][3] ) );
+	$_SERVER['REQUEST_METHOD'] = 'GET';
+	$_GET = array( 'client_id' => $kiro, 'scope' => 'users read profile' );
+	M\restrict_known_client_scope();
+	check( 'kiro wp-login GET: users dropped', 'read' === $_GET['scope'] );
+	$_GET = array( 'client_id' => $kiro, 'scope' => 'users' );
+	M\restrict_known_client_scope();
+	check( 'kiro wp-login GET: only users gives the default set', 'read create update delete' === $_GET['scope'] );
+	$_GET = array( 'client_id' => $kiro );
+	M\restrict_known_client_scope();
+	check( 'kiro wp-login GET: no scope gives the default set', 'read create update delete' === $_GET['scope'] );
+	$_GET = array( 'client_id' => $kiro, 'scope' => array( 'users' ) );
+	M\restrict_known_client_scope();
+	check( 'kiro wp-login GET: array scope gives the default set', 'read create update delete' === $_GET['scope'] );
+	$_GET = array( 'client_id' => $mcp, 'scope' => 'users' );
+	M\restrict_known_client_scope();
+	check( 'kiro wp-login GET: own client untouched', 'users' === $_GET['scope'] );
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST = array( 'client_id' => $kiro, 'scope' => array( 'users', 'post', 'delete' ) );
+	M\restrict_known_client_scope();
+	check( 'kiro consent POST: users and post dropped', array( 'delete' ) === $_POST['scope'] );
+	$_POST = array( 'client_id' => $kiro );
+	M\restrict_known_client_scope();
+	check( 'kiro consent POST: no scope stays empty', array() === $_POST['scope'] );
+	$_POST = array( 'client_id' => $kiro, 'scope' => 'users' );
+	M\restrict_known_client_scope();
+	check( 'kiro consent POST: string scope cannot grant users', array() === $_POST['scope'] );
+	$_POST = array( 'client_id' => $mcp, 'scope' => array( 'users' ) );
+	M\restrict_known_client_scope();
+	check( 'kiro consent POST: own client untouched', array( 'users' ) === $_POST['scope'] );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
+	$_POST = array( 'client_id' => $kiro, 'scope' => array( 'users' ) );
+	M\restrict_known_client_scope();
+	check( 'kiro scope hook: inert when Kiro is off', array( 'users' ) === $_POST['scope'] );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	$_POST = array();
+	$_GET = array();
+	unset( $_SERVER['REQUEST_METHOD'] );
 	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
 	$req->set_query_params( array( 'client_id' => $mcp, 'scope' => 'email profile' ) );
 	M\map_known_client_scope( null, null, $req );
