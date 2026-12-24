@@ -281,6 +281,14 @@ function client_document() {
 	);
 }
 /**
+ * URL of the plugin logo served from this plugin (the badge without text, shown on the consent page).
+ *
+ * @return string
+ */
+function logo_url() {
+	return plugins_url( 'assets/logo/logo-badge-256.png', __FILE__ );
+}
+/**
  * The client document data, after the accuweaver_mcp_client_document filter.
  *
  * @return array
@@ -290,6 +298,7 @@ function build_client_document() {
 		'client_id'     => requested_client_url(),
 		'client_name'   => 'AccuWeaver WordPress MCP',
 		'client_uri'    => home_url( '/' ),
+		'logo_uri'      => logo_url(),
 		'redirect_uris' => array( redirect_uri() ),
 	);
 	/**
@@ -537,18 +546,34 @@ function seed_client_name_for( $client_id ) {
 	if ( ! class_exists( '\IndieAuth\Clients' ) || ! is_own_client_id( $client_id ) ) {
 		return;
 	}
-	$name   = (string) build_client_document()['client_name'];
+	$doc    = build_client_document();
+	$name   = (string) $doc['client_name'];
+	$logo   = isset( $doc['logo_uri'] ) ? (string) $doc['logo_uri'] : '';
 	$url    = untrailingslashit( $client_id );
 	$client = \IndieAuth\Clients::get_client( $url );
 	if ( is_wp_error( $client ) ) {
 		if ( 'not_found' === $client->get_error_code() ) {
-			\IndieAuth\Clients::add_client( $url, $name );
+			seed_client_icon( \IndieAuth\Clients::add_client( $url, $name ), $logo );
 		}
 		return;
 	}
 	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && $name !== $client['name'] && ( \IndieAuth\Clients::generate_slug( $url ) === $client['name'] || in_array( $client['name'], LEGACY_CLIENT_NAMES, true ) ) ) {
 		wp_update_term( (int) $client['id'], 'indieauth_client', array( 'name' => $name ) );
 	}
+	seed_client_icon( $client, $logo );
+}
+/**
+ * Store the logo as the client term's icon when the term has none. A stored icon (custom or fetched) is kept.
+ * Only called for this plugin's own client, never for Kiro's.
+ *
+ * @param mixed  $client Client data from IndieAuth\Clients (array with id and icon) or anything else.
+ * @param string $logo   Logo URL.
+ */
+function seed_client_icon( $client, $logo ) {
+	if ( '' === $logo || ! is_array( $client ) || empty( $client['id'] ) || ! empty( $client['icon'] ) ) {
+		return;
+	}
+	update_term_meta( (int) $client['id'], 'icon', esc_url_raw( $logo ) );
 }
 /**
  * Whether an approval request is for an MCP client and returns to a redirect URI its client document publishes.

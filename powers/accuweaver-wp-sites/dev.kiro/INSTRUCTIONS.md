@@ -23,3 +23,9 @@ There is no `oauth` block and no pinned port. Kiro signs in with its built-in id
 
 ## Requirements
 Node 20 or later for the helper script `scripts/sites.mjs` (it only reads and prints). `kiro-cli` is optional.
+## Logo
+Kiro shows a power's logo only for powers installed from a registry. Add the AccuWeaver registry (once): save this as `~/.kiro/powers/registries/accuweaver.json`, then restart Kiro or refresh the Powers panel:
+```json
+{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
+```
+The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.

@@ -38,6 +38,8 @@ namespace {
 	function wp_die( $msg = '', $title = '', $args = array() ) { $GLOBALS['died'] = array( 'msg' => $msg, 'title' => $title, 'args' => $args ); }
 	function is_wp_error( $t ) { return $t instanceof WP_Error; }
 	function wp_update_term( $id, $tax, $args ) { $GLOBALS['updated_terms'][] = array( $id, $tax, $args ); return array( 'term_id' => $id ); }
+	function plugins_url( $p = '', $f = '' ) { return 'https://example.com/wp-content/plugins/accuweaver-wp-mcp/' . $p; }
+	function update_term_meta( $id, $k, $v ) { $GLOBALS['term_meta'][] = array( $id, $k, $v ); return true; }
 	function wp_get_current_user() { return (object) array( 'ID' => 7, 'user_login' => 'admin' ); }
 	class WP_Error {
 		public $code;
@@ -395,10 +397,14 @@ namespace {
 		public static $added = array();
 		public static function generate_slug( $url ) { return "slug:" . $url; }
 		public static function get_client( $url = null ) { return self::$terms[ $url ] ?? new \\WP_Error( "not_found" ); }
-		public static function add_client( $url, $name = null ) { self::$added[] = array( $url, $name ); }
+		public static function add_client( $url, $name = null ) { self::$added[] = array( $url, $name ); return array( "id" => 31, "name" => $name ); }
 	}' );
 	M\seed_client_name();
 	check( 'seed: creates the client with the document name', IndieAuth\Clients::$added === array( array( $mcp, $doc_name ) ) );
+	$logo = 'https://example.com/wp-content/plugins/accuweaver-wp-mcp/assets/logo/logo-badge-256.png';
+	check( 'client document publishes logo_uri', M\build_client_document()['logo_uri'] === $logo );
+	check( 'seed: new term gets the logo as its icon', array( array( 31, 'icon', $logo ) ) === $GLOBALS['term_meta'] );
+	$GLOBALS['term_meta'] = array();
 	IndieAuth\Clients::$added = array();
 	IndieAuth\Clients::$terms[ $mcp ] = array( 'id' => 19, 'name' => 'slug:' . $mcp );
 	M\seed_client_name();
@@ -416,7 +422,14 @@ namespace {
 	M\seed_client_name();
 	check( 'seed: leaves a term that already has the new name', array() === $GLOBALS['updated_terms'] );
 	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'My custom name';
+	$GLOBALS['term_meta'] = array();
 	M\seed_client_name();
+	check( 'seed: existing term without an icon gets the logo', array( array( 19, 'icon', $logo ) ) === $GLOBALS['term_meta'] );
+	$GLOBALS['term_meta'] = array();
+	IndieAuth\Clients::$terms[ $mcp ]['icon'] = 'https://example.org/own.png';
+	M\seed_client_name();
+	check( 'seed: keeps a stored icon', array() === $GLOBALS['term_meta'] );
+	unset( IndieAuth\Clients::$terms[ $mcp ]['icon'] );
 	check( 'seed: keeps a custom name', array() === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
 	IndieAuth\Clients::$terms = array();
 	$_GET = array( 'client_id' => 'https://micropub.example.org/' );
@@ -531,6 +544,7 @@ namespace {
 	IndieAuth\Clients::$added = array();
 	M\seed_client_name_for( $kiro );
 	check( 'kiro: name seeding skipped', array() === IndieAuth\Clients::$added );
+	check( 'kiro: icon seeding skipped', array() === $GLOBALS['term_meta'] );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
 	check( 'kiro: option 0 switches it off', ! M\is_mcp_client( $kiro ) && false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';

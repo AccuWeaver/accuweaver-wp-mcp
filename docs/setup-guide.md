@@ -165,3 +165,10 @@ If you copy the plugin files to a server by other means than the upload installe
 | Kiro connects but lists no tools | WordPress is older than 6.9, so the Abilities API is missing. | Update WordPress. An admin notice says so. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
+
+## Optional: the Kiro power with its logo
+The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once): save this as `~/.kiro/powers/registries/accuweaver.json`, then restart Kiro or refresh the Powers panel:
+```json
+{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
+```
+The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.

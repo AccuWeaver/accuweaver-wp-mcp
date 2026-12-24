@@ -1,4 +1,6 @@
 # AccuWeaver WordPress MCP
+![AccuWeaver MCP logo](accuweaver-wp-mcp/assets/logo/logo-full-512.png)
+
 
 The business reason: this plugin lets LLMs and AI assistants interact with your WordPress site securely. People sign in through their normal WordPress login, using OAuth 2 from the bundled IndieAuth. WordPress capabilities and OAuth scopes limit what an AI client can do, and its tokens are revoked when the user logs out.
 
@@ -76,6 +78,12 @@ The Kiro power `accuweaver-wp-sites` adds, lists, enables, disables and removes 
 Install: in Kiro, open Powers > Add Custom Power > Import power from a repository URL, and use
 `https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites`
 (or "Import power from a folder" with a local copy of `powers/accuweaver-wp-sites`). Update it with "Check for updates". Then ask Kiro, for example, "add the WordPress site https://example.com". Kiro shows its own confirmation before it writes the entry. The power needs Node 20 or later for its helper script. It supports user scope (all workspaces) only. Powers of this kind appear under `mcpServers` in your user `mcp.json`, not under `powers`.
+
+Show the power with its logo by adding the AccuWeaver registry (once): save this as `~/.kiro/powers/registries/accuweaver.json`, then restart Kiro or refresh the Powers panel:
+```json
+{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
+```
+The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.
 
 Without the power, Settings > MCP Setup on each site shows an "Add to Kiro" link, the `kiro-cli mcp add` command and the entry to paste.
 
