@@ -25,7 +25,7 @@ Never add an `oauth` block, `redirectUri` or a port. Kiro signs in with its buil
 - Never run the helper through a shell string built from unquoted user text. Pass each value as one single-quoted argument.
 
 ## Helper script
-`scripts/sites.mjs` in this power's folder (Node 20+). It validates, prints and reads. It never writes a file and never runs another program. Use the absolute path of the installed power folder.
+`scripts/sites.mjs` at the root of this power's folder (Node 20+), two levels above this skill's directory: `<power folder>/scripts/sites.mjs`, not `skills/manage-sites/scripts/`. Kiro resolves a skill's relative paths against the skill's directory, so build the absolute path from the power folder, for example `~/.kiro/powers/installed/accuweaver-wp-sites/scripts/sites.mjs`. The commands below are shown relative to the power folder. It validates, prints and reads. It never writes a file and never runs another program.
 
 ```
 node scripts/sites.mjs add '<url>' [--name '<name>']
