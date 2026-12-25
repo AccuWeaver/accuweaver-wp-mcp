@@ -24,6 +24,7 @@ namespace {
 	function site_url( $p = '' ) { return $GLOBALS['site'] ?? 'https://example.com'; }
 	function sanitize_text_field( $s ) { return $s; }
 	function wp_unslash( $s ) { return $s; }
+	function map_deep( $v, $cb ) { return is_array( $v ) ? array_map( function ( $x ) use ( $cb ) { return map_deep( $x, $cb ); }, $v ) : call_user_func( $cb, $v ); }
 	function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
 	function apply_filters( $t, $v ) { return array_key_exists( $t, $GLOBALS['filters'] ) ? $GLOBALS['filters'][ $t ] : $v; }
 	function __( $s ) { return $s; }

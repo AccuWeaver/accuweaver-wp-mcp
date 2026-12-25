@@ -120,6 +120,7 @@ function register_resource_routes() {
 		array(
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => __NAMESPACE__ . '\prm_response',
+			// Public by design: RFC 9728 protected resource metadata must be readable without a token.
 			'permission_callback' => '__return_true',
 		)
 	);
@@ -331,11 +332,11 @@ function known_client_scopes( $requested, $fallback ) {
  */
 function restrict_known_client_scope() {
 	// phpcs:disable WordPress.Security.NonceVerification -- Only narrows the scope; the consent nonce is checked by IndieAuth.
-	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
 	if ( 'GET' === $method && isset( $_GET['client_id'] ) && is_string( $_GET['client_id'] ) && is_known_client( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ) ) {
-		$_GET['scope'] = implode( ' ', known_client_scopes( isset( $_GET['scope'] ) ? wp_unslash( $_GET['scope'] ) : '', true ) );
+		$_GET['scope'] = implode( ' ', known_client_scopes( isset( $_GET['scope'] ) ? sanitize_text_field( wp_unslash( $_GET['scope'] ) ) : '', true ) );
 	} elseif ( 'POST' === $method && isset( $_POST['client_id'] ) && is_string( $_POST['client_id'] ) && is_known_client( esc_url_raw( wp_unslash( $_POST['client_id'] ) ) ) ) {
-		$_POST['scope'] = known_client_scopes( isset( $_POST['scope'] ) ? wp_unslash( $_POST['scope'] ) : array(), false );
+		$_POST['scope'] = known_client_scopes( isset( $_POST['scope'] ) ? map_deep( wp_unslash( $_POST['scope'] ), 'sanitize_text_field' ) : array(), false );
 	}
 	// phpcs:enable
 }
@@ -525,7 +526,7 @@ function reauth_redirect_url( $method, array $query ) {
  * login_form_indieauth hook (priority 5, before IndieAuth's handler): force a fresh sign-in for MCP clients.
  */
 function force_reauth() {
-	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
 	$url    = reauth_redirect_url( $method, (array) wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification -- The hint is HMAC protected and grants nothing.
 	if ( null !== $url ) {
 		wp_safe_redirect( $url );
@@ -553,7 +554,7 @@ function consent_nonce_failed( $method, array $post ) {
  * because the second sign-in replaces the session the first tab's form was made for.
  */
 function consent_nonce_check() {
-	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
 	if ( consent_nonce_failed( $method, (array) wp_unslash( $_POST ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- This is the nonce check.
 		wp_die(
 			esc_html__( 'This sign-in page has expired, most likely because the sign-in was started twice or you signed in again in another tab. Close this tab and click Authenticate in your MCP client once more.', 'accuweaver-wp-mcp' ),

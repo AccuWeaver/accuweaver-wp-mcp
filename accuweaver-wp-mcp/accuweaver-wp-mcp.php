@@ -265,6 +265,7 @@ function register_routes() {
 		array(
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => __NAMESPACE__ . '\client_document',
+			// Public by design: the OAuth client document (the client_id URL) must be readable without a token.
 			'permission_callback' => '__return_true',
 		)
 	);
@@ -596,7 +597,7 @@ function revoke_on_logout( $user_id ) {
  * from the client document unless it already has a custom name. GET only, MCP clients only.
  */
 function seed_client_name() {
-	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
 	if ( 'GET' !== $method || empty( $_GET['client_id'] ) || ! is_string( $_GET['client_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- Read-only naming of a client term.
 		return;
 	}
@@ -712,7 +713,7 @@ function redirect_note_styles() {
 	}
 	$css = redirect_note_css(
 		esc_url_raw( wp_unslash( $_GET['client_id'] ) ),
-		wp_unslash( $_GET['redirect_to'] )
+		wp_unslash( $_GET['redirect_to'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared exactly with the published redirect URIs in redirect_note_css(); sanitizing could change the URL.
 	);
 	// phpcs:enable
 	if ( '' !== $css ) {
