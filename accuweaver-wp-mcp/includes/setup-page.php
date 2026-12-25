@@ -193,7 +193,7 @@ function kiro_add_link( $mcp_url, $name ) {
  * @return string
  */
 function kiro_registry_command() {
-	return "mkdir -p ~/.kiro/powers/registries && printf '%s\\n' '{\"name\":\"accuweaver\",\"type\":\"repo\",\"repoUrl\":\"https://github.com/roboweaver/accuweaver-wp-mcp.git\",\"pathInRepo\":\"powers-registry.json\"}' > ~/.kiro/powers/registries/accuweaver.json";
+	return 'mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json';
 }
 /**
  * HTML of the registry paragraph and escaped command block on the setup page.
@@ -201,7 +201,7 @@ function kiro_registry_command() {
  * @return string
  */
 function kiro_registry_html() {
-	return '<p>' . esc_html__( 'To add the AccuWeaver power registry to Kiro, run this command in a terminal, then restart Kiro. The power shows its icon only when it is installed from the registry.', 'accuweaver-wp-mcp' ) . '</p><p><code>' . esc_html( kiro_registry_command() ) . '</code></p>';
+	return '<p>' . esc_html__( 'To add the AccuWeaver power registry to Kiro, run this command in a terminal (run it again to update), then restart Kiro and install the power from the registry. If you installed the power earlier by URL or from a folder, uninstall it first. The power shows its icon only when it is installed from the registry.', 'accuweaver-wp-mcp' ) . '</p><p><code>' . esc_html( kiro_registry_command() ) . '</code></p>';
 }
 /**
  * kiro-cli command that adds this site to the user MCP config.
@@ -441,7 +441,7 @@ function render_setup_page() {
 	echo '<p><code>' . esc_html( kiro_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
 	echo '<p>' . esc_html__( 'Or paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="8" readonly>' . esc_textarea( (string) kiro_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
-	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, remove that entry first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, uninstall it first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo kiro_registry_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_registry_html().
 	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
