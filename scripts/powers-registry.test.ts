@@ -27,13 +27,14 @@ describe('powers-registry.json (Kiro local-type registry)', () => {
     });
     expect(p.repositoryCloneUrl).toBeUndefined();
   });
-  it('has a PNG icon of at most 256x256', () => {
+  it('has a PNG icon of at most 128x128 and under 40 KB encoded', () => {
     const m = /^data:image\/png;base64,(.+)$/.exec(reg.powers[0].iconUrl);
     expect(m).not.toBeNull();
     const png = Buffer.from(m![1], 'base64');
+    expect(m![1].length).toBeLessThan(40_000);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect(png.readUInt32BE(16)).toBeLessThanOrEqual(256);
-    expect(png.readUInt32BE(20)).toBeLessThanOrEqual(256);
+    expect(png.readUInt32BE(16)).toBeLessThanOrEqual(128);
+    expect(png.readUInt32BE(20)).toBeLessThanOrEqual(128);
   });
   it('mentions no omnis name', () => {
     expect(raw.toLowerCase()).not.toContain('omnis');
