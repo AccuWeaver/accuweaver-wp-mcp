@@ -6,9 +6,9 @@
     "sha256": "1b023c61be0f453814e21d7129d0a1485d56a3f36c327c160ea7110c24e94e35"
   },
   "indieAuthFork": {
-    "version": "5.1.0.3-accuweaver",
-    "releaseUrl": "https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.3",
-    "assetUrl": "https://github.com/roboweaver/wordpress-indieauth/releases/download/accuweaver-5.1.0.3/indieauth-5.1.0.3-accuweaver.zip",
-    "sha256": "f772ad66e45e2bb14dddb325e29465c644e97db1bf478ae6a7253b21027bb7bc"
+    "version": "5.1.0.4-accuweaver",
+    "releaseUrl": "https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4",
+    "assetUrl": "https://github.com/roboweaver/wordpress-indieauth/releases/download/accuweaver-5.1.0.4/indieauth-5.1.0.4-accuweaver.zip",
+    "sha256": "89b8420854b7fc0da67e7070e70f0822cd803a9ac01c1e22bcfc9c919366dae4"
   }
 }

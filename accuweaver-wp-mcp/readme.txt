@@ -51,14 +51,14 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * automattic/jetpack-autoloader 6.0.4: GPL-2.0-or-later (lib/mcp-adapter/vendor/automattic/jetpack-autoloader/LICENSE.txt)
 * wordpress/php-mcp-schema 0.2.0: GPL-2.0-or-later (lib/mcp-adapter/vendor/wordpress/php-mcp-schema/LICENSE.md)
 * Composer runtime: MIT (lib/mcp-adapter/vendor/composer/LICENSE)
-* IndieAuth, AccuWeaver fork 5.1.0.3-accuweaver: MIT (lib/indieauth/LICENSE.md)
+* IndieAuth, AccuWeaver fork 5.1.0.4-accuweaver: MIT (lib/indieauth/LICENSE.md)
 * php-mf2 (inside IndieAuth): CC0 (lib/indieauth/lib/mf2/LICENSE.md)
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.6.8 =
 * Fix: the red "redirect URL does not match the client ID" warning no longer shows for an MCP client (this plugin's client IDs and Kiro) when the redirect is a loopback address the plugin accepts, such as http://127.0.0.1:53686/callback. Other redirects keep the warning.
-* The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WordPress MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork (re-pinned in indieauth-pin.json).
+* The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WordPress MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork, which is now 5.1.0.4-accuweaver (bundle.json and indieauth-pin.json updated; release https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4).
 * New logo: shown on the MCP Setup page header and on the sign-in approval page (the client document now has logo_uri, and the stored client for this plugin gets it as its icon when it has none; Kiro's own entry keeps its own name and logo). The logo files are in assets/logo/.
 * The power accuweaver-wp-sites has a logo through a Kiro registry file, powers-registry.json in the GitHub repository (see the README).
 * The MCP Setup page has an "Add to Kiro" section for this site: a kiro:// add link, a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).
