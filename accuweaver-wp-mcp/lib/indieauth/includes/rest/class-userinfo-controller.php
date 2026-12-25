@@ -9,6 +9,9 @@ namespace IndieAuth\Rest;
 
 use IndieAuth\OAuth_Response;
 use function IndieAuth\indieauth_get_user;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * User Info Controller Functionality.
@@ -108,7 +111,7 @@ class Userinfo_Controller extends \WP_REST_Controller {
 				\__(
 					'Bearer Token Not Supplied or Server Misconfigured to Not Pass Token. Run diagnostic script in WordPress Admin
 				IndieAuth Settings Page',
-					'indieauth'
+					'accuweaver-wp-mcp'
 				),
 				401
 			);
@@ -117,7 +120,7 @@ class Userinfo_Controller extends \WP_REST_Controller {
 		}
 		$token = $this->get_token( $access_token, true, 'access_token' );
 		if ( ! $token ) {
-			$response = new OAuth_Response( 'invalid_token', \__( 'Invalid access token', 'indieauth' ), 401 );
+			$response = new OAuth_Response( 'invalid_token', \__( 'Invalid access token', 'accuweaver-wp-mcp' ), 401 );
 			$response->header( 'WWW-Authenticate', 'Bearer error="invalid_token"' );
 			return $response;
 		}
@@ -127,7 +130,7 @@ class Userinfo_Controller extends \WP_REST_Controller {
 				'insufficient_scope',
 				\__(
 					'Bearer Token does not have profile scope',
-					'indieauth'
+					'accuweaver-wp-mcp'
 				),
 				403
 			);

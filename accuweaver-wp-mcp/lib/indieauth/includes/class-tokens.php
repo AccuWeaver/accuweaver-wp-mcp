@@ -8,6 +8,9 @@
 namespace IndieAuth;
 
 use IndieAuth\Token\User as Token_User;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * The access tokens and refresh tokens of the site.
@@ -105,7 +108,7 @@ class Tokens {
 		\register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'               => \__( 'IndieAuth Tokens', 'indieauth' ),
+				'label'               => \__( 'IndieAuth Tokens', 'accuweaver-wp-mcp' ),
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'exclude_from_search' => true,

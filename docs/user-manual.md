@@ -25,7 +25,7 @@ If Kiro opens two sign-in tabs for one click, complete the newest tab; it works.
 
 The approval page is WordPress's IndieAuth consent page. It shows:
 
-- The name of the app that asks for access: **AccuWeaver WordPress MCP**.
+- The name of the app that asks for access: **AccuWeaver WP MCP**.
 - The WordPress user whose credentials the app will use. This is the account you are signed in as.
 - The address you will be redirected to after approval: `http://127.0.0.1:<port>/callback`, with the port from your `oauth.redirectUri`. This address is on your own computer. If it shows a different host, do not approve. When the address equals the one in the client document (`http://127.0.0.1:53682/callback` by default), the page also says "Returns to the MCP server on this computer (127.0.0.1)." For any other port, IndieAuth shows its own warning that the redirect URL does not match the domain of the client ID. For a loopback address that you configured, that warning is expected.
 - The permissions to grant: the scopes your client asked for (`oauthScopes`). Leave the defaults unless you know why you want fewer.
@@ -34,7 +34,7 @@ The approval page is WordPress's IndieAuth consent page. It shows:
 
 If you cancel, no login is stored.
 
-> The approval page comes from IndieAuth, which is bundled in the AccuWeaver WordPress MCP (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
+> The approval page comes from IndieAuth, which is bundled in the AccuWeaver WP MCP (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
 
 ## Day-to-day use
 
@@ -59,7 +59,7 @@ Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/
 }
 ```
 In the Copilot app, a connected server shows a green check under Customize > Installed > MCP Servers. After a full quit and reopen, it stays connected without a new sign-in.
-Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, use `/plugin install` in the Copilot CLI or Chat: Install Plugin from Source in VS Code with `https://github.com/roboweaver/accuweaver-wp-mcp` (installing this plugin from a repository subfolder is not tested; if it fails, copy `powers/accuweaver-wp-sites` to a folder and install from that). Without it, the command and entry above work.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, use `/plugin install` in the Copilot CLI or Chat: Install Plugin from Source in VS Code with `https://github.com/AccuWeaver/accuweaver-wp-mcp` (installing this plugin from a repository subfolder is not tested; if it fails, copy `powers/accuweaver-wp-sites` to a folder and install from that). Without it, the command and entry above work.
 
 ## Sign out
 
@@ -100,7 +100,7 @@ The tool names start with `accuweaver-`:
 - GET and DELETE on the endpoint answer 405. That is normal; the endpoint has no event stream.
 - A tool that needs a scope your token lacks fails with HTTP 403 `insufficient_scope`. A missing WordPress capability also gives 403.
 - Deleting users, deleting categories and permanently deleting posts (`force`) is off until the site owner enables it with the filter `accuweaver_mcp_allow_destructive`. Moving a post to the Trash always works with the delete scope.
-- On WordPress older than 6.9 no tools are offered and an admin notice explains why.
+- WordPress 6.9 or later is required (the tools use the Abilities API). Older sites stay on 0.6.10.
 
 ## The users scope
 

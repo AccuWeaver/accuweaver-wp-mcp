@@ -8,6 +8,9 @@
 namespace IndieAuth\Ticket;
 
 use function IndieAuth\find_rels;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class for managing external tokens in user meta.

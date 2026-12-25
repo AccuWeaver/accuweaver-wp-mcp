@@ -17,7 +17,7 @@ function unsupported_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP serves its WordPress tools on WordPress 6.9 or later. Sign-in works, but no tools are offered until WordPress is updated.', 'accuweaver-wp-mcp' )
+		. esc_html__( 'AccuWeaver WP MCP serves its WordPress tools on WordPress 6.9 or later. Sign-in works, but no tools are offered until WordPress is updated.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 /**
@@ -63,7 +63,7 @@ function register_category() {
 	wp_register_ability_category(
 		ABILITY_CATEGORY,
 		array(
-			'label'       => __( 'AccuWeaver MCP', 'accuweaver-wp-mcp' ),
+			'label'       => __( 'AccuWeaver WP MCP', 'accuweaver-wp-mcp' ),
 			'description' => __( 'WordPress users, posts, comments and categories for MCP clients.', 'accuweaver-wp-mcp' ),
 		)
 	);
@@ -133,7 +133,7 @@ function create_server( $adapter ) {
 		SERVER_ID,
 		\AccuWeaver\McpAuth\REST_NAMESPACE,
 		trim( \AccuWeaver\McpAuth\MCP_ROUTE, '/' ),
-		'AccuWeaver MCP',
+		'AccuWeaver WP MCP',
 		'WordPress users, posts, comments and categories for MCP clients that sign in with IndieAuth.',
 		(string) $data['Version'],
 		array( \WP\MCP\Transport\HttpTransport::class ),

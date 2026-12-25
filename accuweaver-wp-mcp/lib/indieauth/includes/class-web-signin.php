@@ -8,6 +8,9 @@
 namespace IndieAuth;
 
 use IndieAuth\Token\Transient as Token_Transient;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Web Sign In class.
@@ -39,7 +42,7 @@ class Web_Signin {
 			'indieauth_show_login_form',
 			array(
 				'type'         => 'boolean',
-				'description'  => \__( 'Offer IndieAuth on Login Form', 'indieauth' ),
+				'description'  => \__( 'Offer IndieAuth on Login Form', 'accuweaver-wp-mcp' ),
 				'show_in_rest' => true,
 				'default'      => 0,
 			)
@@ -58,7 +61,7 @@ class Web_Signin {
 		if ( ! $me ) {
 			return new \WP_Error(
 				'authentication_failed',
-				\__( '<strong>ERROR</strong>: Invalid URL', 'indieauth' ),
+				\__( '<strong>ERROR</strong>: Invalid URL', 'accuweaver-wp-mcp' ),
 				array(
 					'status' => 401,
 				)
@@ -68,7 +71,7 @@ class Web_Signin {
 		if ( strtolower( \wp_parse_url( \home_url(), PHP_URL_HOST ) ) === strtolower( \wp_parse_url( $me, PHP_URL_HOST ) ) ) {
 			return new \WP_Error(
 				'authentication_failed',
-				\__( '<strong>ERROR</strong>: Please sign in with your username and password.', 'indieauth' ),
+				\__( '<strong>ERROR</strong>: Please sign in with your username and password.', 'accuweaver-wp-mcp' ),
 				array(
 					'status' => 401,
 				)
@@ -79,7 +82,7 @@ class Web_Signin {
 		if ( ! $endpoints ) {
 			return new \WP_Error(
 				'authentication_failed',
-				\__( '<strong>ERROR</strong>: Could not discover endpoints', 'indieauth' ),
+				\__( '<strong>ERROR</strong>: Could not discover endpoints', 'accuweaver-wp-mcp' ),
 				array(
 					'status' => 401,
 				)
@@ -126,10 +129,10 @@ class Web_Signin {
 		if ( array_key_exists( 'code', $_REQUEST ) && array_key_exists( 'state', $_REQUEST ) ) {
 			$state = $token->verify( \sanitize_text_field( \wp_unslash( $_REQUEST['state'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( ! $state ) {
-				return new \WP_Error( 'indieauth_state_error', \__( 'IndieAuth Server did not return the same state parameter', 'indieauth' ) );
+				return new \WP_Error( 'indieauth_state_error', \__( 'IndieAuth Server did not return the same state parameter', 'accuweaver-wp-mcp' ) );
 			}
 			if ( ! isset( $state['authorization_endpoint'] ) ) {
-				return new \WP_Error( 'indieauth_missing_endpoint', \__( 'Cannot Find IndieAuth Endpoint Cookie', 'indieauth' ) );
+				return new \WP_Error( 'indieauth_missing_endpoint', \__( 'Cannot Find IndieAuth Endpoint Cookie', 'accuweaver-wp-mcp' ) );
 			}
 			if ( \is_wp_error( $state ) ) {
 				return $state;
@@ -137,13 +140,13 @@ class Web_Signin {
 			if ( array_key_exists( 'iss', $_REQUEST ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$iss = rawurldecode( \sanitize_text_field( \wp_unslash( $_REQUEST['iss'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				if ( ! indieauth_validate_issuer_identifier( $iss ) ) {
-					return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter is Not Valid', 'indieauth' ) );
+					return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter is Not Valid', 'accuweaver-wp-mcp' ) );
 				}
 				if ( $iss !== $state['issuer'] ) {
-					return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter does not Match Server Metadata', 'indieauth' ) );
+					return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter does not Match Server Metadata', 'accuweaver-wp-mcp' ) );
 				}
 			} elseif ( array_key_exists( 'issuer', $state ) ) {
-				return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter Present in Metadata Endpoint But Not Returned by Authorization Endpoint', 'indieauth' ) );
+				return new \WP_Error( 'indieauth_iss_error', \__( 'Issuer Parameter Present in Metadata Endpoint But Not Returned by Authorization Endpoint', 'accuweaver-wp-mcp' ) );
 			}
 
 			$client       = new Client();
@@ -164,11 +167,11 @@ class Web_Signin {
 				return $response->to_wp_error();
 			}
 			if ( \trailingslashit( $state['me'] ) !== \trailingslashit( $response['me'] ) ) {
-				return new \WP_Error( 'indieauth_registration_failure', \__( 'The domain does not match the domain you used to start the authentication.', 'indieauth' ) );
+				return new \WP_Error( 'indieauth_registration_failure', \__( 'The domain does not match the domain you used to start the authentication.', 'accuweaver-wp-mcp' ) );
 			}
 			$user = get_user_by_identifier( $response['me'] );
 			if ( ! $user ) {
-				$user = new \WP_Error( 'indieauth_registration_failure', \__( 'Your have entered a valid Domain, but you have no account on this blog.', 'indieauth' ) );
+				$user = new \WP_Error( 'indieauth_registration_failure', \__( 'Your have entered a valid Domain, but you have no account on this blog.', 'accuweaver-wp-mcp' ) );
 			}
 		}
 		return $user;

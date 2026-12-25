@@ -1,5 +1,10 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'IndieAuth Settings', 'indieauth' ); ?></h1>
+	<h1><?php esc_html_e( 'IndieAuth Settings', 'accuweaver-wp-mcp' ); ?></h1>
 
 	<form method="post" action="options.php">
 		<?php settings_fields( 'indieauth' ); ?>

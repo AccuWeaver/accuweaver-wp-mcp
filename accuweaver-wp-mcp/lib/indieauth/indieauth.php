@@ -11,13 +11,16 @@
  * Author URI: https://indieweb.org/WordPress_Outreach_Club
  * License: MIT
  * License URI: http://opensource.org/licenses/MIT
- * Text Domain: indieauth
+ * Text Domain: accuweaver-wp-mcp
  * Domain Path: /languages
  *
  * @package IndieAuth
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 if ( \class_exists( __NAMESPACE__ . '\IndieAuth', false ) ) {
 	return;
 }

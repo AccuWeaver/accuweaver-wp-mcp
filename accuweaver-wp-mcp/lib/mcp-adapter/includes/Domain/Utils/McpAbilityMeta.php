@@ -43,7 +43,7 @@ final class McpAbilityMeta {
 				'mcp_ability_invalid_meta',
 				sprintf(
 				/* translators: 1: ability name, 2: PHP type of the meta.mcp value */
-					__( 'Ability meta "mcp" must be an array for ability "%1$s", %2$s given.', 'mcp-adapter' ),
+					__( 'Ability meta "mcp" must be an array for ability "%1$s", %2$s given.', 'accuweaver-wp-mcp' ),
 					$ability->get_name(),
 					gettype( $meta['mcp'] )
 				)

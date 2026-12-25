@@ -11,6 +11,9 @@ use IndieAuth\IndieAuth;
 use IndieAuth\Tokens;
 use IndieAuth\Token\User as Token_User;
 use IndieAuth\Rest\Authorization_Controller;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Token UI class.
@@ -45,7 +48,7 @@ class Token_UI {
 	 * @access public
 	 */
 	public static function admin_menu() {
-		\add_users_page( \__( 'Manage IndieAuth Tokens', 'indieauth' ), \__( 'Manage Tokens', 'indieauth' ), 'read', 'indieauth_user_token', array( self::class, 'options_form' ) );
+		\add_users_page( \__( 'Manage IndieAuth Tokens', 'accuweaver-wp-mcp' ), \__( 'Manage Tokens', 'accuweaver-wp-mcp' ), 'read', 'indieauth_user_token', array( self::class, 'options_form' ) );
 	}
 
 	/**
@@ -63,12 +66,12 @@ class Token_UI {
 		if ( ! isset( $_POST['indieauth_nonce'] )
 				|| ! \wp_verify_nonce( \sanitize_text_field( \wp_unslash( $_POST['indieauth_nonce'] ) ), 'indieauth_newtoken' )
 		) {
-			\esc_html_e( 'Invalid Nonce', 'indieauth' );
+			\esc_html_e( 'Invalid Nonce', 'accuweaver-wp-mcp' );
 			exit;
 		}
-		$GLOBALS['title'] = \esc_html__( 'Add IndieAuth Token', 'indieauth' ); // phpcs:ignore
+		$GLOBALS['title'] = \esc_html__( 'Add IndieAuth Token', 'accuweaver-wp-mcp' ); // phpcs:ignore
 		if ( empty( $_REQUEST['client_name'] ) ) {
-			\esc_html_e( 'A Name Must be Set for Your Token', 'indieauth' );
+			\esc_html_e( 'A Name Must be Set for Your Token', 'accuweaver-wp-mcp' );
 			exit;
 		}
 		require ABSPATH . 'wp-admin/admin-header.php';
@@ -82,7 +85,7 @@ class Token_UI {
 		$expires = isset( $_REQUEST['expires_in'] ) ? \absint( $_REQUEST['expires_in'] ) : 0;
 		$token   = self::generate_local_token( $client_name, $scopes, $expires );
 		?>
-	<p><?php \esc_html_e( 'A token has been generated and appears below. This token will not be stored anywhere. Please copy and store it.', 'indieauth' ); ?></p>
+	<p><?php \esc_html_e( 'A token has been generated and appears below. This token will not be stored anywhere. Please copy and store it.', 'accuweaver-wp-mcp' ); ?></p>
 	<h3><?php echo $token; // phpcs:ignore
 	?>
 	</h3>
@@ -136,7 +139,7 @@ class Token_UI {
 		IndieAuth::schedule();
 
 		$token_table = new Token_List_Table();
-		echo '<div class="wrap"><h2>' . \esc_html__( 'Manage IndieAuth Tokens', 'indieauth' ) . '</h2>';
+		echo '<div class="wrap"><h2>' . \esc_html__( 'Manage IndieAuth Tokens', 'accuweaver-wp-mcp' ) . '</h2>';
 		echo '<form method="get">';
 		echo '<input type="hidden" name="page" value="indieauth_user_token" />';
 		$token_table->prepare_items();
@@ -145,17 +148,17 @@ class Token_UI {
 		?>
 		</div>
 		<div>
-		<h3><?php \esc_html_e( 'Add Token', 'indieauth' ); ?></h3>
+		<h3><?php \esc_html_e( 'Add Token', 'accuweaver-wp-mcp' ); ?></h3>
 		<form method="post" action="admin.php">
-		<label for="client_name"><?php \esc_html_e( 'Name for Token', 'indieauth' ); ?></label><input type="text" class="widefat" id="client_name" name="client_name" />
+		<label for="client_name"><?php \esc_html_e( 'Name for Token', 'accuweaver-wp-mcp' ); ?></label><input type="text" class="widefat" id="client_name" name="client_name" />
 		<?php \wp_nonce_field( 'indieauth_newtoken', 'indieauth_nonce' ); ?>
 			<input type="hidden" name="action" id="action" value="indieauth_newtoken" />
-			<h4><?php \esc_html_e( 'Scopes', 'indieauth' ); ?></h4>
+			<h4><?php \esc_html_e( 'Scopes', 'accuweaver-wp-mcp' ); ?></h4>
 			<?php self::scopes(); ?>
-			<p><label><?php \esc_html_e( 'Set Expiry Time in Seconds(0 to disable)', 'indieauth' ); ?></label>
+			<p><label><?php \esc_html_e( 'Set Expiry Time in Seconds(0 to disable)', 'accuweaver-wp-mcp' ); ?></label>
 			<input type="number" name="expires_in" id="expires_in" min="0" value="3600" />
 			</p>
-			<p><button class="button-primary"><?php \esc_html_e( 'Add New Token', 'indieauth' ); ?></button></p>
+			<p><button class="button-primary"><?php \esc_html_e( 'Add New Token', 'accuweaver-wp-mcp' ); ?></button></p>
 		</form>
 		</div>
 		<?php

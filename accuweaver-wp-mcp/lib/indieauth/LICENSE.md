@@ -1,7 +1,7 @@
 The MIT License (MIT)
 =====================
 
-Copyright © `2017` `<Indieweb WordPress Outreach Club>`
+Copyright © 2017 Indieweb WordPress Outreach Club
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation

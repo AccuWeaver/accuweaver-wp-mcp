@@ -16,6 +16,9 @@ use function IndieAuth\rest_is_valid_url;
 use function IndieAuth\get_user_by_identifier;
 use function IndieAuth\is_oauth_error;
 use function IndieAuth\find_rels;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Ticket Controller class.
@@ -121,7 +124,7 @@ class Ticket_Controller extends \WP_REST_Controller {
 		if ( array_key_exists( 'subject', $params ) ) {
 			$user = get_user_by_identifier( $params['subject'] );
 			if ( ! $user instanceof \WP_User ) {
-				return new OAuth_Response( 'invalid_request', \__( 'Subject is not a user on this site', 'indieauth' ), 400 );
+				return new OAuth_Response( 'invalid_request', \__( 'Subject is not a user on this site', 'accuweaver-wp-mcp' ), 400 );
 			}
 		}
 		if ( array_key_exists( 'iss', $params ) ) {
@@ -133,11 +136,11 @@ class Ticket_Controller extends \WP_REST_Controller {
 				$endpoints = $client->discover_endpoints( $params['resource'] );
 			}
 		} else {
-			return new OAuth_Response( 'invalid_request', \__( 'Missing Parameters', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'Missing Parameters', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		if ( ! $endpoints ) {
-			return new OAuth_Response( 'invalid_request', \__( 'Unable to Find Endpoints', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'Unable to Find Endpoints', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		if ( is_oauth_error( $endpoints ) ) {
@@ -145,7 +148,7 @@ class Ticket_Controller extends \WP_REST_Controller {
 		}
 
 		if ( ! \wp_http_validate_url( $client->meta['token_endpoint'] ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'Invalid Token Endpoint URL', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'Invalid Token Endpoint URL', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		$return = $this->request_token( $client->meta['token_endpoint'], $params );
@@ -179,14 +182,14 @@ class Ticket_Controller extends \WP_REST_Controller {
 			\do_action( 'indieauth_ticket_redeemed', \wp_array_slice_assoc( $return, array( 'me', 'expires_in', 'iat', 'expiration', 'resource', 'iss', 'token_endpoint', 'uuid' ) ) );
 			return new \WP_REST_Response(
 				array(
-					'success' => \__( 'Your Ticket Has Been Redeemed. Thank you for your trust!', 'indieauth' ),
+					'success' => \__( 'Your Ticket Has Been Redeemed. Thank you for your trust!', 'accuweaver-wp-mcp' ),
 				),
 				200
 			);
 		}
 
 		// If nothing works, return an error.
-		return new OAuth_Response( 'invalid_request', \__( 'Invalid Request', 'indieauth' ), 400 );
+		return new OAuth_Response( 'invalid_request', \__( 'Invalid Request', 'accuweaver-wp-mcp' ), 400 );
 	}
 
 	/**
@@ -197,16 +200,16 @@ class Ticket_Controller extends \WP_REST_Controller {
 	 */
 	public function save_token( $token ) {
 		if ( ! array_key_exists( 'me', $token ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'Me Property Missing From Response', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'Me Property Missing From Response', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		if ( ! indieauth_validate_user_identifier( $token['me'] ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'Invalid Me Property', 'indieauth' ), 400, $token['me'] );
+			return new OAuth_Response( 'invalid_request', \__( 'Invalid Me Property', 'accuweaver-wp-mcp' ), 400, $token['me'] );
 		}
 		$user = get_user_by_identifier( $token['me'] );
 
 		if ( ! $user instanceof \WP_User ) {
-			return new OAuth_Response( 'unknown', \__( 'Unable to Identify User Associated with Me Property', 'indieauth' ), 500, $token['me'] );
+			return new OAuth_Response( 'unknown', \__( 'Unable to Identify User Associated with Me Property', 'accuweaver-wp-mcp' ), 500, $token['me'] );
 		}
 
 		$tokens = new External_User_Token( $user->ID );
@@ -243,7 +246,7 @@ class Ticket_Controller extends \WP_REST_Controller {
 		if ( ! $user ) {
 			return;
 		}
-		$body = \__( 'A new ticket was received and successfully redeemed', 'indieauth' ) . "\r\n";
+		$body = \__( 'A new ticket was received and successfully redeemed', 'accuweaver-wp-mcp' ) . "\r\n";
 		foreach ( $params as $key => $value ) {
 			switch ( $key ) {
 				case 'iat':
@@ -259,7 +262,7 @@ class Ticket_Controller extends \WP_REST_Controller {
 		}
 		\wp_mail(
 			$user->user_email,
-			\wp_specialchars_decode( \__( 'IndieAuth Ticket Redeemed', 'indieauth' ) ),
+			\wp_specialchars_decode( \__( 'IndieAuth Ticket Redeemed', 'accuweaver-wp-mcp' ) ),
 			$body,
 			''
 		);

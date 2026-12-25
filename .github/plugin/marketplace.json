@@ -15,7 +15,7 @@
       "version": "1.0.0",
       "source": "./powers/accuweaver-wp-sites",
       "author": { "name": "Rob Weaver", "url": "https://github.com/roboweaver" },
-      "homepage": "https://github.com/roboweaver/accuweaver-wp-mcp",
+      "homepage": "https://github.com/AccuWeaver/accuweaver-wp-mcp",
       "license": "GPL-2.0-or-later",
       "keywords": ["wordpress", "mcp", "accuweaver", "sites"]
     }

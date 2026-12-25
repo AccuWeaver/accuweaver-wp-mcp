@@ -1,6 +1,6 @@
 # Setup guide
 
-This guide takes you from a plain WordPress site to an MCP client that can work with it. The AccuWeaver WordPress MCP is a WordPress plugin that is itself the MCP server. Kiro, or any MCP client with OAuth support, connects to it directly as a remote HTTP MCP server. Nothing runs on your computer besides the client. Follow the steps in order. Each step says what you should see and how to check it.
+This guide takes you from a plain WordPress site to an MCP client that can work with it. The AccuWeaver WP MCP is a WordPress plugin that is itself the MCP server. Kiro, or any MCP client with OAuth support, connects to it directly as a remote HTTP MCP server. Nothing runs on your computer besides the client. Follow the steps in order. Each step says what you should see and how to check it.
 
 The plugin is the successor to [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server), the stdio Node server it replaces. If you used that server before, remove its entry from your MCP config: you no longer need Node, npx or any `WP_OAUTH_*` environment variable.
 
@@ -20,25 +20,25 @@ You never type a WordPress password into the MCP client. WordPress asks you to s
 
 You need all of these:
 
-- WordPress 6.5 or later, with PHP 7.4 or later. To use the 17 tools you need WordPress 6.9 or later; on older versions sign-in works but no tools are offered.
+- WordPress 6.9 or later (the 17 tools use its Abilities API), with PHP 7.4 or later.
 - A WordPress administrator account, to install plugins.
 - Permalinks set to anything except **Plain** (Settings > Permalinks). The plugin's address starts with `/wp-json/`, which needs pretty permalinks.
 - An MCP client that supports a remote HTTP MCP server with OAuth, such as Kiro.
 
 ## Step 2. IndieAuth (nothing to install)
 
-The AccuWeaver WordPress MCP bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
+The AccuWeaver WP MCP bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
 
 Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-indieauth) if you want to know how it interacts with a standalone IndieAuth plugin.
 
 ## Step 3. Install accuweaver-wp-mcp
 
-1. Download [accuweaver-wp-mcp.zip](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip). This link always points to the latest release. The [releases page](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest) also has versioned zips named `accuweaver-wp-mcp-X.Y.Z.zip`.
+1. Download [accuweaver-wp-mcp.zip](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip). This link always points to the latest release. The [releases page](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest) also has versioned zips named `accuweaver-wp-mcp-X.Y.Z.zip`.
 2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**.
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
 
-**Check:** Plugins shows AccuWeaver WordPress MCP as active. IndieAuth comes with it.
+**Check:** Plugins shows AccuWeaver WP MCP as active. IndieAuth comes with it.
 
 ### Check the client document
 
@@ -131,7 +131,7 @@ Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/
   }
 }
 ```
-Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `roboweaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `AccuWeaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
 
 ## Token lifetime
 
@@ -162,7 +162,7 @@ If you copy the plugin files to a server by other means than the upload installe
 
 1. Log out of WordPress in the browser. This revokes the MCP tokens of that user.
 2. Remove the entry from your MCP config.
-3. In wp-admin, deactivate and delete **AccuWeaver WordPress MCP**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
+3. In wp-admin, deactivate and delete **AccuWeaver WP MCP**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
 
 ## Troubleshooting setup problems
 
@@ -175,14 +175,13 @@ If you copy the plugin files to a server by other means than the upload installe
 | The endpoint answers 405 to a browser visit | GET and DELETE are not supported on the endpoint; it has no event stream. | Nothing to do. An unauthenticated POST must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=..., scope="read create update delete"` header. |
 | Nothing opens, or a security plugin (such as Wordfence) or a CDN shows a block page | The firewall or CDN blocks `/wp-json/` or the login page for some requests. | Allow `/wp-json/accuweaver-mcp/v1/` and the IndieAuth endpoints (`/wp-json/indieauth/1.0/`) in the firewall, or add an exception for your own IP address. Do not turn the firewall off. |
 | The plugin shows a notice that it could not load IndieAuth | The bundled copy is missing or unreadable and no IndieAuth plugin is active. | Reinstall the accuweaver-wp-mcp zip (step 3). |
-| Kiro connects but lists no tools | WordPress is older than 6.9, so the Abilities API is missing. | Update WordPress. An admin notice says so. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
 
 ## Optional: the Kiro power with its logo
 The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once). Kiro reads registries only from local files, so download the registry file once (re-run the same command to update it):
 ```bash
-mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
+mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/AccuWeaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
 ```
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.

@@ -1,7 +1,10 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 $test_errors = new WP_Error();
 login_header(
-	__( 'Authorization Header Test', 'indieauth' ),
+	__( 'Authorization Header Test', 'accuweaver-wp-mcp' ),
 	'',
 	$test_errors
 );

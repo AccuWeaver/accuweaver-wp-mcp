@@ -20,6 +20,9 @@ use function IndieAuth\deprecation_notice;
 use function IndieAuth\add_deprecation_headers;
 use function IndieAuth\same_url;
 use function IndieAuth\code_binding_failure;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Token Controller class.
@@ -166,7 +169,7 @@ class Token_Controller extends \WP_REST_Controller {
 					\__(
 						'Bearer Token Not Supplied or Server Misconfigured to Not Pass Token. Run diagnostic script in WordPress Admin
 				IndieAuth Settings Page',
-						'indieauth'
+						'accuweaver-wp-mcp'
 					),
 					400
 				)
@@ -174,13 +177,13 @@ class Token_Controller extends \WP_REST_Controller {
 		}
 		$token = $this->get_token( $access_token, true, 'access_token' );
 		if ( ! $token ) {
-			return add_deprecation_headers( new OAuth_Response( 'invalid_token', \__( 'Invalid access token', 'indieauth' ), 401 ) );
+			return add_deprecation_headers( new OAuth_Response( 'invalid_token', \__( 'Invalid access token', 'accuweaver-wp-mcp' ), 401 ) );
 		}
 		// Only once the caller proved it holds a valid token, so an anonymous
 		// requester cannot fill the log by looping on this endpoint.
 		deprecation_notice(
 			'IndieAuth\Rest\Token_Controller::get',
-			\__( 'Token verification via a GET request to the token endpoint was removed from the IndieAuth specification. Use the introspection endpoint instead.', 'indieauth' ),
+			\__( 'Token verification via a GET request to the token endpoint was removed from the IndieAuth specification. Use the introspection endpoint instead.', 'accuweaver-wp-mcp' ),
 			'indieauth 4.8.0'
 		);
 		$token['active'] = true;
@@ -198,11 +201,11 @@ class Token_Controller extends \WP_REST_Controller {
 
 		// You cannot have both an action and a grant_type parameter.
 		if ( isset( $params['action'] ) && isset( $params['grant_type'] ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'Please choose either an action or a grant_type', 'indieauth' ) );
+			return new OAuth_Response( 'invalid_request', \__( 'Please choose either an action or a grant_type', 'accuweaver-wp-mcp' ) );
 		}
 
 		// The defaults below may be replaced by a filter or never be sent, so they are only reported when returned.
-		$resp = new OAuth_Response( 'invalid_request', \__( 'Invalid Request', 'indieauth' ), 400, null, false );
+		$resp = new OAuth_Response( 'invalid_request', \__( 'Invalid Request', 'accuweaver-wp-mcp' ), 400, null, false );
 
 		// Action Handler.
 		if ( isset( $params['action'] ) ) {
@@ -215,16 +218,16 @@ class Token_Controller extends \WP_REST_Controller {
 						if ( $this->delete_token( $params['token'] ) ) {
 							deprecation_notice(
 								'IndieAuth\Rest\Token_Controller::revoke_action',
-								\__( 'Token revocation via action=revoke on the token endpoint was removed from the IndieAuth specification. Use the revocation endpoint instead.', 'indieauth' ),
+								\__( 'Token revocation via action=revoke on the token endpoint was removed from the IndieAuth specification. Use the revocation endpoint instead.', 'accuweaver-wp-mcp' ),
 								'indieauth 4.8.0'
 							);
 						}
-						return add_deprecation_headers( \rest_ensure_response( \__( 'The Token Provided is No Longer Valid', 'indieauth' ) ) );
+						return add_deprecation_headers( \rest_ensure_response( \__( 'The Token Provided is No Longer Valid', 'accuweaver-wp-mcp' ) ) );
 					} else {
-						return add_deprecation_headers( new OAuth_Response( 'invalid_request', \__( 'Revoke is Missing Required Parameter token', 'indieauth' ), 400 ) );
+						return add_deprecation_headers( new OAuth_Response( 'invalid_request', \__( 'Revoke is Missing Required Parameter token', 'accuweaver-wp-mcp' ), 400 ) );
 					}
 				default:
-					$resp = new OAuth_Response( 'unsupported_action', \__( 'Unsupported Action', 'indieauth' ), 400, null, false );
+					$resp = new OAuth_Response( 'unsupported_action', \__( 'Unsupported Action', 'accuweaver-wp-mcp' ), 400, null, false );
 			}
 
 			// Allows for adding custom actions.
@@ -240,7 +243,7 @@ class Token_Controller extends \WP_REST_Controller {
 				case 'refresh_token':
 					return $this->refresh_token( $params );
 				default:
-					$resp = new OAuth_Response( 'unsupported_grant_type', \__( 'Unsupported grant_type.', 'indieauth' ), 400, null, false );
+					$resp = new OAuth_Response( 'unsupported_grant_type', \__( 'Unsupported grant_type.', 'accuweaver-wp-mcp' ), 400, null, false );
 			}
 			// Allows for adding custom grant type handling.
 			$resp = \apply_filters( 'indieauth_token_grant_type_handler', $resp, $params );
@@ -272,11 +275,11 @@ class Token_Controller extends \WP_REST_Controller {
 
 		$diff = array_diff( array( 'refresh_token', 'client_id' ), array_keys( $params ) );
 		if ( ! empty( $diff ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'The request is missing one or more required parameters', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'The request is missing one or more required parameters', 'accuweaver-wp-mcp' ), 400 );
 		}
 		$refresh = $this->refresh_tokens->get( $params['refresh_token'] );
 		if ( ! $refresh ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'Invalid Token', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'Invalid Token', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		// Destroy the refresh token. It is single use, and a token presented by
@@ -285,7 +288,7 @@ class Token_Controller extends \WP_REST_Controller {
 
 		// Compared with same_url(), so a trailing slash does not cost the client its token.
 		if ( ! isset( $refresh['client_id'] ) || ! same_url( $refresh['client_id'], $params['client_id'] ) ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'The client_id does not match the one the refresh token was issued to', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'The client_id does not match the one the refresh token was issued to', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		return $this->generate_token_response( $refresh, 'refresh_token' );
@@ -301,7 +304,7 @@ class Token_Controller extends \WP_REST_Controller {
 		// redirect_uri is validated against the stored code, which knows whether one was used.
 		$diff = array_diff( array( 'code', 'client_id' ), array_keys( $params ) );
 		if ( ! empty( $diff ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'The request is missing one or more required parameters', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'The request is missing one or more required parameters', 'accuweaver-wp-mcp' ), 400 );
 		}
 		$args     = array_filter(
 			array(
@@ -438,7 +441,7 @@ class Token_Controller extends \WP_REST_Controller {
 				)
 			);
 		}
-		return new OAuth_Response( 'server_error', \__( 'There was an error in response.', 'indieauth' ), 500 );
+		return new OAuth_Response( 'server_error', \__( 'There was an error in response.', 'accuweaver-wp-mcp' ), 500 );
 	}
 
 	/**
@@ -451,7 +454,7 @@ class Token_Controller extends \WP_REST_Controller {
 		$codes  = new Token_User( '_indieauth_code_' );
 		$return = $codes->get( $args['code'] );
 		if ( ! $return ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'Invalid authorization code', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'Invalid authorization code', 'accuweaver-wp-mcp' ), 400 );
 		}
 		// A code that fails its binding is destroyed, including when the parameter
 		// is simply absent: answering differently would tell an attacker holding a
@@ -463,7 +466,7 @@ class Token_Controller extends \WP_REST_Controller {
 				'invalid_grant',
 				sprintf(
 					// translators: Name of the parameter that did not match.
-					\__( 'The %s does not match the authorization request', 'indieauth' ),
+					\__( 'The %s does not match the authorization request', 'accuweaver-wp-mcp' ),
 					$failed
 				),
 				400
@@ -472,11 +475,11 @@ class Token_Controller extends \WP_REST_Controller {
 		if ( isset( $return['code_challenge'] ) ) {
 			if ( ! isset( $args['code_verifier'] ) ) {
 				$codes->destroy( $args['code'] );
-				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'indieauth' ), 400 );
+				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'accuweaver-wp-mcp' ), 400 );
 			}
 			if ( ! pkce_verifier( $return['code_challenge'], $args['code_verifier'], $return['code_challenge_method'] ) ) {
 				$codes->destroy( $args['code'] );
-				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'indieauth' ), 400 );
+				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'accuweaver-wp-mcp' ), 400 );
 			}
 			unset( $return['code_challenge'] );
 			unset( $return['code_challenge_method'] );

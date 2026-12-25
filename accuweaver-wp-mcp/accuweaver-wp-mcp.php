@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       AccuWeaver WordPress MCP
+ * Plugin Name:       AccuWeaver WP MCP
  * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
- * Version:           0.6.12
- * Requires at least: 6.5
+ * Version:           0.6.13
+ * Requires at least: 6.9
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -141,7 +141,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
+		. esc_html__( 'AccuWeaver WP MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 
@@ -265,6 +265,7 @@ function register_routes() {
 		array(
 			'methods'             => \WP_REST_Server::READABLE,
 			'callback'            => __NAMESPACE__ . '\client_document',
+			// Public by design: the OAuth client document (the client_id URL) must be readable without a token.
 			'permission_callback' => '__return_true',
 		)
 	);
@@ -323,7 +324,7 @@ function kiro_branding_html( $client_id ) {
 	}
 	$text = sprintf(
 		/* translators: %s: site name */
-		__( 'Through AccuWeaver WordPress MCP on %s', 'accuweaver-wp-mcp' ),
+		__( 'Through AccuWeaver WP MCP on %s', 'accuweaver-wp-mcp' ),
 		(string) get_bloginfo( 'name' )
 	);
 	// Inline styles override IndieAuth's ".client-info img" rule (48 px wide, float left, padding) for this element only.
@@ -346,7 +347,7 @@ function logo_url() {
 function build_client_document() {
 	$document = array(
 		'client_id'     => requested_client_url(),
-		'client_name'   => 'AccuWeaver WordPress MCP',
+		'client_name'   => 'AccuWeaver WP MCP',
 		'client_uri'    => home_url( '/' ),
 		'logo_uri'      => logo_url(),
 		'redirect_uris' => array( redirect_uri() ),
@@ -596,16 +597,16 @@ function revoke_on_logout( $user_id ) {
  * from the client document unless it already has a custom name. GET only, MCP clients only.
  */
 function seed_client_name() {
-	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : '';
+	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
 	if ( 'GET' !== $method || empty( $_GET['client_id'] ) || ! is_string( $_GET['client_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- Read-only naming of a client term.
 		return;
 	}
 	seed_client_name_for( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 }
 /**
- * Client names used before 0.6.5 ("WordPress MCP server" before 0.6.4, "AccuWeaver MCP plugin" in 0.6.4). A stored term with exactly one of these names is renamed; any other custom name is kept.
+ * Client names used before the current one ("WordPress MCP server" before 0.6.4, "AccuWeaver MCP plugin" in 0.6.4, "AccuWeaver WordPress MCP" up to 0.6.12, "AccuWeaver MCP for WordPress" in the unreleased 0.6.13 branch). A stored term with exactly one of these names is renamed; any other custom name is kept.
  */
-const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugin' );
+const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugin', 'AccuWeaver WordPress MCP', 'AccuWeaver MCP for WordPress' );
 /**
  * Create the client term with the document name, or replace the fallback URL-slug name or the legacy default name.
  *
@@ -712,7 +713,7 @@ function redirect_note_styles() {
 	}
 	$css = redirect_note_css(
 		esc_url_raw( wp_unslash( $_GET['client_id'] ) ),
-		wp_unslash( $_GET['redirect_to'] )
+		wp_unslash( $_GET['redirect_to'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared exactly with the published redirect URIs in redirect_note_css(); sanitizing could change the URL.
 	);
 	// phpcs:enable
 	if ( '' !== $css ) {

@@ -1,8 +1,11 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 $login_errors = new WP_Error();
 login_header(
 	/* translators: 1. Client Name */
-	sprintf( __( 'Authorize %1$s', 'indieauth' ), empty( $client_name ) ? esc_url( $client_id ) : esc_html( $client_name ) ),
+	sprintf( __( 'Authorize %1$s', 'accuweaver-wp-mcp' ), empty( $client_name ) ? esc_url( $client_id ) : esc_html( $client_name ) ),
 	'',
 	$login_errors
 );
@@ -17,7 +20,7 @@ $current_user = wp_get_current_user();
 		<?php
 			echo wp_kses(
 				/* translators: 1. Client */
-				sprintf( __( '%1$s wants to access your site.', 'indieauth' ), $client ),
+				sprintf( __( '%1$s wants to access your site.', 'accuweaver-wp-mcp' ), $client ),
 				array(
 					'a' => array(
 						'href' => array(),
@@ -42,7 +45,7 @@ $current_user = wp_get_current_user();
 			echo get_avatar( $current_user->ID, '48' );
 			printf(
 				/* translators: 1. User Display Name 2. User Nice Name */
-				esc_html__( 'The app will use credentials of %1$s (%2$s). You can revoke access at any time.', 'indieauth' ),
+				esc_html__( 'The app will use credentials of %1$s (%2$s). You can revoke access at any time.', 'accuweaver-wp-mcp' ),
 				'<strong>' . esc_html( $current_user->display_name ) . '</strong>',
 				esc_html( $current_user->user_nicename )
 			);
@@ -52,7 +55,7 @@ $current_user = wp_get_current_user();
 
 	<?php require plugin_dir_path( __FILE__ ) . 'indieauth-notices.php'; ?>
 	<div class="scope-info">
-		<?php esc_html_e( 'Below select the privileges you would like to grant the application.', 'indieauth' ); ?>
+		<?php esc_html_e( 'Below select the privileges you would like to grant the application.', 'accuweaver-wp-mcp' ); ?>
 		<ul>
 		<?php self::scope_list( $scopes ); ?>
 		</ul>
@@ -64,7 +67,7 @@ $current_user = wp_get_current_user();
 	if ( 0 !== $expiration ) {
 		printf(
 			/* translators: 1. human time difference */
-			'⌛ ' . esc_html__( 'The client will have access for %1$s.', 'indieauth' ),
+			'⌛ ' . esc_html__( 'The client will have access for %1$s.', 'accuweaver-wp-mcp' ),
 			esc_html( human_time_diff( time(), time() + $expiration ) )
 		);
 	}
@@ -89,9 +92,9 @@ $current_user = wp_get_current_user();
 			<input type="hidden" name="code_challenge" value="<?php echo esc_attr( $code_challenge ); ?>" />
 			<input type="hidden" name="code_challenge_method" value="<?php echo esc_attr( $code_challenge_method ); ?>" />
 		<?php } ?>
-		<button name="wp-submit" value="authorize" class="button button-primary button-large"><?php esc_html_e( 'Approve', 'indieauth' ); ?></button>
-		<a name="wp-submit" value="cancel" class="button button-large" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Cancel', 'indieauth' ); ?></a>
+		<button name="wp-submit" value="authorize" class="button button-primary button-large"><?php esc_html_e( 'Approve', 'accuweaver-wp-mcp' ); ?></button>
+		<a name="wp-submit" value="cancel" class="button button-large" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Cancel', 'accuweaver-wp-mcp' ); ?></a>
 	</p>
 </form>
 <?php /* translators: 1. Redirect URI */ ?>
-<div class="message redirect-info"><?php printf( esc_html__( 'You will be redirected to %1$s after approving this application.', 'indieauth' ), '<code>' . esc_url( $redirect_uri, \IndieAuth\redirect_uri_protocols( $redirect_uri ) ) . '</code>' ); ?></div>
+<div class="message redirect-info"><?php printf( esc_html__( 'You will be redirected to %1$s after approving this application.', 'accuweaver-wp-mcp' ), '<code>' . esc_url( $redirect_uri, \IndieAuth\redirect_uri_protocols( $redirect_uri ) ) . '</code>' ); ?></div>

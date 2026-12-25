@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Rest;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Introspection Controller Functionality.

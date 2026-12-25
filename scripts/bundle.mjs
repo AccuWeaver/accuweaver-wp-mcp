@@ -54,11 +54,11 @@ export function renderPhp(m) {
 }
 
 export function renderNotes(template, m, changelog, version, tag) {
-  const rel = (k) => `https://github.com/roboweaver/accuweaver-wp-mcp/releases/download/${tag}/${assetName(m[k])}`;
+  const rel = (k) => `https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/download/${tag}/${assetName(m[k])}`;
   const vars = {
     VERSION: version,
     TAG: tag,
-    PLUGIN_ZIP_URL: `https://github.com/roboweaver/accuweaver-wp-mcp/releases/download/${tag}/accuweaver-wp-mcp-${version}.zip`,
+    PLUGIN_ZIP_URL: `https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/download/${tag}/accuweaver-wp-mcp-${version}.zip`,
     MCP_VERSION: m.mcpServer.version,
     MCP_URL: m.mcpServer.assetUrl,
     MCP_SOURCE_URL: m.mcpServer.releaseUrl,

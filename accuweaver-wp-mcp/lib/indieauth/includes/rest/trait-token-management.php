@@ -9,6 +9,9 @@ namespace IndieAuth\Rest;
 
 use IndieAuth\Tokens;
 use function IndieAuth\get_user_by_identifier;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Trait providing shared token management for REST controllers.

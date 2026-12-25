@@ -31,8 +31,12 @@ jobs:
           fi
       - name: Bundle manifest is valid and bundle-data.php is in sync
         run: node scripts/bundle.mjs check
+      - name: Vendored IndieAuth matches the pinned fork commit (clones pin.url)
+        run: node scripts/vendor-indieauth.mjs --check
+      - name: No mcp-adapter text domain left in the bundled adapter
+        run: node scripts/vendor-indieauth.mjs --check-adapter
       # php is preinstalled on ubuntu-latest runners
       - name: Plugin PHP lint and tests
         run: |
-          php -l accuweaver-wp-mcp/accuweaver-wp-mcp.php
+          find accuweaver-wp-mcp -name '*.php' -not -path '*/lib/*' -print0 | xargs -0 -n1 php -l
           php accuweaver-wp-mcp/tests/run.php

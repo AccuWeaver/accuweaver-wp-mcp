@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 if ( ! defined( 'INDIEAUTH_REFRESH_MAX_LIFETIME' ) ) {
 	// Longest refresh token lifetime in seconds (90 days).
 	define( 'INDIEAUTH_REFRESH_MAX_LIFETIME', 90 * DAY_IN_SECONDS );

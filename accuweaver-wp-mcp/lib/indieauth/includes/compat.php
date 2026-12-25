@@ -10,6 +10,9 @@
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Map of pre-4.7.0 global class names to their namespaced replacements.

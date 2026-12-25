@@ -9,6 +9,9 @@ namespace IndieAuth\Ticket;
 
 use IndieAuth\IndieAuth;
 use IndieAuth\WP_Admin\External_Token_List_Table;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Generates page for external token UI.
@@ -40,7 +43,7 @@ class External_Token_Page {
 	 * @access public
 	 */
 	public static function admin_menu() {
-		\add_users_page( \__( 'Manage External Tokens', 'indieauth' ), \__( 'Manage External Tokens', 'indieauth' ), 'read', 'indieauth_external_token', array( self::class, 'options_form' ) );
+		\add_users_page( \__( 'Manage External Tokens', 'accuweaver-wp-mcp' ), \__( 'Manage External Tokens', 'accuweaver-wp-mcp' ), 'read', 'indieauth_external_token', array( self::class, 'options_form' ) );
 	}
 
 	/**
@@ -61,7 +64,7 @@ class External_Token_Page {
 		IndieAuth::schedule();
 
 		$token_table = new External_Token_List_Table();
-		echo '<div class="wrap"><h2>' . \esc_html__( 'Manage External Tokens', 'indieauth' ) . '</h2>';
+		echo '<div class="wrap"><h2>' . \esc_html__( 'Manage External Tokens', 'accuweaver-wp-mcp' ) . '</h2>';
 		echo '<form method="get">';
 		echo '<input type="hidden" name="page" value="indieauth_external_token" />';
 		$token_table->prepare_items();

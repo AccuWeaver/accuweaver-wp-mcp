@@ -88,7 +88,7 @@ class McpValidator {
 
 		$value = $annotations['lastModified'];
 		if ( ! is_string( $value ) || ! self::validate_iso8601_timestamp( $value ) ) {
-			return array( __( 'Annotation field lastModified must be an ISO 8601 timestamp with a time zone', 'mcp-adapter' ) );
+			return array( __( 'Annotation field lastModified must be an ISO 8601 timestamp with a time zone', 'accuweaver-wp-mcp' ) );
 		}
 
 		return array();

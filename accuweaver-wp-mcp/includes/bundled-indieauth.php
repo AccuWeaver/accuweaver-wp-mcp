@@ -134,7 +134,7 @@ function indieauth_notice( array $info ) {
 		return array(
 			'level' => 'info',
 			/* translators: %s: IndieAuth version */
-			'text'  => sprintf( __( 'AccuWeaver MCP is using the bundled IndieAuth %s.', 'accuweaver-wp-mcp' ), $info['version'] ),
+			'text'  => sprintf( __( 'AccuWeaver WP MCP is using the bundled IndieAuth %s.', 'accuweaver-wp-mcp' ), $info['version'] ),
 		);
 	}
 	if ( SOURCE_STANDALONE !== $info['source'] ) {
@@ -143,7 +143,7 @@ function indieauth_notice( array $info ) {
 	$older = '' !== $info['bundled_version'] && '' !== $info['version'] && version_compare( $info['version'], $info['bundled_version'], '<' );
 	$text  = sprintf(
 		/* translators: 1: installed IndieAuth version, 2: bundled IndieAuth version */
-		__( 'AccuWeaver MCP is using the installed IndieAuth plugin %1$s. The bundled copy %2$s is not loaded.', 'accuweaver-wp-mcp' ),
+		__( 'AccuWeaver WP MCP is using the installed IndieAuth plugin %1$s. The bundled copy %2$s is not loaded.', 'accuweaver-wp-mcp' ),
 		'' !== $info['version'] ? $info['version'] : __( '(unknown version)', 'accuweaver-wp-mcp' ),
 		'' !== $info['bundled_version'] ? $info['bundled_version'] : __( '(unknown version)', 'accuweaver-wp-mcp' )
 	);

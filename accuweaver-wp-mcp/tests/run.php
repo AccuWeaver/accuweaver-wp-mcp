@@ -24,6 +24,7 @@ namespace {
 	function site_url( $p = '' ) { return $GLOBALS['site'] ?? 'https://example.com'; }
 	function sanitize_text_field( $s ) { return $s; }
 	function wp_unslash( $s ) { return $s; }
+	function map_deep( $v, $cb ) { return is_array( $v ) ? array_map( function ( $x ) use ( $cb ) { return map_deep( $x, $cb ); }, $v ) : call_user_func( $cb, $v ); }
 	function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
 	function apply_filters( $t, $v ) { return array_key_exists( $t, $GLOBALS['filters'] ) ? $GLOBALS['filters'][ $t ] : $v; }
 	function __( $s ) { return $s; }
@@ -311,10 +312,10 @@ namespace {
 	check( 'copilot command: quoted values, http transport', "copilot mcp add --transport http 'n' 'https://example.com/m'" === M\copilot_cli_command( 'https://example.com/m', 'n' ) );
 	check( 'copilot command: quote in value is escaped', false !== strpos( M\copilot_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
 	check( 'copilot snippet: no oauth, no redirect, no port; entry under mcpServers', ! preg_match( '/oauth|redirect/i', M\copilot_url_snippet( $kurl, 'n' ) ) && array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) ) ) === json_decode( M\copilot_url_snippet( $kurl, 'n' ), true ) );
-	$rcmd  = M\kiro_registry_command();
+	$rurl  = M\kiro_registry_docs_url();
 	$rhtml = M\kiro_registry_html();
-	check( 'registry command: creates the registry file', 0 === strpos( $rcmd, 'mkdir -p ~/.kiro/powers/registries && curl' ) && false !== strpos( $rcmd, 'curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ' ) && false === strpos( $rcmd, 'printf' ) && '/accuweaver.json' === substr( $rcmd, -strlen( '/accuweaver.json' ) ) );
-	check( 'registry html: command is escaped in a code block', false !== strpos( $rhtml, '<code>mkdir -p ~/.kiro/powers/registries &amp;&amp; curl' ) && false !== strpos( $rhtml, ' -o ~/.kiro/powers/registries/accuweaver.json</code>' ) && false === strpos( $rhtml, '&& ' ) );
+	check( 'registry docs url: setup guide section on GitHub', 'https://github.com/AccuWeaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo' === $rurl );
+	check( 'registry html: links the docs, no remote command', false !== strpos( $rhtml, '<a href="' . $rurl . '">' ) && false === strpos( $rhtml, 'curl' ) && false === strpos( $rhtml, 'raw.githubusercontent.com' ) );
 	check( 'kiro command: quote in value is escaped', false !== strpos( M\kiro_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
 	check( 'kiro snippet: server entry under mcpServers', array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl ) ) ) === json_decode( M\kiro_url_snippet( $kurl, 'n' ), true ) );
 	$bd = M\bundle_data();
@@ -395,7 +396,7 @@ namespace {
 	check( 'authorize: all scopes present is true', true === M\mcp_authorize( array( 'read', 'create' ) ) );
 	check( 'mcp_permission matches mcp_authorize', true === M\mcp_permission() );
 	// Consent name seeding.
-	$doc_name = 'AccuWeaver WordPress MCP';
+	$doc_name = 'AccuWeaver WP MCP';
 	$_SERVER['REQUEST_METHOD'] = 'GET';
 	$_GET = array( 'client_id' => $mcp );
 	M\seed_client_name();
@@ -439,6 +440,17 @@ namespace {
 	check( 'seed: keeps a stored icon', array() === $GLOBALS['term_meta'] );
 	unset( IndieAuth\Clients::$terms[ $mcp ]['icon'] );
 	check( 'seed: keeps a custom name', array() === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+	foreach ( array( 'AccuWeaver WordPress MCP', 'AccuWeaver MCP for WordPress' ) as $old_name ) {
+		IndieAuth\Clients::$terms[ $mcp ]['name'] = $old_name;
+		M\seed_client_name();
+		check( 'seed: renames the stored name "' . $old_name . '" to "' . $doc_name . '"', array( array( 19, 'indieauth_client', array( 'name' => $doc_name ) ) ) === $GLOBALS['updated_terms'] && array() === IndieAuth\Clients::$added );
+		$GLOBALS['updated_terms'] = array();
+	}
+	check( 'seed: new display name is AccuWeaver WP MCP', 'AccuWeaver WP MCP' === $doc_name );
+	IndieAuth\Clients::$terms[ $mcp ]['name'] = 'My custom name';
+	M\seed_client_name();
+	check( 'seed: custom name still untouched after legacy migrations', array() === $GLOBALS['updated_terms'] );
+	$GLOBALS['term_meta'] = array();
 	IndieAuth\Clients::$terms = array();
 	$_GET = array( 'client_id' => 'https://micropub.example.org/' );
 	M\seed_client_name();
@@ -478,7 +490,7 @@ namespace {
 	$html = M\kiro_branding_html( $kiro );
 	check( 'branding: kiro gets the badge at 24 px', false !== strpos( $html, 'logo-badge-64.png' ) && false !== strpos( $html, 'width="24"' ) );
 	check( 'branding: square badge, one-line flex layout', false !== strpos( $html, 'width:24px;height:24px' ) && false !== strpos( $html, 'object-fit:contain' ) && false !== strpos( $html, 'float:none' ) && false !== strpos( $html, 'display:flex' ) );
-	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
+	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver WP MCP on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
 	check( 'branding: own client gets nothing', '' === M\kiro_branding_html( $mcp ) );
 	check( 'branding: unknown client gets nothing', '' === M\kiro_branding_html( 'https://micropub.example.org/' ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
@@ -539,8 +551,8 @@ namespace {
 		$_POST = array();
 	}
 	$html = M\kiro_branding_html( $cop );
-	check( 'branding: copilot gets the AccuWeaver line and badge', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on' ) && false !== strpos( $html, 'logo-badge-64.png' ) );
-	check( 'branding: vscode gets the AccuWeaver line', false !== strpos( M\kiro_branding_html( $vsc ), 'Through AccuWeaver WordPress MCP on' ) );
+	check( 'branding: copilot gets the AccuWeaver line and badge', false !== strpos( $html, 'Through AccuWeaver WP MCP on' ) && false !== strpos( $html, 'logo-badge-64.png' ) );
+	check( 'branding: vscode gets the AccuWeaver line', false !== strpos( M\kiro_branding_html( $vsc ), 'Through AccuWeaver WP MCP on' ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_copilot'] = '0';
 	check( 'copilot option 0: ids off, Kiro stays on', ! M\is_mcp_client( $cop ) && ! M\is_mcp_client( $vsc ) && M\is_mcp_client( $kiro ) );
 	check( 'copilot option 0: no redirect, no branding', false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/callback', $cop ) && '' === M\kiro_branding_html( $cop ) && '' === M\kiro_branding_html( $vsc ) );
@@ -707,5 +719,9 @@ namespace {
 	require __DIR__ . '/tools-test.php';
 	// Bundled IndieAuth loader, notices, refresh setting. Needs the stubs tools-test.php defines.
 	require __DIR__ . '/loader-test.php';
+	// Uninstall.
+	require __DIR__ . '/uninstall-test.php';
+	// Changelog, docs and setup page wording.
+	require __DIR__ . '/docs-test.php';
 	exit( $fail ? 1 : 0 );
 }

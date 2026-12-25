@@ -1,10 +1,10 @@
-=== AccuWeaver WordPress MCP ===
+=== AccuWeaver WP MCP ===
 Contributors: accuweaver
 Tags: mcp, ai, oauth, rest-api, indieauth
-Requires at least: 6.5
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.12
+Stable tag: 0.6.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,7 @@ Install in this order:
 1. IndieAuth: nothing to install. It is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
 2. accuweaver-wp-mcp (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
 3. Your MCP client: add the site as a remote HTTP server, as described in the Kiro entry above. Nothing runs on your computer besides the client.
-The release page https://github.com/roboweaver/accuweaver-wp-mcp/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI and the token lifetime.
+The release page https://github.com/AccuWeaver/accuweaver-wp-mcp/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI and the token lifetime.
 = The bundled IndieAuth =
 The bundled AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). 
 * It shows the user's name on the consent screen and a softer loopback notice.
@@ -54,7 +54,7 @@ The GitHub Copilot app, Copilot CLI and VS Code with Copilot connect with a URL-
 The plugin runs on your own server. It makes outbound requests only in these cases, and only to the addresses named here.
 
 * OAuth client discovery (IndieAuth). When an AI client starts sign-in, the site fetches the client's `client_id` URL (an https address chosen by the client, for example your own site's /wp-json/accuweaver-mcp/v1/client document) to read the client name, logo and redirect URIs. Data sent: a plain HTTP GET with no user data. Service: whichever site hosts that client document. Terms and privacy depend on that host.
-* Kiro client metadata. When Kiro's built-in identity is accepted (on by default, option `accuweaver_mcp_accept_kiro`), the site fetches https://kiro.dev/oauth/client-metadata.json during sign-in. Data sent: a plain HTTP GET with no user data. Service: Kiro, https://kiro.dev. Terms of service: https://kiro.dev/terms/ . Privacy policy: https://kiro.dev/privacy-policy/ .
+* Kiro client metadata. When Kiro's built-in identity is accepted (on by default, option `accuweaver_mcp_accept_kiro`), the site fetches https://kiro.dev/oauth/client-metadata.json during sign-in. Data sent: a plain HTTP GET with no user data. Service: Kiro (Amazon Web Services), https://kiro.dev. Terms: https://kiro.dev/license/ and https://aws.amazon.com/terms/ . Privacy notice: https://aws.amazon.com/privacy/ .
 * GitHub Copilot and VS Code client metadata. When their identities are accepted (on by default, option `accuweaver_mcp_accept_copilot`), the site fetches https://github.com/copilot/desktop/client-metadata.json (GitHub Copilot app) or https://vscode.dev/oauth/client-metadata.json (VS Code) during sign-in. Data sent: a plain HTTP GET with no user data. Services: GitHub, https://github.com (Terms of service: https://docs.github.com/site-policy/github-terms/github-terms-of-service . Privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement ), and Microsoft for vscode.dev (Privacy statement: https://privacy.microsoft.com/privacystatement ).
 * Web Sign-In and ticket or external-token requests (bundled IndieAuth). If you use those IndieAuth features, the site requests the profile or token endpoint URL that the other party supplies. Data sent: the request needed for that protocol step (for example an authorization code or token). Service: the site that the user or client names.
 * Loopback health check. The Setup page checks that the site's own login URL answers, with a request to your own site. Nothing leaves your server.
@@ -76,16 +76,25 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
-= 0.6.12 =
+= 0.6.13 =
+* The plugin is now named "AccuWeaver WP MCP" (was "AccuWeaver WordPress MCP" and, briefly, "AccuWeaver MCP for WordPress"): plugin header, readme title, consent page (client_name and branding line), admin notices and docs. The slug, folder, text domain and REST namespace are unchanged.
+* Upgrade: a stored client name "AccuWeaver WordPress MCP" or "AccuWeaver MCP for WordPress" is renamed to "AccuWeaver WP MCP" on the next sign-in. Custom names are kept.
+* New logo (a custom circuit-line W), used on the MCP Setup page, the sign-in approval page and the directory icons and banners.
+* Requires WordPress 6.9 or later (was 6.5): the MCP tools use the Abilities API added in 6.9.
+* MCP Setup page: the Kiro power registry section links to the setup guide on GitHub for the terminal command, instead of showing a command that downloads a file from GitHub.
+* Uninstall removes the plugin's own options (accuweaver_mcp_force_reauth, accuweaver_mcp_refresh_days, accuweaver_mcp_accept_kiro, accuweaver_mcp_accept_copilot, accuweaver_mcp_client_ids). IndieAuth tokens, clients and settings are kept.
+* Request method and consent scope input is unslashed and sanitized before it is checked.
+* Bundled IndieAuth and mcp-adapter, packaging changes for WordPress.org only: direct-access guards, text domain accuweaver-wp-mcp, the unused cURL fetch function of php-mf2 removed and parse_url() replaced by wp_parse_url(). The changes are listed in each VERSION.txt and in THIRD-PARTY-NOTICES.txt.
+* Readme: working Kiro terms and privacy links in External services.
 * Readme: contributors, tags, tested up to WordPress 7.2, and new External services and Privacy sections (including the GitHub Copilot, VS Code and Kiro client metadata fetches); the hotlinked logo line is removed.
 * MCP Setup page: a GitHub Copilot section with the `copilot mcp add --transport http` command and the `~/.copilot/mcp-config.json` entry for this site (URL only, `tools: ["*"]`). Several sites: one entry per site with a unique name. Microsoft 365 Copilot and Copilot on github.com are not supported. The optional plugin accuweaver-wp-sites has a manage-sites-copilot skill. Tested with the GitHub Copilot app 1.8.0.
-* GitHub Copilot and VS Code can sign in with their built-in client identities, on by default (option `accuweaver_mcp_accept_copilot`; set it to 0, or return false from the filter `accuweaver_mcp_accept_copilot`, to turn it off). It accepts https://github.com/copilot/desktop/client-metadata.json and https://vscode.dev/oauth/client-metadata.json, so a URL-only entry works. Loopback redirects (http on 127.0.0.1 or localhost, ports 1024 to 65535, no query or fragment): GitHub Copilot paths / and /callback, VS Code path /. Exact redirects published by the clients, such as github-app://oauth/callback and https://vscode.dev/redirect, need no rule. Scopes are limited to read, create, update and delete, never users. The approval page names the client and adds the line "Through AccuWeaver WordPress MCP on <site name>". The filter `accuweaver_mcp_known_client_ids` changes the allow-list. Copilot cloud agent and code review do not support OAuth remote servers.
+* GitHub Copilot and VS Code can sign in with their built-in client identities, on by default (option `accuweaver_mcp_accept_copilot`; set it to 0, or return false from the filter `accuweaver_mcp_accept_copilot`, to turn it off). It accepts https://github.com/copilot/desktop/client-metadata.json and https://vscode.dev/oauth/client-metadata.json, so a URL-only entry works. Loopback redirects (http on 127.0.0.1 or localhost, ports 1024 to 65535, no query or fragment): GitHub Copilot paths / and /callback, VS Code path /. Exact redirects published by the clients, such as github-app://oauth/callback and https://vscode.dev/redirect, need no rule. Scopes are limited to read, create, update and delete, never users. The approval page names the client and adds the line "Through AccuWeaver WP MCP on <site name>". The filter `accuweaver_mcp_known_client_ids` changes the allow-list. Copilot cloud agent and code review do not support OAuth remote servers.
 * MCP Setup page: the kiro-cli command is now the main way to add a site; the kiro:// link, which did not add the server in Kiro IDE, is removed.
 = 0.6.10 =
 * Smaller logo files; the original logo is no longer in the plugin zip.
 * The MCP Setup page and the docs give a one-line terminal command that downloads the Kiro power registry file (powers-registry.json from GitHub) to ~/.kiro/powers/registries/accuweaver.json; run it again to update. The power shows its icon only when installed from the registry, so uninstall a copy added by URL or folder first.
 * Fix: the red "redirect URL does not match the client ID" warning no longer shows for an MCP client (this plugin's client IDs and Kiro) when the redirect is a loopback address the plugin accepts, such as http://127.0.0.1:53686/callback. Other redirects keep the warning.
-* The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WordPress MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork, which is now 5.1.0.4-accuweaver (bundle.json and indieauth-pin.json updated; release https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4).
+* The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WP MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork, which is now 5.1.0.4-accuweaver (bundle.json and indieauth-pin.json updated; release https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4).
 * New logo: shown on the MCP Setup page header and on the sign-in approval page (the client document now has logo_uri, and the stored client for this plugin gets it as its icon when it has none; Kiro's own entry keeps its own name and logo). The logo files are in assets/logo/.
 * The power accuweaver-wp-sites has a logo through a local-type Kiro registry file, powers-registry.json in the GitHub repository, which the setup command downloads (see the README).
 * The MCP Setup page has an "Add to Kiro" section for this site: a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).

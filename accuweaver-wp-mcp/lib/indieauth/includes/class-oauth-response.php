@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // phpcs:disable Universal.Files.SeparateFunctionsFromOO.Mixed
 

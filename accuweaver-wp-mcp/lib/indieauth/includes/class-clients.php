@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * The clients (applications) known to the site.
@@ -48,18 +51,18 @@ final class Clients {
 	 */
 	public static function register() {
 		$labels = array(
-			'name'          => \_x( 'IndieAuth Applications', 'taxonomy general name', 'indieauth' ),
-			'singular_name' => \_x( 'IndieAuth Applications', 'taxonomy singular name', 'indieauth' ),
-			'search_items'  => \_x( 'Search IndieAuth Applications', 'search locations', 'indieauth' ),
-			'popular_items' => \_x( 'Popular Applications', 'popular locations', 'indieauth' ),
-			'all_items'     => \_x( 'All Applications', 'all taxonomy items', 'indieauth' ),
-			'edit_item'     => \_x( 'Edit Application', 'edit taxonomy item', 'indieauth' ),
-			'view_item'     => \_x( 'View Application Archive', 'view taxonomy item', 'indieauth' ),
-			'update_item'   => \_x( 'Update Application', 'update taxonomy item', 'indieauth' ),
-			'add_new_item'  => \_x( 'Add New Application', 'add taxonomy item', 'indieauth' ),
-			'new_item_name' => \_x( 'New Application', 'new taxonomy item', 'indieauth' ),
-			'not found'     => \_x( 'No applications found', 'no clients found', 'indieauth' ),
-			'no_terms'      => \_x( 'No applications', 'no locations', 'indieauth' ),
+			'name'          => \_x( 'IndieAuth Applications', 'taxonomy general name', 'accuweaver-wp-mcp' ),
+			'singular_name' => \_x( 'IndieAuth Applications', 'taxonomy singular name', 'accuweaver-wp-mcp' ),
+			'search_items'  => \_x( 'Search IndieAuth Applications', 'search locations', 'accuweaver-wp-mcp' ),
+			'popular_items' => \_x( 'Popular Applications', 'popular locations', 'accuweaver-wp-mcp' ),
+			'all_items'     => \_x( 'All Applications', 'all taxonomy items', 'accuweaver-wp-mcp' ),
+			'edit_item'     => \_x( 'Edit Application', 'edit taxonomy item', 'accuweaver-wp-mcp' ),
+			'view_item'     => \_x( 'View Application Archive', 'view taxonomy item', 'accuweaver-wp-mcp' ),
+			'update_item'   => \_x( 'Update Application', 'update taxonomy item', 'accuweaver-wp-mcp' ),
+			'add_new_item'  => \_x( 'Add New Application', 'add taxonomy item', 'accuweaver-wp-mcp' ),
+			'new_item_name' => \_x( 'New Application', 'new taxonomy item', 'accuweaver-wp-mcp' ),
+			'not found'     => \_x( 'No applications found', 'no clients found', 'accuweaver-wp-mcp' ),
+			'no_terms'      => \_x( 'No applications', 'no locations', 'accuweaver-wp-mcp' ),
 		);
 
 		$args = array(
@@ -74,7 +77,7 @@ final class Clients {
 			'show_tagcloud'      => false,
 			'show_in_quick_edit' => false,
 			'show_admin_column'  => false,
-			'description'        => \__( 'Stores information in IndieAuth Client Applications', 'indieauth' ),
+			'description'        => \__( 'Stores information in IndieAuth Client Applications', 'accuweaver-wp-mcp' ),
 		);
 
 		$object_types = \apply_filters( 'indieauth_client_taxonomy_object_types', array( 'post', 'page', 'attachment' ) );
@@ -87,7 +90,7 @@ final class Clients {
 			array(
 				'object_subtype'    => 'indieauth_client',
 				'type'              => 'string',
-				'description'       => \__( 'IndieAuth Client Application Icon', 'indieauth' ),
+				'description'       => \__( 'IndieAuth Client Application Icon', 'accuweaver-wp-mcp' ),
 				'single'            => true,
 				'sanitize_callback' => 'esc_url_raw',
 				'show_in_rest'      => true,
@@ -99,7 +102,7 @@ final class Clients {
 			array(
 				'object_subtype'    => 'indieauth_client',
 				'type'              => 'string',
-				'description'       => \__( 'IndieAuth Client Application URI', 'indieauth' ),
+				'description'       => \__( 'IndieAuth Client Application URI', 'accuweaver-wp-mcp' ),
 				'single'            => true,
 				'sanitize_callback' => 'esc_url_raw',
 				'show_in_rest'      => true,
@@ -111,7 +114,7 @@ final class Clients {
 			array(
 				'object_subtype' => 'indieauth_client',
 				'type'           => 'integer',
-				'description'    => \__( 'Last Modified Client Timestamp', 'indieauth' ),
+				'description'    => \__( 'Last Modified Client Timestamp', 'accuweaver-wp-mcp' ),
 				'single'         => true,
 				'show_in_rest'   => true,
 			)
@@ -260,11 +263,11 @@ final class Clients {
 			);
 		}
 		if ( empty( $terms ) ) {
-			return new \WP_Error( 'not_found', \__( 'No Term Found', 'indieauth' ) );
+			return new \WP_Error( 'not_found', \__( 'No Term Found', 'accuweaver-wp-mcp' ) );
 		}
 
 		if ( 1 !== count( $terms ) ) {
-			return new \WP_Error( 'multiples', \__( 'Multiple Terms Found', 'indieauth' ), $terms );
+			return new \WP_Error( 'multiples', \__( 'Multiple Terms Found', 'accuweaver-wp-mcp' ), $terms );
 		}
 
 		$term = $terms[0];
