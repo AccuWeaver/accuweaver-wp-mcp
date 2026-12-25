@@ -1,0 +1,23 @@
+{
+  "name": "accuweaver",
+  "owner": {
+    "name": "Rob Weaver",
+    "email": "rob@accuweaver.com"
+  },
+  "metadata": {
+    "description": "AccuWeaver plugins for GitHub Copilot",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "accuweaver-wp-sites",
+      "description": "Add, list, enable, disable and remove the WordPress sites that GitHub Copilot connects to through the accuweaver-wp-mcp plugin.",
+      "version": "1.0.0",
+      "source": "./powers/accuweaver-wp-sites",
+      "author": { "name": "Rob Weaver", "url": "https://github.com/roboweaver" },
+      "homepage": "https://github.com/roboweaver/accuweaver-wp-mcp",
+      "license": "GPL-2.0-or-later",
+      "keywords": ["wordpress", "mcp", "accuweaver", "sites"]
+    }
+  ]
+}

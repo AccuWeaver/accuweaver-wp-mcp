@@ -120,6 +120,19 @@ If Kiro opens two sign-in tabs for one click, complete the newest tab; it works.
 
 By default the plugin accepts its own client document and Kiro's built-in identity, so Kiro can connect with a URL-only entry (no `oauth` block). To turn Kiro's built-in identity off, set the option `accuweaver_mcp_accept_kiro` to `0`, for example `wp option update accuweaver_mcp_accept_kiro 0`, or return false from the filter `accuweaver_mcp_accept_kiro`. Kiro's default scopes are then mapped to read, create, update and delete (never users). Check the app name "Kiro", the redirect and the scopes on the approval page. See the README section "Kiro's built-in identity".
 
+## GitHub Copilot
+The GitHub Copilot app, the Copilot CLI and VS Code with Copilot connect with a URL-only entry in `~/.copilot/mcp-config.json` (no `oauth` block, no port). Copilot signs in with its built-in identity, once per site, on a random loopback port. This needs plugin 0.6.11 or later on each site; the option `accuweaver_mcp_accept_copilot` is on by default (set it to `0` to turn it off). Tested with the GitHub Copilot app 1.8.0.
+Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp` (Settings > MCP Setup on each site prints this command and the entry for that site), or paste the entry into the file. For several sites, add one entry per site with a unique name; each site has its own sign-in:
+```json
+{
+  "mcpServers": {
+    "wpLocal": { "type": "http", "url": "http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] },
+    "wpDev":   { "type": "http", "url": "https://dev.example.com/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] }
+  }
+}
+```
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `roboweaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
+
 ## Token lifetime
 
 When an administrator has never saved the IndieAuth option `indieauth_expires_in`, the plugin sets the access token lifetime to 4 hours (14400 s). This default applies to every IndieAuth client on the site. On a real site, set 8 hours so that a working day does not need a new sign-in:

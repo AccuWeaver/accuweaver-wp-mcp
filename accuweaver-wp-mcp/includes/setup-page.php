@@ -176,18 +176,6 @@ function kiro_url_snippet( $mcp_url, $name ) {
 }
 
 /**
- * Kiro deep link that adds this site after the user confirms in Kiro (user MCP config, disabled until enabled).
- *
- * @param string $mcp_url MCP endpoint URL.
- * @param string $name    Server name.
- * @return string Link.
- */
-function kiro_add_link( $mcp_url, $name ) {
-	$json = wp_json_encode( kiro_url_entry( $mcp_url ), JSON_UNESCAPED_SLASHES );
-	return 'kiro://kiro.mcp/add?name=' . rawurlencode( $name ) . '&config=' . rawurlencode( (string) $json );
-}
-
-/**
  * Terminal command that creates the AccuWeaver power registry file for Kiro.
  *
  * @return string
@@ -215,6 +203,44 @@ function kiro_cli_command( $mcp_url, $name ) {
 		return "'" . str_replace( "'", "'\\''", (string) $v ) . "'";
 	};
 	return 'kiro-cli mcp add --name ' . $q( $name ) . ' --url ' . $q( $mcp_url ) . ' --scope global';
+}
+/**
+ * GitHub Copilot entry for ~/.copilot/mcp-config.json: URL only, all tools. Copilot signs in with its built-in
+ * identity and picks its own loopback port.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @return array Entry.
+ */
+function copilot_url_entry( $mcp_url ) {
+	return array(
+		'type'  => 'http',
+		'url'   => (string) $mcp_url,
+		'tools' => array( '*' ),
+	);
+}
+/**
+ * Snippet for ~/.copilot/mcp-config.json: the URL-only entry for this site.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param string $name    Server name.
+ * @return string JSON.
+ */
+function copilot_url_snippet( $mcp_url, $name ) {
+	$config = array( 'mcpServers' => array( $name => copilot_url_entry( $mcp_url ) ) );
+	return wp_json_encode( $config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+}
+/**
+ * copilot command that adds this site to the user MCP config.
+ *
+ * @param string $mcp_url MCP endpoint URL.
+ * @param string $name    Server name.
+ * @return string Shell command, values single-quoted.
+ */
+function copilot_cli_command( $mcp_url, $name ) {
+	$q = static function ( $v ) {
+		return "'" . str_replace( "'", "'\\''", (string) $v ) . "'";
+	};
+	return 'copilot mcp add --transport http ' . $q( $name ) . ' ' . $q( $mcp_url );
 }
 /**
  * Pinned bundle data (generated from bundle.json at build time), or an empty array.
@@ -435,14 +461,19 @@ function render_setup_page() {
 	$kiro_url  = mcp_route_url();
 	$kiro_name = kiro_server_name( $kiro_url );
 	echo '<h2>' . esc_html__( 'Add this site to Kiro', 'accuweaver-wp-mcp' ) . '</h2>';
-	echo '<p>' . esc_html__( 'The entry is only the URL of this site. There is no oauth block and no port: Kiro signs in with its built-in identity, once per site, and chooses its own loopback port. Pick one of the ways below.', 'accuweaver-wp-mcp' ) . '</p>';
-	echo '<p><a class="button button-primary" href="' . esc_url( kiro_add_link( $kiro_url, $kiro_name ), array( 'kiro' ) ) . '">' . esc_html__( 'Add to Kiro', 'accuweaver-wp-mcp' ) . '</a> ' . esc_html__( 'Kiro asks you to confirm, saves the entry in your user MCP config, and asks whether to enable it.', 'accuweaver-wp-mcp' ) . '</p>';
-	echo '<p>' . esc_html__( 'Or run this command in a terminal:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'The entry is only the URL of this site. There is no oauth block and no port: Kiro signs in with its built-in identity, once per site, and chooses its own loopback port. Use one of the two options below.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'Option 1. Run this command in a terminal. It needs Kiro CLI installed and signed in (kiro-cli login):', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<p><code>' . esc_html( kiro_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
-	echo '<p>' . esc_html__( 'Or paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'Option 2. Paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="8" readonly>' . esc_textarea( (string) kiro_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
 	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, uninstall it first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo kiro_registry_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_registry_html().
+	echo '<h2>' . esc_html__( 'Add this site to GitHub Copilot', 'accuweaver-wp-mcp' ) . '</h2>';
+	echo '<p>' . esc_html__( 'For the GitHub Copilot app, the Copilot CLI and VS Code with Copilot. The entry is only the URL of this site; Copilot signs in with its built-in identity, once per site. Microsoft 365 Copilot and Copilot on github.com do not support this. Option 1. Run this command in a terminal (Copilot CLI installed):', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p><code>' . esc_html( copilot_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
+	echo '<p>' . esc_html__( 'Option 2. Paste this under "mcpServers" in ~/.copilot/mcp-config.json:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<textarea class="large-text code" rows="10" readonly>' . esc_textarea( (string) copilot_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
+	echo '<p>' . esc_html__( 'To manage several sites from chat, install the AccuWeaver WordPress Sites plugin from https://github.com/roboweaver/accuweaver-wp-mcp (path powers/accuweaver-wp-sites) with its manage-sites-copilot skill. It is optional.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
 		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-wp-mcp' ), download_html( $bundle['mcp_server'] ) );

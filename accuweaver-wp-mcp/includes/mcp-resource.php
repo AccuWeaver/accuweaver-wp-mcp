@@ -1,6 +1,6 @@
 <?php
 /**
- * Auth module of the plugin. Auth glue for a remote MCP endpoint that MCP clients (Kiro) sign in to natively with
+ * Auth module of the plugin. Auth glue for a remote MCP endpoint that MCP clients (Kiro, GitHub Copilot, VS Code) sign in to natively with
  * OAuth: protected resource metadata (RFC 9728), the 401 challenge, the MCP-client and scope check, the loopback
  * redirect filter and forced re-authentication. IndieAuth sits behind this file; a later own authorization
  * server replaces IndieAuth here and nowhere else. Code outside this file calls mcp_authorize() and never IndieAuth.
@@ -257,7 +257,7 @@ function filter_redirect_uri( $valid, $redirect_uri = '', $client_id = '' ) {
 		return $valid;
 	}
 	if ( is_known_client( $client_id ) ) {
-		return known_client_redirect_ok( $redirect_uri );
+		return known_client_redirect_ok( $redirect_uri, $client_id );
 	}
 	return loopback_redirect_ok( $redirect_uri, array( '/callback', '/oauth/callback' ) );
 }
@@ -282,13 +282,30 @@ function loopback_redirect_ok( $redirect_uri, array $paths ) {
 		&& $port >= 1024 && $port <= 65535 && in_array( $parts['path'] ?? '', $paths, true );
 }
 /**
- * Redirect check for known third-party clients (Kiro): loopback, random port, the paths its client document lists.
+ * Loopback redirect paths per known client. Published exact redirects (github-app://oauth/callback,
+ * https://vscode.dev/redirect) are accepted by IndieAuth itself and need no entry here.
+ *
+ * @return array<string,string[]>
+ */
+function known_client_redirect_paths() {
+	return array(
+		KIRO_CLIENT_ID    => array( '/oauth/callback', '/kiro-mcp/oauth/callback' ),
+		VSCODE_CLIENT_ID  => array( '/' ),
+		COPILOT_CLIENT_ID => array( '/', '/callback' ),
+	);
+}
+/**
+ * Redirect check for known third-party clients: loopback, port 1024-65535, the paths listed for that client. A known
+ * client without an entry (added through the filter) gets no loopback redirects from this rule.
  *
  * @param string $redirect_uri Redirect URI.
+ * @param string $client_id    Client ID.
  * @return bool
  */
-function known_client_redirect_ok( $redirect_uri ) {
-	return loopback_redirect_ok( (string) $redirect_uri, array( '/oauth/callback', '/kiro-mcp/oauth/callback' ) );
+function known_client_redirect_ok( $redirect_uri, $client_id = '' ) {
+	$map   = known_client_redirect_paths();
+	$paths = $map[ normalize_client_id( $client_id ) ] ?? array();
+	return $paths && loopback_redirect_ok( (string) $redirect_uri, $paths );
 }
 /**
  * The scopes a known client may be granted: the requested ones that are in KIRO_SCOPES. Never users. Input that is

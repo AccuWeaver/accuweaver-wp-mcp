@@ -13,7 +13,8 @@ There is no `oauth` block and no pinned port. Kiro signs in with its built-in id
 ## Skill
 | Skill | Use it for |
 |-------|-----------|
-| `manage-sites` | Add, list, enable, disable or remove a WordPress site |
+| `manage-sites` | Add, list, enable, disable or remove a WordPress site in Kiro |
+| `manage-sites-copilot` | The same for GitHub Copilot (`~/.copilot/mcp-config.json`, `copilot mcp` commands) |
 
 ## Guarantees
 - The agent never writes `~/.kiro/settings`. Every change goes through your confirmation in Kiro, or through a command you approve.

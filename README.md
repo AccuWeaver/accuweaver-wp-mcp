@@ -86,7 +86,7 @@ mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.c
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.
 
-Without the power, Settings > MCP Setup on each site shows an "Add to Kiro" link, the `kiro-cli mcp add` command and the entry to paste.
+Without the power, Settings > MCP Setup on each site shows the `kiro-cli mcp add` command (needs Kiro CLI installed and signed in with `kiro-cli login`) and, as the second option, the entry to paste into `~/.kiro/settings/mcp.json`.
 
 ### Fixed client entry (advanced)
 Use this only when you want the site's own client document and a fixed redirect port instead of Kiro's built-in identity.
@@ -114,6 +114,19 @@ Add one entry per site to `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro
 - Add `"users"` to `oauthScopes` only if you want the user tools (see above).
 - Authenticate one server at a time. Finish or cancel a pending sign-in before you start another one.
 - If Kiro opens two sign-in tabs for one click, complete the newest tab; it works. Kiro sends the sign-in request twice ([Kiro issue 12945](https://github.com/kirodotdev/Kiro/issues/12945)).
+
+## GitHub Copilot
+The GitHub Copilot app, the Copilot CLI and VS Code with Copilot connect with a URL-only entry in `~/.copilot/mcp-config.json` (no `oauth` block, no port). Copilot signs in with its built-in identity, once per site, on a random loopback port. This needs plugin 0.6.11 or later on each site; the option `accuweaver_mcp_accept_copilot` is on by default (set it to `0` to turn it off). Tested with the GitHub Copilot app 1.8.0.
+Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp` (Settings > MCP Setup on each site prints this command and the entry for that site), or paste the entry into the file. For several sites, add one entry per site with a unique name; each site has its own sign-in:
+```json
+{
+  "mcpServers": {
+    "wpLocal": { "type": "http", "url": "http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] },
+    "wpDev":   { "type": "http", "url": "https://dev.example.com/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] }
+  }
+}
+```
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `roboweaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
 
 ## Client document and redirect URI
 

@@ -305,11 +305,12 @@ namespace {
 	check( 'kiro entry: url only', array( 'type' => 'http', 'url' => $kurl ) === M\kiro_url_entry( $kurl ) );
 	check( 'kiro name: derived from host and port', 'accuweaver-dev-example-com-8443' === M\kiro_server_name( $kurl ) );
 	check( 'kiro name: plain host', 'accuweaver-example-com' === M\kiro_server_name( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) );
-	$klink = M\kiro_add_link( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp', 'accuweaver-example-com' );
-	check( 'kiro link: scheme and name', 0 === strpos( $klink, 'kiro://kiro.mcp/add?name=accuweaver-example-com&config=' ) );
-	check( 'kiro link: config is the url-only entry', array( 'type' => 'http', 'url' => 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) === json_decode( rawurldecode( substr( $klink, strpos( $klink, 'config=' ) + 7 ) ), true ) );
-	check( 'kiro link/snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', $klink . M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
+	check( 'kiro snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
 	check( 'kiro command: quoted values, global scope', "kiro-cli mcp add --name 'n' --url 'https://example.com/m' --scope global" === M\kiro_cli_command( 'https://example.com/m', 'n' ) );
+	check( 'copilot entry: url only with tools', array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) === M\copilot_url_entry( $kurl ) );
+	check( 'copilot command: quoted values, http transport', "copilot mcp add --transport http 'n' 'https://example.com/m'" === M\copilot_cli_command( 'https://example.com/m', 'n' ) );
+	check( 'copilot command: quote in value is escaped', false !== strpos( M\copilot_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
+	check( 'copilot snippet: no oauth, no redirect, no port; entry under mcpServers', ! preg_match( '/oauth|redirect/i', M\copilot_url_snippet( $kurl, 'n' ) ) && array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) ) ) === json_decode( M\copilot_url_snippet( $kurl, 'n' ), true ) );
 	$rcmd  = M\kiro_registry_command();
 	$rhtml = M\kiro_registry_html();
 	check( 'registry command: creates the registry file', 0 === strpos( $rcmd, 'mkdir -p ~/.kiro/powers/registries && curl' ) && false !== strpos( $rcmd, 'curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ' ) && false === strpos( $rcmd, 'printf' ) && '/accuweaver.json' === substr( $rcmd, -strlen( '/accuweaver.json' ) ) );
@@ -499,6 +500,55 @@ namespace {
 		check( 'kiro redirect rejects ' . $bad, false === M\filter_redirect_uri( false, $bad, $kiro ) );
 	}
 	check( 'kiro published redirect accepted', M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/oauth/callback' ) && ! M\is_published_redirect( $kiro, 'http://127.0.0.1:49321/x' ) );
+	// GitHub Copilot and VS Code known clients.
+	$cop = M\COPILOT_CLIENT_ID;
+	$vsc = M\VSCODE_CLIENT_ID;
+	check( 'copilot: default constant is on', '1' === M\ACCEPT_COPILOT_DEFAULT && M\accept_copilot() );
+	check( 'copilot: allow-list has both ids, plus Kiro', array_diff( array( $cop, $vsc, $kiro ), M\known_client_ids() ) === array() );
+	check( 'copilot: ids are the published documents', 'https://github.com/copilot/desktop/client-metadata.json' === $cop && 'https://vscode.dev/oauth/client-metadata.json' === $vsc );
+	check( 'copilot: is MCP client, known, not own', M\is_mcp_client( $cop ) && M\is_known_client( $cop ) && M\is_mcp_client( $vsc ) && M\is_known_client( $vsc ) && ! M\is_own_client_id( $cop ) );
+	check( 'copilot: other github.com / vscode.dev ids rejected', ! M\is_mcp_client( 'https://github.com/copilot/other.json' ) && ! M\is_mcp_client( 'https://vscode.dev/other.json' ) );
+	foreach ( array( '/', '/callback' ) as $path ) {
+		check( 'copilot redirect random port ' . $path, M\filter_redirect_uri( false, 'http://127.0.0.1:49321' . $path, $cop ) && M\filter_redirect_uri( false, 'http://localhost:60000' . $path, $cop ) );
+	}
+	check( 'vscode redirect random port /', M\filter_redirect_uri( false, 'http://127.0.0.1:33418/', $vsc ) && M\filter_redirect_uri( false, 'http://localhost:51000/', $vsc ) );
+	check( 'vscode redirect rejects /callback and kiro paths', false === M\filter_redirect_uri( false, 'http://127.0.0.1:33418/callback', $vsc ) && false === M\filter_redirect_uri( false, 'http://127.0.0.1:33418/oauth/callback', $vsc ) );
+	check( 'copilot redirect rejects kiro paths', false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $cop ) );
+	check( 'kiro redirect rejects / and copilot paths', false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/', $kiro ) && false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/callback', $kiro ) );
+	foreach ( array( $cop, $vsc ) as $cid ) {
+		foreach ( array( 'http://127.0.0.1:80/', 'http://127.0.0.1:1023/', 'http://127.0.0.1/', 'https://127.0.0.1:49321/', 'http://evil.example.org:49321/', 'http://127.0.0.1:49321/?x=1', 'http://127.0.0.1:49321/#f', 'http://127.0.0.1:49321/?', 'http://u@127.0.0.1:49321/', 'http://127.0.0.1:49321@evil.example/', 'http://127.0.0.1:70000/', 'https://evil.example.org/', 'https://vscode.dev/redirect', 'github-app://oauth/callback', 'http://127.0.0.1:49321', '' ) as $bad ) {
+			check( 'copilot/vscode redirect rejects ' . $bad . ' for ' . $cid, false === M\filter_redirect_uri( false, $bad, $cid ) );
+		}
+	}
+	check( 'copilot: published exact redirects need no rule (never lowers true)', true === M\filter_redirect_uri( true, 'github-app://oauth/callback', $cop ) && true === M\filter_redirect_uri( true, 'https://vscode.dev/redirect', $vsc ) );
+	check( 'known client without a path entry gets no loopback redirect', false === M\known_client_redirect_ok( 'http://127.0.0.1:49321/', 'https://other.example/c.json' ) );
+	foreach ( array( $cop, $vsc ) as $cid ) {
+		$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+		$req->set_query_params( array( 'client_id' => $cid, 'scope' => 'users read openid' ) );
+		M\map_known_client_scope( null, null, $req );
+		check( 'copilot/vscode scope: users dropped, read kept (' . $cid . ')', 'read' === $req->get_param( 'scope' ) );
+		$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
+		$req->set_query_params( array( 'client_id' => $cid, 'scope' => 'users' ) );
+		M\map_known_client_scope( null, null, $req );
+		check( 'copilot/vscode scope: only users gives the four, never users (' . $cid . ')', 'read create update delete' === $req->get_param( 'scope' ) );
+		$_POST = array( 'client_id' => $cid, 'scope' => array( 'users', 'post', 'delete' ) );
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		M\restrict_known_client_scope();
+		unset( $_SERVER['REQUEST_METHOD'] );
+		check( 'copilot/vscode consent POST: users dropped (' . $cid . ')', array( 'delete' ) === $_POST['scope'] );
+		$_POST = array();
+	}
+	$html = M\kiro_branding_html( $cop );
+	check( 'branding: copilot gets the AccuWeaver line and badge', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on' ) && false !== strpos( $html, 'logo-badge-64.png' ) );
+	check( 'branding: vscode gets the AccuWeaver line', false !== strpos( M\kiro_branding_html( $vsc ), 'Through AccuWeaver WordPress MCP on' ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_copilot'] = '0';
+	check( 'copilot option 0: ids off, Kiro stays on', ! M\is_mcp_client( $cop ) && ! M\is_mcp_client( $vsc ) && M\is_mcp_client( $kiro ) );
+	check( 'copilot option 0: no redirect, no branding', false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/callback', $cop ) && '' === M\kiro_branding_html( $cop ) && '' === M\kiro_branding_html( $vsc ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
+	check( 'kiro option 0 does not switch Copilot off', false === M\is_mcp_client( $kiro ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	unset( $GLOBALS['opts']['accuweaver_mcp_accept_copilot'] );
+	check( 'copilot: unset option is on again', M\is_mcp_client( $cop ) );
 	$req = new WP_REST_Request( 'GET', '/indieauth/1.0/auth' );
 	$req->set_query_params( array( 'client_id' => $kiro, 'scope' => 'openid email profile offline_access' ) );
 	M\map_known_client_scope( null, null, $req );

@@ -3,7 +3,7 @@
   "name": "accuweaver-wp-sites",
   "displayName": "AccuWeaver WordPress Sites",
   "version": "1.0.0",
-  "description": "Add, list, enable, disable and remove the WordPress sites that Kiro connects to through the accuweaver-wp-mcp plugin. Each site is a URL-only Kiro MCP entry; Kiro signs in with its built-in identity, once per site. Nothing is tied to a particular site.",
+  "description": "Add, list, enable, disable and remove the WordPress sites that Kiro or GitHub Copilot connects to through the accuweaver-wp-mcp plugin. Each site is a URL-only MCP entry; the client signs in with its built-in identity, once per site. Nothing is tied to a particular site.",
   "author": {
     "name": "Rob Weaver",
     "url": "https://github.com/roboweaver"
