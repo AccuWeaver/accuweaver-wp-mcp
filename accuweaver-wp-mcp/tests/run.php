@@ -396,7 +396,7 @@ namespace {
 	check( 'authorize: all scopes present is true', true === M\mcp_authorize( array( 'read', 'create' ) ) );
 	check( 'mcp_permission matches mcp_authorize', true === M\mcp_permission() );
 	// Consent name seeding.
-	$doc_name = 'AccuWeaver WordPress MCP';
+	$doc_name = 'AccuWeaver MCP for WordPress';
 	$_SERVER['REQUEST_METHOD'] = 'GET';
 	$_GET = array( 'client_id' => $mcp );
 	M\seed_client_name();
@@ -479,7 +479,7 @@ namespace {
 	$html = M\kiro_branding_html( $kiro );
 	check( 'branding: kiro gets the badge at 24 px', false !== strpos( $html, 'logo-badge-64.png' ) && false !== strpos( $html, 'width="24"' ) );
 	check( 'branding: square badge, one-line flex layout', false !== strpos( $html, 'width:24px;height:24px' ) && false !== strpos( $html, 'object-fit:contain' ) && false !== strpos( $html, 'float:none' ) && false !== strpos( $html, 'display:flex' ) );
-	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
+	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver MCP for WordPress on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
 	check( 'branding: own client gets nothing', '' === M\kiro_branding_html( $mcp ) );
 	check( 'branding: unknown client gets nothing', '' === M\kiro_branding_html( 'https://micropub.example.org/' ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
@@ -540,8 +540,8 @@ namespace {
 		$_POST = array();
 	}
 	$html = M\kiro_branding_html( $cop );
-	check( 'branding: copilot gets the AccuWeaver line and badge', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on' ) && false !== strpos( $html, 'logo-badge-64.png' ) );
-	check( 'branding: vscode gets the AccuWeaver line', false !== strpos( M\kiro_branding_html( $vsc ), 'Through AccuWeaver WordPress MCP on' ) );
+	check( 'branding: copilot gets the AccuWeaver line and badge', false !== strpos( $html, 'Through AccuWeaver MCP for WordPress on' ) && false !== strpos( $html, 'logo-badge-64.png' ) );
+	check( 'branding: vscode gets the AccuWeaver line', false !== strpos( M\kiro_branding_html( $vsc ), 'Through AccuWeaver MCP for WordPress on' ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_copilot'] = '0';
 	check( 'copilot option 0: ids off, Kiro stays on', ! M\is_mcp_client( $cop ) && ! M\is_mcp_client( $vsc ) && M\is_mcp_client( $kiro ) );
 	check( 'copilot option 0: no redirect, no branding', false === M\filter_redirect_uri( false, 'http://127.0.0.1:49321/callback', $cop ) && '' === M\kiro_branding_html( $cop ) && '' === M\kiro_branding_html( $vsc ) );

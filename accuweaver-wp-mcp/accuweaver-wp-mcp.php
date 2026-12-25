@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       AccuWeaver WordPress MCP
+ * Plugin Name:       AccuWeaver MCP for WordPress
  * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
  * Version:           0.6.13
  * Requires at least: 6.9
@@ -141,7 +141,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver WordPress MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
+		. esc_html__( 'AccuWeaver MCP for WordPress could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 
@@ -324,7 +324,7 @@ function kiro_branding_html( $client_id ) {
 	}
 	$text = sprintf(
 		/* translators: %s: site name */
-		__( 'Through AccuWeaver WordPress MCP on %s', 'accuweaver-wp-mcp' ),
+		__( 'Through AccuWeaver MCP for WordPress on %s', 'accuweaver-wp-mcp' ),
 		(string) get_bloginfo( 'name' )
 	);
 	// Inline styles override IndieAuth's ".client-info img" rule (48 px wide, float left, padding) for this element only.
@@ -347,7 +347,7 @@ function logo_url() {
 function build_client_document() {
 	$document = array(
 		'client_id'     => requested_client_url(),
-		'client_name'   => 'AccuWeaver WordPress MCP',
+		'client_name'   => 'AccuWeaver MCP for WordPress',
 		'client_uri'    => home_url( '/' ),
 		'logo_uri'      => logo_url(),
 		'redirect_uris' => array( redirect_uri() ),
@@ -604,9 +604,9 @@ function seed_client_name() {
 	seed_client_name_for( esc_url_raw( wp_unslash( $_GET['client_id'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 }
 /**
- * Client names used before 0.6.5 ("WordPress MCP server" before 0.6.4, "AccuWeaver MCP plugin" in 0.6.4). A stored term with exactly one of these names is renamed; any other custom name is kept.
+ * Client names used before the current one ("WordPress MCP server" before 0.6.4, "AccuWeaver MCP plugin" in 0.6.4, "AccuWeaver WordPress MCP" up to 0.6.12). A stored term with exactly one of these names is renamed; any other custom name is kept.
  */
-const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugin' );
+const LEGACY_CLIENT_NAMES = array( 'WordPress MCP server', 'AccuWeaver MCP plugin', 'AccuWeaver WordPress MCP' );
 /**
  * Create the client term with the document name, or replace the fallback URL-slug name or the legacy default name.
  *
