@@ -1,4 +1,4 @@
-AccuWeaver MCP is distributed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). The plugin bundles the WordPress mcp-adapter, which is GPL-2.0-or-later, so the combined work is distributed under that license. AccuWeaver's own files were written under the MIT License below; MIT is GPL-compatible, and those files may remain MIT-licensed within the GPL-2.0-or-later combined work. Third-party components keep their own licenses: see THIRD-PARTY-NOTICES.txt in the plugin directory.
+AccuWeaver WordPress MCP is distributed under the GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later). The plugin bundles the WordPress mcp-adapter, which is GPL-2.0-or-later, so the combined work is distributed under that license. AccuWeaver's own files were written under the MIT License below; MIT is GPL-compatible, and those files may remain MIT-licensed within the GPL-2.0-or-later combined work. Third-party components keep their own licenses: see THIRD-PARTY-NOTICES.txt in the plugin directory.
 
 ==== AccuWeaver original files: MIT License ====
 

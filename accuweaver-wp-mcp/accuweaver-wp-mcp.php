@@ -141,7 +141,7 @@ function missing_indieauth_notice() {
 		return;
 	}
 	echo '<div class="notice notice-warning"><p>'
-		. esc_html__( 'AccuWeaver MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
+		. esc_html__( 'AccuWeaver WordPress MCP could not load IndieAuth: the bundled copy is missing or unreadable and no IndieAuth plugin is active. It does nothing until then. Reinstall the plugin or install the IndieAuth plugin.', 'accuweaver-wp-mcp' )
 		. '</p></div>';
 }
 

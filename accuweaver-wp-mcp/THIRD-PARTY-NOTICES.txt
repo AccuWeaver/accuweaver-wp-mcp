@@ -1,4 +1,4 @@
-Third-party notices for AccuWeaver MCP (accuweaver-wp-mcp)
+Third-party notices for AccuWeaver WordPress MCP (accuweaver-wp-mcp)
 
 The plugin as distributed is licensed GPL-2.0-or-later (see license.txt). Every license below is GPL-2.0-compatible. No incompatible license is bundled.
 
@@ -8,6 +8,7 @@ Bundled components
    Path: lib/mcp-adapter/ (release zip, sha256 in lib/mcp-adapter/VERSION.txt)
    License: GPL-2.0-or-later. License file: lib/mcp-adapter/LICENSE.md
    Source: https://github.com/WordPress/mcp-adapter
+   Packaging change for WordPress.org: gettext text domain mcp-adapter rewritten to accuweaver-wp-mcp (see lib/mcp-adapter/VERSION.txt).
 
 2. automattic/jetpack-autoloader v6.0.4
    Path: lib/mcp-adapter/vendor/automattic/jetpack-autoloader/ (and lib/mcp-adapter/vendor/jetpack-autoloader/)
@@ -23,8 +24,9 @@ Bundled components
 
 5. IndieAuth, AccuWeaver fork, version 5.1.0.4-accuweaver (commit f58b17483505851fb0fce227abd97420a19b0f9c; the exact version and commit are in lib/indieauth/VERSION.txt)
    Path: lib/indieauth/
-   License: MIT. Copyright © `2017` `<Indieweb WordPress Outreach Club>` (as written in the license file). License file: lib/indieauth/LICENSE.md
-   Source: https://github.com/indieweb/wordpress-indieauth (upstream); the AccuWeaver changes are on top of it.
-6. php-mf2 (Microformats 2 parser), part of IndieAuth
+   License: MIT. Copyright © 2017 Indieweb WordPress Outreach Club. License file: lib/indieauth/LICENSE.md
+   Source: https://github.com/indieweb/wordpress-indieauth (upstream); the AccuWeaver changes are on top of it, at https://github.com/roboweaver/wordpress-indieauth (branch accuweaver-dist).
+   Packaging changes for WordPress.org (listed in lib/indieauth/VERSION.txt): direct-access guards, text domain accuweaver-wp-mcp, the unused cURL fetch function of php-mf2 removed and parse_url() replaced by wp_parse_url(), copyright placeholders in LICENSE.md filled in.
+6. php-mf2 (Microformats 2 parser) 0.5.1 with later unreleased changes, as bundled by IndieAuth
    Path: lib/indieauth/lib/mf2/
    License: CC0 1.0 Universal (public domain dedication). License file: lib/indieauth/lib/mf2/LICENSE.md
