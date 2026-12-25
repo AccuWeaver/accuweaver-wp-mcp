@@ -20,7 +20,7 @@ You never type a WordPress password into the MCP client. WordPress asks you to s
 
 You need all of these:
 
-- WordPress 6.5 or later, with PHP 7.4 or later. To use the 17 tools you need WordPress 6.9 or later; on older versions sign-in works but no tools are offered.
+- WordPress 6.9 or later (the 17 tools use its Abilities API), with PHP 7.4 or later.
 - A WordPress administrator account, to install plugins.
 - Permalinks set to anything except **Plain** (Settings > Permalinks). The plugin's address starts with `/wp-json/`, which needs pretty permalinks.
 - An MCP client that supports a remote HTTP MCP server with OAuth, such as Kiro.

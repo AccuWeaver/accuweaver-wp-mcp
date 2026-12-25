@@ -1,10 +1,10 @@
 === AccuWeaver WordPress MCP ===
 Contributors: accuweaver
 Tags: mcp, ai, oauth, rest-api, indieauth
-Requires at least: 6.5
+Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.12
+Stable tag: 0.6.13
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,7 +76,13 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
-= 0.6.12 =
+= 0.6.13 =
+* Requires WordPress 6.9 or later (was 6.5): the MCP tools use the Abilities API added in 6.9.
+* MCP Setup page: the Kiro power registry section links to the setup guide on GitHub for the terminal command, instead of showing a command that downloads a file from GitHub.
+* Uninstall removes the plugin's own options (accuweaver_mcp_force_reauth, accuweaver_mcp_refresh_days, accuweaver_mcp_accept_kiro, accuweaver_mcp_accept_copilot, accuweaver_mcp_client_ids). IndieAuth tokens, clients and settings are kept.
+* Request method and consent scope input is unslashed and sanitized before it is checked.
+* Bundled IndieAuth and mcp-adapter, packaging changes for WordPress.org only: direct-access guards, text domain accuweaver-wp-mcp, the unused cURL fetch function of php-mf2 removed and parse_url() replaced by wp_parse_url(). The changes are listed in each VERSION.txt and in THIRD-PARTY-NOTICES.txt.
+* Readme: working Kiro terms and privacy links in External services.
 * Readme: contributors, tags, tested up to WordPress 7.2, and new External services and Privacy sections (including the GitHub Copilot, VS Code and Kiro client metadata fetches); the hotlinked logo line is removed.
 * MCP Setup page: a GitHub Copilot section with the `copilot mcp add --transport http` command and the `~/.copilot/mcp-config.json` entry for this site (URL only, `tools: ["*"]`). Several sites: one entry per site with a unique name. Microsoft 365 Copilot and Copilot on github.com are not supported. The optional plugin accuweaver-wp-sites has a manage-sites-copilot skill. Tested with the GitHub Copilot app 1.8.0.
 * GitHub Copilot and VS Code can sign in with their built-in client identities, on by default (option `accuweaver_mcp_accept_copilot`; set it to 0, or return false from the filter `accuweaver_mcp_accept_copilot`, to turn it off). It accepts https://github.com/copilot/desktop/client-metadata.json and https://vscode.dev/oauth/client-metadata.json, so a URL-only entry works. Loopback redirects (http on 127.0.0.1 or localhost, ports 1024 to 65535, no query or fragment): GitHub Copilot paths / and /callback, VS Code path /. Exact redirects published by the clients, such as github-app://oauth/callback and https://vscode.dev/redirect, need no rule. Scopes are limited to read, create, update and delete, never users. The approval page names the client and adds the line "Through AccuWeaver WordPress MCP on <site name>". The filter `accuweaver_mcp_known_client_ids` changes the allow-list. Copilot cloud agent and code review do not support OAuth remote servers.

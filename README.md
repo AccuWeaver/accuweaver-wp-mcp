@@ -12,7 +12,7 @@ Technically, it is a WordPress plugin that serves 17 WordPress tools (users, pos
 This README keeps the technical reference: the endpoint and tools, the Kiro entry, token lifetime, development and releases.
 ## Requirements
 
-- WordPress 6.5 or later, PHP 7.4 or later. The remote tools need WordPress 6.9 or later (the Abilities API). On older versions sign-in works, no tools are offered, and an admin notice says so.
+- WordPress 6.9 or later (the Abilities API, used by the remote tools), PHP 7.4 or later.
 - Nothing else to install. IndieAuth is bundled in the plugin (the AccuWeaver build, MIT). A standalone IndieAuth plugin is optional; see [Bundled IndieAuth](#bundled-indieauth).
 
 ## Install
