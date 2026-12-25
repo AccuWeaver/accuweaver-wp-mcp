@@ -460,7 +460,7 @@ function managed_refresh_expires_in( $value = 0, $expires_in = 0 ) {
 function refresh_managed_message( $message = false ) {
 	return sprintf(
 		/* translators: %d: refresh idle limit in days */
-		__( 'Managed by AccuWeaver MCP: set under Settings, MCP Setup (currently %d days). A value saved here is ignored.', 'accuweaver-wp-mcp' ),
+		__( 'Managed by AccuWeaver WP MCP: set under Settings, MCP Setup (currently %d days). A value saved here is ignored.', 'accuweaver-wp-mcp' ),
 		refresh_days()
 	);
 }

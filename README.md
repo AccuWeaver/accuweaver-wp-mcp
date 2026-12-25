@@ -1,5 +1,5 @@
 # AccuWeaver WP MCP
-![AccuWeaver MCP logo](accuweaver-wp-mcp/assets/logo/logo-full-512.png)
+![AccuWeaver WP MCP logo](accuweaver-wp-mcp/assets/logo/logo-full-512.png)
 
 
 The business reason: this plugin lets LLMs and AI assistants interact with your WordPress site securely. People sign in through their normal WordPress login, using OAuth 2 from the bundled IndieAuth. WordPress capabilities and OAuth scopes limit what an AI client can do, and its tokens are revoked when the user logs out.

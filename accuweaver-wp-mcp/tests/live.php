@@ -252,7 +252,7 @@ try {
 			ob_start();
 			\IndieAuth\WP_Admin\Settings_Fields::render_refresh_expires_in_field();
 			$field = ob_get_clean();
-			live_check( 'IndieAuth settings field is disabled and managed', false !== strpos( $field, 'id="indieauth_refresh_expires_in"' ) && false !== strpos( $field, 'disabled' ) && false !== strpos( $field, 'Managed by AccuWeaver MCP' ) );
+			live_check( 'IndieAuth settings field is disabled and managed', false !== strpos( $field, 'id="indieauth_refresh_expires_in"' ) && false !== strpos( $field, 'disabled' ) && false !== strpos( $field, 'Managed by AccuWeaver WP MCP' ) );
 		}
 		if ( null === $saved_days || false === $saved_days ) {
 			delete_option( 'accuweaver_mcp_refresh_days' );
