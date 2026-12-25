@@ -38,6 +38,9 @@ namespace {
 	function wp_die( $msg = '', $title = '', $args = array() ) { $GLOBALS['died'] = array( 'msg' => $msg, 'title' => $title, 'args' => $args ); }
 	function is_wp_error( $t ) { return $t instanceof WP_Error; }
 	function wp_update_term( $id, $tax, $args ) { $GLOBALS['updated_terms'][] = array( $id, $tax, $args ); return array( 'term_id' => $id ); }
+	function esc_url( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
+	function esc_html( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
+	function get_bloginfo( $k = '' ) { return $GLOBALS['blogname'] ?? 'My Site'; }
 	function plugins_url( $p = '', $f = '' ) { return 'https://example.com/wp-content/plugins/accuweaver-wp-mcp/' . $p; }
 	function update_term_meta( $id, $k, $v ) { $GLOBALS['term_meta'][] = array( $id, $k, $v ); return true; }
 	function wp_get_current_user() { return (object) array( 'ID' => 7, 'user_login' => 'admin' ); }
@@ -456,6 +459,27 @@ namespace {
 	check( 'kiro: default constant is on', '1' === M\ACCEPT_KIRO_DEFAULT );
 	check( 'kiro: on by default accepts redirect', M\filter_redirect_uri( false, 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
 	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	// Redirect notice: hidden for accepted MCP loopback redirects only.
+	check( 'notice: own client, accepted loopback on another port is hidden', '' === M\filter_redirect_notice( 'mismatch', 'http://127.0.0.1:53686/callback', $mcp ) );
+	check( 'notice: kiro accepted loopback is hidden', '' === M\filter_redirect_notice( 'mismatch', 'http://127.0.0.1:49321/oauth/callback', $kiro ) );
+	check( 'notice: kiro bad path keeps the notice', 'mismatch' === M\filter_redirect_notice( 'mismatch', 'http://127.0.0.1:49321/evil', $kiro ) );
+	check( 'notice: own client non-loopback keeps the notice', 'mismatch' === M\filter_redirect_notice( 'mismatch', 'https://evil.example.org/callback', $mcp ) );
+	check( 'notice: own client low port keeps the notice', 'mismatch' === M\filter_redirect_notice( 'mismatch', 'http://127.0.0.1:80/callback', $mcp ) );
+	check( 'notice: non-MCP client keeps the notice', 'mismatch' === M\filter_redirect_notice( 'mismatch', 'http://127.0.0.1:53686/callback', 'https://micropub.example.org/' ) );
+	check( 'notice: other notice names pass through', 'loopback' === M\filter_redirect_notice( 'loopback', 'http://127.0.0.1:53686/callback', $mcp ) );
+	check( 'notice filter registered', isset( $GLOBALS['hooks']['indieauth_redirect_notice'] ) );
+	// Kiro branding line on the consent page.
+	$GLOBALS['blogname'] = 'Dev <b>Site</b> & Co';
+	$html = M\kiro_branding_html( $kiro );
+	check( 'branding: kiro gets the badge at 24 px', false !== strpos( $html, 'logo-badge-64.png' ) && false !== strpos( $html, 'width="24"' ) );
+	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
+	check( 'branding: own client gets nothing', '' === M\kiro_branding_html( $mcp ) );
+	check( 'branding: unknown client gets nothing', '' === M\kiro_branding_html( 'https://micropub.example.org/' ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '0';
+	check( 'branding: kiro switched off gets nothing', '' === M\kiro_branding_html( $kiro ) );
+	$GLOBALS['opts']['accuweaver_mcp_accept_kiro'] = '1';
+	check( 'branding action registered', isset( $GLOBALS['hooks']['indieauth_authorization_client_info'] ) );
+	unset( $GLOBALS['blogname'] );
 	check( 'kiro: is MCP client by default', M\is_mcp_client( $kiro ) && M\is_known_client( $kiro ) && ! M\is_own_client_id( $kiro ) );
 	check( 'kiro: other kiro.dev id rejected', ! M\is_mcp_client( 'https://kiro.dev/other.json' ) && ! M\is_mcp_client( 'https://evil.example/oauth/client-metadata.json' ) );
 	check( 'kiro: own id is own', M\is_own_client_id( $mcp ) );

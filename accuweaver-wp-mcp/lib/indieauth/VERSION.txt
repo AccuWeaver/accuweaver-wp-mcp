@@ -1,5 +1,5 @@
-Ref:     ba56e697abfc76377daec913329a27cc7a35ccc5
-SHA:     ba56e697abfc76377daec913329a27cc7a35ccc5
+Ref:     accuweaver-dist
+SHA:     cabaf7e10e1e7f0c7f44221677f7842f711f58b4
 Version: 5.1.0.3-accuweaver
 Source:  /Users/robweaver/scratch/wordpress-indieauth-fork
 License: MIT (see LICENSE.md)

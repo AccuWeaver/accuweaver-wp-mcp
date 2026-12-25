@@ -158,6 +158,8 @@ function boot() {
 	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\method_not_allowed', 10, 3 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_filter( 'indieauth_redirect_notice', __NAMESPACE__ . '\filter_redirect_notice', 10, 3 );
+	add_action( 'indieauth_authorization_client_info', __NAMESPACE__ . '\print_kiro_branding', 10, 1 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\restrict_known_client_scope', 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
@@ -279,6 +281,48 @@ function client_document() {
 			'Vary'          => 'Host',
 		)
 	);
+}
+/**
+ * indieauth_redirect_notice filter: drop the "redirect URL does not match the client ID" notice for an MCP client whose
+ * redirect URI this plugin accepts (a valid loopback address). Other notices, other clients and redirects that are not
+ * accepted keep the notice.
+ *
+ * @param string $notice       Notice name.
+ * @param string $redirect_uri Redirect URI.
+ * @param string $client_id    Client ID.
+ * @return string
+ */
+function filter_redirect_notice( $notice, $redirect_uri = '', $client_id = '' ) {
+	if ( 'mismatch' === $notice && is_string( $redirect_uri ) && is_mcp_client( $client_id ) && filter_redirect_uri( false, $redirect_uri, $client_id ) ) {
+		return '';
+	}
+	return $notice;
+}
+/**
+ * indieauth_authorization_client_info action: a secondary line on the consent page of a Kiro sign-in, naming this
+ * plugin and the site. Kiro stays the named requester. Nothing is printed for other clients.
+ *
+ * @param string $client_id Client ID.
+ */
+function print_kiro_branding( $client_id = '' ) {
+	echo kiro_branding_html( $client_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_branding_html().
+}
+/**
+ * HTML of the secondary consent line for a Kiro sign-in, or '' for any other client.
+ *
+ * @param string $client_id Client ID.
+ * @return string
+ */
+function kiro_branding_html( $client_id ) {
+	if ( ! is_known_client( $client_id ) ) {
+		return '';
+	}
+	$text = sprintf(
+		/* translators: %s: site name */
+		__( 'Through AccuWeaver WordPress MCP on %s', 'accuweaver-wp-mcp' ),
+		(string) get_bloginfo( 'name' )
+	);
+	return '<p class="accuweaver-mcp-branding" style="margin:8px 0 0;font-size:13px;"><img src="' . esc_url( plugins_url( 'assets/logo/logo-badge-64.png', __FILE__ ) ) . '" alt="" width="24" height="24" style="vertical-align:middle;margin-right:6px;" />' . esc_html( $text ) . '</p>';
 }
 /**
  * URL of the plugin logo served from this plugin (the badge without text, shown on the consent page).
