@@ -59,7 +59,7 @@ Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/
 }
 ```
 In the Copilot app, a connected server shows a green check under Customize > Installed > MCP Servers. After a full quit and reopen, it stays connected without a new sign-in.
-Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, use `/plugin install` in the Copilot CLI or Chat: Install Plugin from Source in VS Code with `https://github.com/roboweaver/accuweaver-wp-mcp` (installing this plugin from a repository subfolder is not tested; if it fails, copy `powers/accuweaver-wp-sites` to a folder and install from that). Without it, the command and entry above work.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, use `/plugin install` in the Copilot CLI or Chat: Install Plugin from Source in VS Code with `https://github.com/AccuWeaver/accuweaver-wp-mcp` (installing this plugin from a repository subfolder is not tested; if it fails, copy `powers/accuweaver-wp-sites` to a folder and install from that). Without it, the command and entry above work.
 
 ## Sign out
 

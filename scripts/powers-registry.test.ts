@@ -18,10 +18,10 @@ describe('powers-registry.json (Kiro local-type registry)', () => {
     expect(p.name).toBe('accuweaver-wp-sites');
     expect(typeof p.description).toBe('string');
     expect(p.autoInstall).toBe(false);
-    expect(p.repositoryUrl).toBe('https://github.com/roboweaver/accuweaver-wp-mcp');
+    expect(p.repositoryUrl).toBe('https://github.com/AccuWeaver/accuweaver-wp-mcp');
     expect(p.source).toEqual({
       type: 'repo',
-      repositoryCloneUrl: 'https://github.com/roboweaver/accuweaver-wp-mcp.git',
+      repositoryCloneUrl: 'https://github.com/AccuWeaver/accuweaver-wp-mcp.git',
       pathInRepo: 'powers/accuweaver-wp-sites',
       repositoryBranch: 'main',
     });

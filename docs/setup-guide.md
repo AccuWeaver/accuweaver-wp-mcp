@@ -33,7 +33,7 @@ Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-
 
 ## Step 3. Install accuweaver-wp-mcp
 
-1. Download [accuweaver-wp-mcp.zip](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip). This link always points to the latest release. The [releases page](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest) also has versioned zips named `accuweaver-wp-mcp-X.Y.Z.zip`.
+1. Download [accuweaver-wp-mcp.zip](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip). This link always points to the latest release. The [releases page](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest) also has versioned zips named `accuweaver-wp-mcp-X.Y.Z.zip`.
 2. In wp-admin, go to **Plugins > Add New Plugin > Upload Plugin**.
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
@@ -131,7 +131,7 @@ Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/
   }
 }
 ```
-Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `roboweaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `AccuWeaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
 
 ## Token lifetime
 
@@ -182,7 +182,7 @@ For problems after the first login, see the [user manual](user-manual.md#trouble
 ## Optional: the Kiro power with its logo
 The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once). Kiro reads registries only from local files, so download the registry file once (re-run the same command to update it):
 ```bash
-mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
+mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/AccuWeaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
 ```
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.

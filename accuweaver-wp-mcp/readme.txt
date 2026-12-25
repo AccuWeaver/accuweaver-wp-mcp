@@ -39,7 +39,7 @@ Install in this order:
 1. IndieAuth: nothing to install. It is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
 2. accuweaver-wp-mcp (this plugin): upload the zip under Plugins > Add New > Upload Plugin and activate it.
 3. Your MCP client: add the site as a remote HTTP server, as described in the Kiro entry above. Nothing runs on your computer besides the client.
-The release page https://github.com/roboweaver/accuweaver-wp-mcp/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI and the token lifetime.
+The release page https://github.com/AccuWeaver/accuweaver-wp-mcp/releases has the plugin zip and the install text. Settings > MCP Setup shows the status of IndieAuth, the client document URL, the redirect URI and the token lifetime.
 = The bundled IndieAuth =
 The bundled AccuWeaver IndieAuth build is an unofficial development build of IndieAuth plus fixes proposed upstream (indieweb/wordpress-indieauth#389 token lookup recursion, indieweb/wordpress-indieauth#390 redirect notice, and the legacy-token migration). 
 * It shows the user's name on the consent screen and a softer loopback notice.

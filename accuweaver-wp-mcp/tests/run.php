@@ -314,7 +314,7 @@ namespace {
 	check( 'copilot snippet: no oauth, no redirect, no port; entry under mcpServers', ! preg_match( '/oauth|redirect/i', M\copilot_url_snippet( $kurl, 'n' ) ) && array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) ) ) === json_decode( M\copilot_url_snippet( $kurl, 'n' ), true ) );
 	$rurl  = M\kiro_registry_docs_url();
 	$rhtml = M\kiro_registry_html();
-	check( 'registry docs url: setup guide section on GitHub', 'https://github.com/roboweaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo' === $rurl );
+	check( 'registry docs url: setup guide section on GitHub', 'https://github.com/AccuWeaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo' === $rurl );
 	check( 'registry html: links the docs, no remote command', false !== strpos( $rhtml, '<a href="' . $rurl . '">' ) && false === strpos( $rhtml, 'curl' ) && false === strpos( $rhtml, 'raw.githubusercontent.com' ) );
 	check( 'kiro command: quote in value is escaped', false !== strpos( M\kiro_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
 	check( 'kiro snippet: server entry under mcpServers', array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl ) ) ) === json_decode( M\kiro_url_snippet( $kurl, 'n' ), true ) );

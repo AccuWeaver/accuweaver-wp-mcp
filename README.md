@@ -16,9 +16,9 @@ This README keeps the technical reference: the endpoint and tools, the Kiro entr
 - Nothing else to install. IndieAuth is bundled in the plugin (the AccuWeaver build, MIT). A standalone IndieAuth plugin is optional; see [Bundled IndieAuth](#bundled-indieauth).
 
 ## Install
-For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest) has the downloads):
+For the full step-by-step instructions with checks, use the [setup guide](docs/setup-guide.md). To sign in after setup, use the [user manual](docs/user-manual.md). In short, install in this order (the [releases page](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest) has the downloads):
 1. **IndieAuth.** Nothing to install: it is bundled in this plugin. A standalone IndieAuth plugin is optional and, when active, is used instead.
-2. **accuweaver-wp-mcp** (this plugin). Upload [accuweaver-wp-mcp.zip](https://github.com/roboweaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
+2. **accuweaver-wp-mcp** (this plugin). Upload [accuweaver-wp-mcp.zip](https://github.com/AccuWeaver/accuweaver-wp-mcp/releases/latest/download/accuweaver-wp-mcp.zip) under Plugins > Add New > Upload Plugin and activate it. To update, choose "Replace current with uploaded".
 3. **Your MCP client.** Add the site as a remote server; see [Connect Kiro](#connect-kiro). Nothing runs on your computer besides the client.
 Settings > MCP Setup (administrators) shows the IndieAuth source and version, the client document URL, the redirect URI, the token lifetime and the refresh idle limit. The page still shows a config snippet, a login command and a download link for the superseded stdio server; ignore them. Its Kiro remote entry has no `oauth.clientId`; add it as shown below.
 ### Bundled IndieAuth
@@ -76,12 +76,12 @@ The first connection to a new host asks you once to trust the domain.
 The Kiro power `accuweaver-wp-sites` adds, lists, enables, disables and removes site entries for you. It has no site URL built in, so it works for any site that runs this plugin. Entries are the plain entry above; they work the same without the power.
 
 Install: in Kiro, open Powers > Add Custom Power > Import power from a repository URL, and use
-`https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites`
+`https://github.com/AccuWeaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites`
 (or "Import power from a folder" with a local copy of `powers/accuweaver-wp-sites`). Update it with "Check for updates". Then ask Kiro, for example, "add the WordPress site https://example.com". Kiro shows its own confirmation before it writes the entry. The power needs Node 20 or later for its helper script. It supports user scope (all workspaces) only. Powers of this kind appear under `mcpServers` in your user `mcp.json`, not under `powers`.
 
 Show the power with its logo by adding the AccuWeaver registry (once). Kiro reads registries only from local files, so download the registry file once (re-run the same command to update it):
 ```bash
-mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
+mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/AccuWeaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
 ```
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.
@@ -126,7 +126,7 @@ Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/
   }
 }
 ```
-Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `roboweaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add roboweaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, add the marketplace and install the plugin: in the Copilot app use Customize > Add plugin > `accuweaver-wp-sites@accuweaver` (after adding the marketplace `AccuWeaver/accuweaver-wp-mcp` from the Add plugin dropdown), or in the CLI run `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp` then `copilot plugin install accuweaver-wp-sites@accuweaver`. The marketplace manifest is `.github/plugin/marketplace.json`. Until this is merged, add the branch with `copilot plugin marketplace add AccuWeaver/accuweaver-wp-mcp#feat/copilot-mcp`. Without it, the command and entry above work.
 
 ## Client document and redirect URI
 

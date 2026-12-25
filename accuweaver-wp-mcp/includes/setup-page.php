@@ -181,7 +181,7 @@ function kiro_url_snippet( $mcp_url, $name ) {
  * @return string
  */
 function kiro_registry_docs_url() {
-	return 'https://github.com/roboweaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo';
+	return 'https://github.com/AccuWeaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo';
 }
 /**
  * HTML of the registry paragraph and the link to the docs with the registry command on the setup page.
@@ -466,14 +466,14 @@ function render_setup_page() {
 	echo '<p><code>' . esc_html( kiro_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
 	echo '<p>' . esc_html__( 'Option 2. Paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="8" readonly>' . esc_textarea( (string) kiro_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
-	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, uninstall it first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/AccuWeaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, uninstall it first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo kiro_registry_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_registry_html().
 	echo '<h2>' . esc_html__( 'Add this site to GitHub Copilot', 'accuweaver-wp-mcp' ) . '</h2>';
 	echo '<p>' . esc_html__( 'For the GitHub Copilot app, the Copilot CLI and VS Code with Copilot. The entry is only the URL of this site; Copilot signs in with its built-in identity, once per site. Microsoft 365 Copilot and Copilot on github.com do not support this. Option 1. Run this command in a terminal (Copilot CLI installed):', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<p><code>' . esc_html( copilot_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
 	echo '<p>' . esc_html__( 'Option 2. Paste this under "mcpServers" in ~/.copilot/mcp-config.json:', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="10" readonly>' . esc_textarea( (string) copilot_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
-	echo '<p>' . esc_html__( 'To manage several sites from chat, install the AccuWeaver WordPress Sites plugin from https://github.com/roboweaver/accuweaver-wp-mcp (path powers/accuweaver-wp-sites) with its manage-sites-copilot skill. It is optional.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'To manage several sites from chat, install the AccuWeaver WordPress Sites plugin from https://github.com/AccuWeaver/accuweaver-wp-mcp (path powers/accuweaver-wp-sites) with its manage-sites-copilot skill. It is optional.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<h2>' . esc_html__( 'Downloads', 'accuweaver-wp-mcp' ) . '</h2><table class="form-table" role="presentation"><tbody>';
 	if ( isset( $bundle['mcp_server'] ) ) {
 		setup_row( __( 'MCP server (Node 20+)', 'accuweaver-wp-mcp' ), download_html( $bundle['mcp_server'] ) );

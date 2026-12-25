@@ -1,5 +1,5 @@
 # AccuWeaver WordPress Sites
-Manages which WordPress sites Kiro connects to. Each site runs the [accuweaver-wp-mcp](https://github.com/roboweaver/accuweaver-wp-mcp) plugin, which provides the tools (17 of them: users, posts, comments, categories). This power only manages the Kiro entries. It has no MCP server of its own and no site URL built in.
+Manages which WordPress sites Kiro connects to. Each site runs the [accuweaver-wp-mcp](https://github.com/AccuWeaver/accuweaver-wp-mcp) plugin, which provides the tools (17 of them: users, posts, comments, categories). This power only manages the Kiro entries. It has no MCP server of its own and no site URL built in.
 
 ## What a site entry is
 One user-level entry in `~/.kiro/settings/mcp.json`, under `mcpServers`:
@@ -27,7 +27,7 @@ Node 20 or later for the helper script `scripts/sites.mjs` (it only reads and pr
 ## Logo
 Kiro shows a power's logo only for powers installed from a registry. Add the AccuWeaver registry (once). Kiro reads registries only from local files, so download the registry file once (re-run the same command to update it):
 ```bash
-mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
+mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/AccuWeaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
 ```
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.
