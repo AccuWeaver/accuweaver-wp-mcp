@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.7
+Stable tag: 0.6.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
-= 0.6.7 =
+= 0.6.8 =
 * New logo: shown on the MCP Setup page header and on the sign-in approval page (the client document now has logo_uri, and the stored client for this plugin gets it as its icon when it has none; Kiro's own entry keeps its own name and logo). The logo files are in assets/logo/.
 * The power accuweaver-wp-sites has a logo through a Kiro registry file, powers-registry.json in the GitHub repository (see the README).
 * The MCP Setup page has an "Add to Kiro" section for this site: a kiro:// add link, a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).
