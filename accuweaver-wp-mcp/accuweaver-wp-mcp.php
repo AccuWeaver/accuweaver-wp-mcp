@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver WordPress MCP
  * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
- * Version:           0.6.11
+ * Version:           0.6.12
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
