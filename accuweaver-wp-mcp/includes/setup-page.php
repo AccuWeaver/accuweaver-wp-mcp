@@ -176,20 +176,20 @@ function kiro_url_snippet( $mcp_url, $name ) {
 }
 
 /**
- * Terminal command that creates the AccuWeaver power registry file for Kiro.
+ * URL of the GitHub docs section with the command that adds the AccuWeaver power registry to Kiro.
  *
  * @return string
  */
-function kiro_registry_command() {
-	return 'mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json';
+function kiro_registry_docs_url() {
+	return 'https://github.com/roboweaver/accuweaver-wp-mcp/blob/main/docs/setup-guide.md#optional-the-kiro-power-with-its-logo';
 }
 /**
- * HTML of the registry paragraph and escaped command block on the setup page.
+ * HTML of the registry paragraph and the link to the docs with the registry command on the setup page.
  *
  * @return string
  */
 function kiro_registry_html() {
-	return '<p>' . esc_html__( 'To add the AccuWeaver power registry to Kiro, run this command in a terminal (run it again to update), then restart Kiro and install the power from the registry. If you installed the power earlier by URL or from a folder, uninstall it first. The power shows its icon only when it is installed from the registry.', 'accuweaver-wp-mcp' ) . '</p><p><code>' . esc_html( kiro_registry_command() ) . '</code></p>';
+	return '<p>' . esc_html__( 'To add the AccuWeaver power registry to Kiro, run the terminal command from the setup guide (run it again to update), then restart Kiro and install the power from the registry. If you installed the power earlier by URL or from a folder, uninstall it first. The power shows its icon only when it is installed from the registry.', 'accuweaver-wp-mcp' ) . '</p><p><a href="' . esc_url( kiro_registry_docs_url() ) . '">' . esc_html__( 'Setup guide: the Kiro power with its logo', 'accuweaver-wp-mcp' ) . '</a></p>';
 }
 /**
  * kiro-cli command that adds this site to the user MCP config.
