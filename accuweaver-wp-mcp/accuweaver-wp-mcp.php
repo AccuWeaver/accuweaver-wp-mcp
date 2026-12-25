@@ -39,6 +39,10 @@ const KIRO_CLIENT_ID = 'https://kiro.dev/oauth/client-metadata.json';
 const KIRO_SCOPES    = array( 'read', 'create', 'update', 'delete' );
 // Default of the option accuweaver_mcp_accept_kiro when it is not stored: '1' accepts Kiro's built-in identity, '0' does not.
 const ACCEPT_KIRO_DEFAULT = '1';
+// Client IDs (metadata documents) of GitHub Copilot's desktop app and of VS Code, and the default of the option accuweaver_mcp_accept_copilot.
+const COPILOT_CLIENT_ID         = 'https://github.com/copilot/desktop/client-metadata.json';
+const VSCODE_CLIENT_ID          = 'https://vscode.dev/oauth/client-metadata.json';
+const ACCEPT_COPILOT_DEFAULT    = '1';
 
 /**
  * Loopback port of the published redirect URI, after the accuweaver_mcp_redirect_port filter. Anything that is
@@ -299,8 +303,8 @@ function filter_redirect_notice( $notice, $redirect_uri = '', $client_id = '' ) 
 	return $notice;
 }
 /**
- * indieauth_authorization_client_info action: a secondary line on the consent page of a Kiro sign-in, naming this
- * plugin and the site. Kiro stays the named requester. Nothing is printed for other clients.
+ * indieauth_authorization_client_info action: a secondary line on the consent page of a known-client (Kiro, GitHub
+ * Copilot, VS Code) sign-in, naming this plugin and the site. The client stays the named requester. Nothing is printed for other clients.
  *
  * @param string $client_id Client ID.
  */
@@ -308,7 +312,7 @@ function print_kiro_branding( $client_id = '' ) {
 	echo kiro_branding_html( $client_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_branding_html().
 }
 /**
- * HTML of the secondary consent line for a Kiro sign-in, or '' for any other client.
+ * HTML of the secondary consent line for a known-client sign-in, or '' for any other client.
  *
  * @param string $client_id Client ID.
  * @return string
@@ -372,13 +376,32 @@ function accept_kiro() {
 }
 
 /**
- * Known third-party client IDs treated as MCP clients (allow-list). Only the Kiro client ID, and only when
- * accept_kiro() is true. The filter accuweaver_mcp_known_client_ids can add or remove IDs.
+ * Whether the GitHub Copilot and VS Code client identities are accepted: the option accuweaver_mcp_accept_copilot
+ * ('1' or '0', default ACCEPT_COPILOT_DEFAULT), then the filter accuweaver_mcp_accept_copilot.
+ *
+ * @return bool
+ */
+function accept_copilot() {
+	$value = (string) get_option( 'accuweaver_mcp_accept_copilot', ACCEPT_COPILOT_DEFAULT );
+	/**
+	 * Filters whether the GitHub Copilot and VS Code client identities are accepted.
+	 *
+	 * @param bool $accept Whether they are accepted.
+	 */
+	return (bool) apply_filters( 'accuweaver_mcp_accept_copilot', '1' === $value );
+}
+/**
+ * Known third-party client IDs treated as MCP clients (allow-list): Kiro when accept_kiro() is true, GitHub Copilot
+ * and VS Code when accept_copilot() is true. The filter accuweaver_mcp_known_client_ids can add or remove IDs.
  *
  * @return string[]
  */
 function known_client_ids() {
 	$ids = accept_kiro() ? array( KIRO_CLIENT_ID ) : array();
+	if ( accept_copilot() ) {
+		$ids[] = COPILOT_CLIENT_ID;
+		$ids[] = VSCODE_CLIENT_ID;
+	}
 	/**
 	 * Filters the allow-list of known third-party MCP client IDs.
 	 *
@@ -634,7 +657,7 @@ function is_published_redirect( $client_id, $redirect_uri ) {
 		return false;
 	}
 	if ( is_known_client( $client_id ) ) {
-		return known_client_redirect_ok( $redirect_uri );
+		return known_client_redirect_ok( $redirect_uri, $client_id );
 	}
 	$document = build_client_document();
 	$uris     = isset( $document['redirect_uris'] ) ? (array) $document['redirect_uris'] : array();

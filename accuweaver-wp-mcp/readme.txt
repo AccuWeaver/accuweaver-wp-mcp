@@ -57,6 +57,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.6.11 =
+* GitHub Copilot and VS Code can sign in with their built-in client identities, on by default (option `accuweaver_mcp_accept_copilot`; set it to 0, or return false from the filter `accuweaver_mcp_accept_copilot`, to turn it off). It accepts https://github.com/copilot/desktop/client-metadata.json and https://vscode.dev/oauth/client-metadata.json, so a URL-only entry works. Loopback redirects (http on 127.0.0.1 or localhost, ports 1024 to 65535, no query or fragment): GitHub Copilot paths / and /callback, VS Code path /. Exact redirects published by the clients, such as github-app://oauth/callback and https://vscode.dev/redirect, need no rule. Scopes are limited to read, create, update and delete, never users. The approval page names the client and adds the line "Through AccuWeaver WordPress MCP on <site name>". The filter `accuweaver_mcp_known_client_ids` changes the allow-list. Copilot cloud agent and code review do not support OAuth remote servers.
 * MCP Setup page: the kiro-cli command is now the main way to add a site; the kiro:// link, which did not add the server in Kiro IDE, is removed.
 = 0.6.10 =
 * Smaller logo files; the original logo is no longer in the plugin zip.
