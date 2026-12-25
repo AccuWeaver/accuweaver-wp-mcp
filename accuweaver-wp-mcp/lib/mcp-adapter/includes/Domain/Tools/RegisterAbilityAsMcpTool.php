@@ -200,7 +200,7 @@ class RegisterAbilityAsMcpTool {
 				'mcp_tool_name_filter_invalid',
 				sprintf(
 				/* translators: %s: invalid tool name returned by filter */
-					__( 'Filter returned invalid MCP tool name: %s', 'mcp-adapter' ),
+					__( 'Filter returned invalid MCP tool name: %s', 'accuweaver-wp-mcp' ),
 					is_string( $filtered_name ) ? $filtered_name : gettype( $filtered_name )
 				)
 			);

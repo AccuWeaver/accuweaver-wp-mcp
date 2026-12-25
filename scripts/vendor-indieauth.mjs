@@ -47,8 +47,8 @@ const I18N_FUNCS = [
   'esc_attr__', 'esc_attr_e', 'esc_attr_x',
 ];
 
-/** Rewrites the text domain argument (last argument 'indieauth') of gettext calls in PHP source. */
-export function rewriteTextDomain(src) {
+/** Rewrites the text domain argument (last argument, default 'indieauth') of gettext calls in PHP source. */
+export function rewriteTextDomain(src, from = 'indieauth') {
   const re = new RegExp(`(?<![\\w$>:])(?:${I18N_FUNCS.join('|')})\\s*\\(`, 'g');
   const edits = [];
   let m;
@@ -69,7 +69,7 @@ export function rewriteTextDomain(src) {
     }
     const last = src.slice(argStart, i - 1);
     const t = last.trim();
-    if (t === "'indieauth'" || t === '"indieauth"') {
+    if (t === `'${from}'` || t === `"${from}"`) {
       const at = argStart + last.indexOf(t);
       edits.push([at, at + t.length]);
     }

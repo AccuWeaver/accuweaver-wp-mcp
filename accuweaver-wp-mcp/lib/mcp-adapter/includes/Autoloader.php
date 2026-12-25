@@ -98,7 +98,7 @@ final class Autoloader {
 		add_action(
 			'init',
 			static function () {
-				$error_message = __( 'Another version of MCP Adapter is already loaded and may cause conflicts. This is usually caused by an outdated plugin bundling its own copy MCP Adapter as a dependency. Update that plugin to the latest version to ensure compatibility.', 'mcp-adapter' );
+				$error_message = __( 'Another version of MCP Adapter is already loaded and may cause conflicts. This is usually caused by an outdated plugin bundling its own copy MCP Adapter as a dependency. Update that plugin to the latest version to ensure compatibility.', 'accuweaver-wp-mcp' );
 
 				// Log a notice.
 				_doing_it_wrong(
@@ -153,7 +153,7 @@ final class Autoloader {
 		add_action(
 			'init',
 			static function () {
-				$error_message = __( 'MCP Adapter: The Composer autoloader was not found. If you installed the plugin from the GitHub source code, make sure to run `composer install`.', 'mcp-adapter' );
+				$error_message = __( 'MCP Adapter: The Composer autoloader was not found. If you installed the plugin from the GitHub source code, make sure to run `composer install`.', 'accuweaver-wp-mcp' );
 
 				// Log a notice.
 				_doing_it_wrong(

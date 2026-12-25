@@ -131,7 +131,7 @@ final class McpAdapter {
 			'0.7.0',
 			sprintf(
 				// translators: %s: class name
-				esc_html__( '%s is currently loaded as a bundled dependency instead of via the canonical MCP Adapter plugin. This is not recommended and may not be supported in future versions. Please install the MCP Adapter plugin and migrate accordingly.', 'mcp-adapter' ),
+				esc_html__( '%s is currently loaded as a bundled dependency instead of via the canonical MCP Adapter plugin. This is not recommended and may not be supported in future versions. Please install the MCP Adapter plugin and migrate accordingly.', 'accuweaver-wp-mcp' ),
 				self::class
 			)
 		);
@@ -230,7 +230,7 @@ final class McpAdapter {
 				'invalid_error_handler',
 				sprintf(
 					/* translators: %s: error handler class name */
-					esc_html__( 'Error handler class "%s" does not exist.', 'mcp-adapter' ),
+					esc_html__( 'Error handler class "%s" does not exist.', 'accuweaver-wp-mcp' ),
 					esc_html( $error_handler )
 				)
 			);
@@ -241,7 +241,7 @@ final class McpAdapter {
 				'invalid_error_handler',
 				sprintf(
 				/* translators: %s: error handler class name */
-					esc_html__( 'Error handler class "%s" must implement the McpErrorHandlerInterface.', 'mcp-adapter' ),
+					esc_html__( 'Error handler class "%s" must implement the McpErrorHandlerInterface.', 'accuweaver-wp-mcp' ),
 					esc_html( $error_handler )
 				)
 			);
@@ -258,7 +258,7 @@ final class McpAdapter {
 				'invalid_observability_handler',
 				sprintf(
 				/* translators: %s: observability handler class name */
-					esc_html__( 'Observability handler class "%s" does not exist.', 'mcp-adapter' ),
+					esc_html__( 'Observability handler class "%s" does not exist.', 'accuweaver-wp-mcp' ),
 					esc_html( $observability_handler )
 				)
 			);
@@ -269,7 +269,7 @@ final class McpAdapter {
 				'invalid_observability_handler',
 				sprintf(
 				/* translators: %s: observability handler class name */
-					esc_html__( 'Observability handler class "%s" must implement the McpObservabilityHandlerInterface interface.', 'mcp-adapter' ),
+					esc_html__( 'Observability handler class "%s" must implement the McpObservabilityHandlerInterface interface.', 'accuweaver-wp-mcp' ),
 					esc_html( $observability_handler )
 				)
 			);
@@ -278,13 +278,13 @@ final class McpAdapter {
 		if ( ! doing_action( 'mcp_adapter_init' ) ) {
 			_doing_it_wrong(
 				__FUNCTION__,
-				esc_html__( 'MCP Servers must be created during the "mcp_adapter_init" action. Hook into "mcp_adapter_init" to register your server.', 'mcp-adapter' ),
+				esc_html__( 'MCP Servers must be created during the "mcp_adapter_init" action. Hook into "mcp_adapter_init" to register your server.', 'accuweaver-wp-mcp' ),
 				'0.1.0'
 			);
 
 			return new WP_Error(
 				'invalid_timing',
-				esc_html__( 'MCP Server creation must be done during mcp_adapter_init action.', 'mcp-adapter' )
+				esc_html__( 'MCP Server creation must be done during mcp_adapter_init action.', 'accuweaver-wp-mcp' )
 			);
 		}
 
@@ -293,7 +293,7 @@ final class McpAdapter {
 				__FUNCTION__,
 				sprintf(
 				// translators: %s: server ID
-					esc_html__( 'Server with ID "%s" already exists. Each server must have a unique ID.', 'mcp-adapter' ),
+					esc_html__( 'Server with ID "%s" already exists. Each server must have a unique ID.', 'accuweaver-wp-mcp' ),
 					esc_html( $server_id )
 				),
 				'0.1.0'
@@ -302,7 +302,7 @@ final class McpAdapter {
 			return new WP_Error(
 				'duplicate_server_id',
 				// translators: %s: server ID.
-				sprintf( esc_html__( 'Server with ID "%s" already exists.', 'mcp-adapter' ), esc_html( $server_id ) )
+				sprintf( esc_html__( 'Server with ID "%s" already exists.', 'accuweaver-wp-mcp' ), esc_html( $server_id ) )
 			);
 		}
 
@@ -328,7 +328,7 @@ final class McpAdapter {
 				'server_creation_failed',
 				sprintf(
 					/* translators: 1: server ID, 2: error message */
-					esc_html__( 'Failed to create server "%1$s": %2$s', 'mcp-adapter' ),
+					esc_html__( 'Failed to create server "%1$s": %2$s', 'accuweaver-wp-mcp' ),
 					esc_html( $server_id ),
 					esc_html( $e->getMessage() )
 				)

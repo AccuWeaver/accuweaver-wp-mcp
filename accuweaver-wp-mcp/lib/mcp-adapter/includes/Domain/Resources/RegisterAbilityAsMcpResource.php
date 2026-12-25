@@ -158,7 +158,7 @@ class RegisterAbilityAsMcpResource {
 						'resource_annotations_invalid',
 						sprintf(
 						/* translators: 1: ability name, 2: validation errors */
-							__( 'Invalid annotations for resource ability "%1$s": %2$s', 'mcp-adapter' ),
+							__( 'Invalid annotations for resource ability "%1$s": %2$s', 'accuweaver-wp-mcp' ),
 							$this->ability->get_name(),
 							implode( '; ', $validation_errors )
 						)
@@ -203,7 +203,7 @@ class RegisterAbilityAsMcpResource {
 				'resource_uri_not_found',
 				sprintf(
 				/* translators: %s: ability name */
-					__( "Resource URI not found in ability meta for '%s'. URI must be provided at 'mcp.uri'.", 'mcp-adapter' ),
+					__( "Resource URI not found in ability meta for '%s'. URI must be provided at 'mcp.uri'.", 'accuweaver-wp-mcp' ),
 					$this->ability->get_name()
 				)
 			);
@@ -215,7 +215,7 @@ class RegisterAbilityAsMcpResource {
 				'resource_uri_invalid',
 				sprintf(
 				/* translators: 1: ability name, 2: invalid URI */
-					__( "Invalid resource URI '%2\$s' for ability '%1\$s'. URI must be RFC 3986 compliant with a scheme.", 'mcp-adapter' ),
+					__( "Invalid resource URI '%2\$s' for ability '%1\$s'. URI must be RFC 3986 compliant with a scheme.", 'accuweaver-wp-mcp' ),
 					$this->ability->get_name(),
 					is_string( $uri ) ? $uri : gettype( $uri )
 				)
@@ -238,7 +238,7 @@ class RegisterAbilityAsMcpResource {
 				'mcp_resource_uri_filter_invalid',
 				sprintf(
 				/* translators: %s: invalid URI returned by filter */
-					__( 'Filter returned invalid MCP resource URI: %s', 'mcp-adapter' ),
+					__( 'Filter returned invalid MCP resource URI: %s', 'accuweaver-wp-mcp' ),
 					is_string( $filtered_uri ) ? $filtered_uri : gettype( $filtered_uri )
 				)
 			);
@@ -274,7 +274,7 @@ class RegisterAbilityAsMcpResource {
 				__METHOD__,
 				sprintf(
 				/* translators: 1: deprecated meta key, 2: new meta key path */
-					__( 'Ability meta key "%1$s" is deprecated. Use "mcp.%1$s" instead.', 'mcp-adapter' ),
+					__( 'Ability meta key "%1$s" is deprecated. Use "mcp.%1$s" instead.', 'accuweaver-wp-mcp' ),
 					$key
 				),
 				array( 'deprecated_key' => $key )
@@ -346,7 +346,7 @@ class RegisterAbilityAsMcpResource {
 				'mcp_resource_name_filter_invalid',
 				sprintf(
 				/* translators: %s: PHP type of the value returned by the filter */
-					__( 'Filter returned invalid MCP resource name: %s', 'mcp-adapter' ),
+					__( 'Filter returned invalid MCP resource name: %s', 'accuweaver-wp-mcp' ),
 					gettype( $filtered_name )
 				)
 			);

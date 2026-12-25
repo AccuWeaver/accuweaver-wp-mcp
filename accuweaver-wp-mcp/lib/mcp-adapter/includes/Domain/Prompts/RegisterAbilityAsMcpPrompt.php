@@ -204,7 +204,7 @@ class RegisterAbilityAsMcpPrompt {
 				'mcp_prompt_invalid_arguments',
 				sprintf(
 				/* translators: %s: ability name */
-					__( 'Ability meta "mcp.arguments" must be an array for ability "%s".', 'mcp-adapter' ),
+					__( 'Ability meta "mcp.arguments" must be an array for ability "%s".', 'accuweaver-wp-mcp' ),
 					$this->ability->get_name()
 				)
 			);
@@ -323,7 +323,7 @@ class RegisterAbilityAsMcpPrompt {
 				'mcp_prompt_name_filter_invalid',
 				sprintf(
 					/* translators: %s: invalid prompt name returned by filter */
-					__( 'Filter returned invalid MCP prompt name: %s', 'mcp-adapter' ),
+					__( 'Filter returned invalid MCP prompt name: %s', 'accuweaver-wp-mcp' ),
 					is_string( $filtered_name ) ? $filtered_name : gettype( $filtered_name )
 				)
 			);

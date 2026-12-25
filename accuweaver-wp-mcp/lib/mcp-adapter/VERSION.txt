@@ -3,3 +3,4 @@ Version: 0.7.4
 Source:  https://github.com/WordPress/mcp-adapter/releases/download/v0.7.4/mcp-adapter.zip
 SHA-256: b545c691a04644d8e938a24d6995881ec9a7bf256a2078502f7f258cd9ef147f (mcp-adapter.zip)
 License: GPL-2.0-or-later (see LICENSE.md)
+Patches: gettext text domain mcp-adapter rewritten to accuweaver-wp-mcp (44 calls) for WordPress.org; no other changes

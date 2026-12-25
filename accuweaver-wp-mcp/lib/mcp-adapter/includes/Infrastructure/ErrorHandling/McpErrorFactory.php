@@ -46,7 +46,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function parse_error( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::PARSE_ERROR, self::details( __( 'Parse error', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::PARSE_ERROR, self::details( __( 'Parse error', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -98,7 +98,7 @@ class McpErrorFactory {
 	 */
 	public static function method_not_found( $id, string $method ): array {
 		/* translators: %s: method name. */
-		return self::create_error_response( $id, self::METHOD_NOT_FOUND, sprintf( __( 'Method not found: %s', 'mcp-adapter' ), $method ) );
+		return self::create_error_response( $id, self::METHOD_NOT_FOUND, sprintf( __( 'Method not found: %s', 'accuweaver-wp-mcp' ), $method ) );
 	}
 
 	/**
@@ -110,7 +110,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function invalid_params( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::INVALID_PARAMS, self::details( __( 'Invalid params', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::INVALID_PARAMS, self::details( __( 'Invalid params', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -122,7 +122,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function internal_error( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::INTERNAL_ERROR, self::details( __( 'Internal error', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::INTERNAL_ERROR, self::details( __( 'Internal error', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -133,7 +133,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function mcp_disabled( $id ): array {
-		return self::create_error_response( $id, self::SERVER_ERROR, __( 'MCP functionality is currently disabled', 'mcp-adapter' ) );
+		return self::create_error_response( $id, self::SERVER_ERROR, __( 'MCP functionality is currently disabled', 'accuweaver-wp-mcp' ) );
 	}
 
 	/**
@@ -146,7 +146,7 @@ class McpErrorFactory {
 	 */
 	public static function validation_error( $id, string $details ): array {
 		/* translators: %s: validation details. */
-		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Validation error: %s', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Validation error: %s', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -159,7 +159,7 @@ class McpErrorFactory {
 	 */
 	public static function missing_parameter( $id, string $parameter ): array {
 		/* translators: %s: missing parameter name. */
-		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Missing required parameter: %s', 'mcp-adapter' ), $parameter ) );
+		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Missing required parameter: %s', 'accuweaver-wp-mcp' ), $parameter ) );
 	}
 
 	/**
@@ -174,7 +174,7 @@ class McpErrorFactory {
 	public static function resource_not_found( $id, string $resource_uri, string $revision ): array {
 		$code = Schemas::V2026_07_28 === $revision ? self::INVALID_PARAMS : self::RESOURCE_NOT_FOUND;
 		/* translators: %s: resource URI. */
-		return self::create_error_response( $id, $code, sprintf( __( 'Resource not found: %s', 'mcp-adapter' ), $resource_uri ), array( 'uri' => $resource_uri ) );
+		return self::create_error_response( $id, $code, sprintf( __( 'Resource not found: %s', 'accuweaver-wp-mcp' ), $resource_uri ), array( 'uri' => $resource_uri ) );
 	}
 
 	/**
@@ -187,7 +187,7 @@ class McpErrorFactory {
 	 */
 	public static function tool_not_found( $id, string $tool ): array {
 		/* translators: %s: tool name. */
-		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Tool not found: %s', 'mcp-adapter' ), $tool ) );
+		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Tool not found: %s', 'accuweaver-wp-mcp' ), $tool ) );
 	}
 
 	/**
@@ -200,7 +200,7 @@ class McpErrorFactory {
 	 */
 	public static function ability_not_found( $id, string $ability ): array {
 		/* translators: %s: ability name. */
-		return self::create_error_response( $id, self::TOOL_NOT_FOUND, sprintf( __( 'Ability not found: %s', 'mcp-adapter' ), $ability ) );
+		return self::create_error_response( $id, self::TOOL_NOT_FOUND, sprintf( __( 'Ability not found: %s', 'accuweaver-wp-mcp' ), $ability ) );
 	}
 
 	/**
@@ -213,7 +213,7 @@ class McpErrorFactory {
 	 */
 	public static function prompt_not_found( $id, string $prompt ): array {
 		/* translators: %s: prompt name. */
-		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Prompt not found: %s', 'mcp-adapter' ), $prompt ) );
+		return self::create_error_response( $id, self::INVALID_PARAMS, sprintf( __( 'Prompt not found: %s', 'accuweaver-wp-mcp' ), $prompt ) );
 	}
 
 	/**
@@ -225,7 +225,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function session_not_found( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::SESSION_NOT_FOUND, self::details( __( 'Session not found', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::SESSION_NOT_FOUND, self::details( __( 'Session not found', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -237,7 +237,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function permission_denied( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::PERMISSION_DENIED, self::details( __( 'Permission denied', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::PERMISSION_DENIED, self::details( __( 'Permission denied', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -249,7 +249,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function unauthorized( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::UNAUTHORIZED, self::details( __( 'Unauthorized', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::UNAUTHORIZED, self::details( __( 'Unauthorized', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
@@ -261,7 +261,7 @@ class McpErrorFactory {
 	 * @return array<string, mixed> JSON-RPC error envelope.
 	 */
 	public static function invalid_request( $id, string $details = '' ): array {
-		return self::create_error_response( $id, self::INVALID_REQUEST, self::details( __( 'Invalid Request', 'mcp-adapter' ), $details ) );
+		return self::create_error_response( $id, self::INVALID_REQUEST, self::details( __( 'Invalid Request', 'accuweaver-wp-mcp' ), $details ) );
 	}
 
 	/**
