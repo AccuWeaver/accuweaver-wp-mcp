@@ -56,3 +56,13 @@ describe('list', () => {
     ]);
   });
 });
+describe('copilot client', () => {
+  const url = 'https://e.com/wp-json/accuweaver-mcp/v1/mcp';
+  it('prints copilot commands and a URL-only entry', () => {
+    expect(s.copilotAdd('wpDev', url)).toBe(`copilot mcp add --transport http 'wpDev' '${url}'`);
+    expect(s.copilotEntryFor(url)).toEqual({ type: 'http', url, tools: ['*'] });
+    expect(s.main(['disable', 'wpDev', '--client', 'copilot'])).toBe("copilot mcp disable 'wpDev'");
+    expect(s.main(['remove', 'wpDev', '--client', 'copilot'])).toBe("copilot mcp remove 'wpDev'");
+    expect(() => s.main(['remove', "x';ls", '--client', 'copilot'])).toThrow();
+  });
+});

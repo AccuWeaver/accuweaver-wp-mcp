@@ -307,6 +307,10 @@ namespace {
 	check( 'kiro name: plain host', 'accuweaver-example-com' === M\kiro_server_name( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) );
 	check( 'kiro snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
 	check( 'kiro command: quoted values, global scope', "kiro-cli mcp add --name 'n' --url 'https://example.com/m' --scope global" === M\kiro_cli_command( 'https://example.com/m', 'n' ) );
+	check( 'copilot entry: url only with tools', array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) === M\copilot_url_entry( $kurl ) );
+	check( 'copilot command: quoted values, http transport', "copilot mcp add --transport http 'n' 'https://example.com/m'" === M\copilot_cli_command( 'https://example.com/m', 'n' ) );
+	check( 'copilot command: quote in value is escaped', false !== strpos( M\copilot_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
+	check( 'copilot snippet: no oauth, no redirect, no port; entry under mcpServers', ! preg_match( '/oauth|redirect/i', M\copilot_url_snippet( $kurl, 'n' ) ) && array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl, 'tools' => array( '*' ) ) ) ) === json_decode( M\copilot_url_snippet( $kurl, 'n' ), true ) );
 	$rcmd  = M\kiro_registry_command();
 	$rhtml = M\kiro_registry_html();
 	check( 'registry command: creates the registry file', 0 === strpos( $rcmd, 'mkdir -p ~/.kiro/powers/registries && curl' ) && false !== strpos( $rcmd, 'curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ' ) && false === strpos( $rcmd, 'printf' ) && '/accuweaver.json' === substr( $rcmd, -strlen( '/accuweaver.json' ) ) );

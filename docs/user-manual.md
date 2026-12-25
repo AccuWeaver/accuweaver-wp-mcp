@@ -47,6 +47,20 @@ If you cancel, no login is stored.
   - When WordPress rejects the stored token for another reason.
 - **When it happens.** The client shows the server as needing authentication. Select **Authenticate** (or **Reauthenticate**), approve the page and retry.
 
+## GitHub Copilot
+The GitHub Copilot app, the Copilot CLI and VS Code with Copilot connect with a URL-only entry in `~/.copilot/mcp-config.json` (no `oauth` block, no port). Copilot signs in with its built-in identity, once per site, on a random loopback port. This needs plugin 0.6.11 or later on each site; the option `accuweaver_mcp_accept_copilot` is on by default (set it to `0` to turn it off). Tested with the GitHub Copilot app 1.8.0.
+Add a site with `copilot mcp add --transport http wpLocal http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp` (Settings > MCP Setup on each site prints this command and the entry for that site), or paste the entry into the file. For several sites, add one entry per site with a unique name; each site has its own sign-in:
+```json
+{
+  "mcpServers": {
+    "wpLocal": { "type": "http", "url": "http://localhost:8089/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] },
+    "wpDev":   { "type": "http", "url": "https://dev.example.com/wp-json/accuweaver-mcp/v1/mcp", "tools": ["*"] }
+  }
+}
+```
+In the Copilot app, a connected server shows a green check under Customize > Installed > MCP Servers. After a full quit and reopen, it stays connected without a new sign-in.
+Microsoft 365 Copilot and Copilot on github.com (cloud agent, code review) are not supported: they do not support OAuth remote servers. The optional plugin `powers/accuweaver-wp-sites` has a `manage-sites-copilot` skill that adds, lists, enables, disables and removes site entries through `copilot mcp` commands that you approve. To install it, use `/plugin install` in the Copilot CLI or Chat: Install Plugin from Source in VS Code with `https://github.com/roboweaver/accuweaver-wp-mcp` (installing this plugin from a repository subfolder is not tested; if it fails, copy `powers/accuweaver-wp-sites` to a folder and install from that). Without it, the command and entry above work.
+
 ## Sign out
 
 Log out of WordPress in the browser. The plugin then deletes the user's access tokens, refresh tokens and unused authorization codes issued to MCP clients. Tokens of other IndieAuth apps, such as Micropub apps, stay valid. The next MCP request needs a new approval.
