@@ -1,17 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+
 const path = new URL('../powers-registry.json', import.meta.url);
 const raw = readFileSync(path, 'utf8');
 const reg = JSON.parse(raw);
-describe('powers-registry.json', () => {
-  it('describes the accuweaver-wp-sites power in this repository', () => {
+
+// Kiro reads ~/.kiro/powers/registries/<id>.json; the only valid types are "local" (inline powers) and "repo".
+describe('powers-registry.json (Kiro local-type registry)', () => {
+  it('is a local registry named accuweaver with one inline power', () => {
     expect(reg.name).toBe('accuweaver');
+    expect(reg.type).toBe('local');
     expect(reg.powers).toHaveLength(1);
+  });
+  it('lists accuweaver-wp-sites with a GitHub repo source', () => {
     const p = reg.powers[0];
+    expect(p.name).toMatch(/^[a-z0-9-]+$/);
     expect(p.name).toBe('accuweaver-wp-sites');
-    expect(p.repositoryCloneUrl).toBe('https://github.com/roboweaver/accuweaver-wp-mcp.git');
-    expect(p.pathInRepo).toBe('powers/accuweaver-wp-sites');
-    expect(p.repositoryBranch).toBe('main');
+    expect(typeof p.description).toBe('string');
+    expect(p.autoInstall).toBe(false);
+    expect(p.repositoryUrl).toBe('https://github.com/roboweaver/accuweaver-wp-mcp');
+    expect(p.source).toEqual({
+      type: 'repo',
+      repositoryCloneUrl: 'https://github.com/roboweaver/accuweaver-wp-mcp.git',
+      pathInRepo: 'powers/accuweaver-wp-sites',
+      repositoryBranch: 'main',
+    });
+    expect(p.repositoryCloneUrl).toBeUndefined();
   });
   it('has a PNG icon of at most 256x256', () => {
     const m = /^data:image\/png;base64,(.+)$/.exec(reg.powers[0].iconUrl);

@@ -167,13 +167,9 @@ If you copy the plugin files to a server by other means than the upload installe
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
 
 ## Optional: the Kiro power with its logo
-The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once): save this as `~/.kiro/powers/registries/accuweaver.json`, then restart Kiro or refresh the Powers panel:
-```json
-{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
-```
-Or create the file with one command in a terminal:
+The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once). Kiro reads registries only from local files, so download the registry file once (re-run the same command to update it):
 ```bash
-mkdir -p ~/.kiro/powers/registries && printf '%s\n' '{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}' > ~/.kiro/powers/registries/accuweaver.json
+mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/powers-registry.json -o ~/.kiro/powers/registries/accuweaver.json
 ```
-Then restart Kiro; the power appears in the Powers panel with its icon.
-The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.
+Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
+If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.
