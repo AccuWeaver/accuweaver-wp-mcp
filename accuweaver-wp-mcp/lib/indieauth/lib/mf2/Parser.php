@@ -10,6 +10,9 @@ use DOMNodeList;
 use Exception;
 use SplObjectStorage;
 use stdClass;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Parse Microformats2
@@ -46,67 +49,6 @@ function parse($input, $url = null, $convertClassic = true) {
 	return $parser->parse($convertClassic);
 }
 
-/**
- * Fetch microformats2
- *
- * Given a URL, fetches it (following up to 5 redirects) and, if the content-type appears to be HTML, returns the parsed
- * microformats2 array structure.
- *
- * Not that even if the response code was a 4XX or 5XX error, if the content-type is HTML-like then it will be parsed
- * all the same, as there are legitimate cases where error pages might contain useful microformats (for example a deleted
- * h-entry resulting in a 410 Gone page with a stub h-entry explaining the reason for deletion). Look in $curlInfo['http_code']
- * for the actual value.
- *
- * @param string $url The URL to fetch
- * @param bool $convertClassic (optional, default true) whether or not to convert classic microformats
- * @param &array $curlInfo (optional) the results of curl_getinfo will be placed in this variable for debugging
- * @return array|null canonical microformats2 array structure on success, null on failure
- */
-function fetch($url, $convertClassic = true, &$curlInfo=null) {
-	$version = '0';
-	if (is_array($curl = curl_version())) {
-		$version = $curl['version'];
-	}
-
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_URL, $url);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-	curl_setopt($ch, CURLOPT_HEADER, 0);
-	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-	curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-
-	if (version_compare($version, '7.21.6', '>=')) {
-		// see https://curl.se/libcurl/c/CURLOPT_ACCEPT_ENCODING.html
-		curl_setopt($ch, CURLOPT_ACCEPT_ENCODING, '');
-	} elseif (version_compare($version, '7.10.5', '>=')) {
-		// see https://curl.se/ch/7.10.5.html
-		curl_setopt($ch, CURLOPT_ENCODING, '');
-	}
-
-	curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-		'Accept: text/html'
-	));
-	$html = curl_exec($ch);
-
-	if ($html === false) {
-		return null;
-	}
-
-	$info = $curlInfo = curl_getinfo($ch);
-	if (PHP_VERSION_ID < 80000) {
-		curl_close($ch);
-	}
-
-	if (strpos(strtolower($info['content_type']), 'html') === false) {
-		// The content was not delivered as HTML, do not attempt to parse it.
-		return null;
-	}
-
-	# ensure the final URL is used to resolve relative URLs
-	$url = $info['url'];
-
-	return parse($html, $url, $convertClassic);
-}
 
 /**
  * Unicode to HTML Entities
@@ -413,7 +355,7 @@ class Parser {
 		foreach ($this->xpath->query('//base[@href]') as $base) {
 			$baseElementUrl = $base->getAttribute('href');
 
-			if (parse_url($baseElementUrl, PHP_URL_SCHEME) === null) {
+			if (\wp_parse_url($baseElementUrl, PHP_URL_SCHEME) === null) {
 				/* The base element URL is relative to the document URL.
 				 *
 				 * :/
@@ -594,14 +536,14 @@ class Parser {
 		}
 		// If the URL is seriously malformed it’s probably beyond the scope of this
 		// parser to try to do anything with it.
-		if (parse_url($url) === false) {
+		if (\wp_parse_url($url) === false) {
 			return $url;
 		}
 
 		// per issue #40 valid URLs could have a space on either side
 		$url = trim($url);
 
-		$scheme = parse_url($url, PHP_URL_SCHEME);
+		$scheme = \wp_parse_url($url, PHP_URL_SCHEME);
 
 		if (empty($scheme) and !empty($this->baseurl)) {
 			return resolveUrl($this->baseurl, $url);
@@ -1385,7 +1327,7 @@ class Parser {
 
 		if ( $rel_tag->length ) {
 			foreach ( $rel_tag as $tempEl ) {
-				$path = trim(parse_url($tempEl->getAttribute('href'), PHP_URL_PATH), ' /');
+				$path = trim(\wp_parse_url($tempEl->getAttribute('href'), PHP_URL_PATH), ' /');
 				$segments = explode('/', $path);
 				$value = array_pop($segments);
 
@@ -2231,7 +2173,7 @@ function parseUriToComponents($uri) {
 		'fragment' => null
 	);
 
-	$u = @parse_url($uri);
+	$u = @\wp_parse_url($uri);
 
 	if(array_key_exists('scheme', $u))
 		$result['scheme'] = $u['scheme'];

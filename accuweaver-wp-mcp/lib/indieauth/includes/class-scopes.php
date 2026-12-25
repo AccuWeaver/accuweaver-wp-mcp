@@ -8,6 +8,9 @@
 namespace IndieAuth;
 
 use IndieAuth\Scope\Scope;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Container class used to hold all of the registered scopes.
@@ -86,7 +89,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'create',
-				\__( 'Allows the application to create posts', 'indieauth' ),
+				\__( 'Allows the application to create posts', 'accuweaver-wp-mcp' ),
 				array(
 					'edit_posts',
 					'edit_published_posts',
@@ -101,7 +104,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'draft',
-				\__( 'Allows the application to create draft posts only.', 'indieauth' ),
+				\__( 'Allows the application to create draft posts only.', 'accuweaver-wp-mcp' ),
 				array(
 					'edit_posts',
 					'unfiltered_html',
@@ -113,7 +116,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'update',
-				\__( 'Allows the application to update posts', 'indieauth' ),
+				\__( 'Allows the application to update posts', 'accuweaver-wp-mcp' ),
 				array(
 					'edit_published_posts',
 					'edit_others_posts',
@@ -126,7 +129,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'delete',
-				\__( 'Allows the application to delete or undelete posts', 'indieauth' ),
+				\__( 'Allows the application to delete or undelete posts', 'accuweaver-wp-mcp' ),
 				array(
 					'delete_posts',
 					'delete_published_posts',
@@ -138,7 +141,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'media',
-				\__( 'Allows the application to upload to the media endpoint', 'indieauth' ),
+				\__( 'Allows the application to upload to the media endpoint', 'accuweaver-wp-mcp' ),
 				array(
 					'upload_files',
 					'read',
@@ -149,7 +152,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'read',
-				\__( 'Allows the application read access to Microsub channels', 'indieauth' ),
+				\__( 'Allows the application read access to Microsub channels', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -159,7 +162,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'follow',
-				\__( 'Allows the application to manage a Microsub following list', 'indieauth' ),
+				\__( 'Allows the application to manage a Microsub following list', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -169,7 +172,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'mute',
-				\__( 'Allows the application to mute and unmute users in a Microsub channel', 'indieauth' ),
+				\__( 'Allows the application to mute and unmute users in a Microsub channel', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -179,7 +182,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'block',
-				\__( 'Allows the application to block users in a Microsub channel', 'indieauth' ),
+				\__( 'Allows the application to block users in a Microsub channel', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -188,7 +191,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'channels',
-				\__( 'Allows the application to manage Microsub channels', 'indieauth' ),
+				\__( 'Allows the application to manage Microsub channels', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -197,7 +200,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'save',
-				\__( 'Allows the application to save content for later retrieval', 'indieauth' ),
+				\__( 'Allows the application to save content for later retrieval', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)
@@ -207,7 +210,7 @@ class Scopes {
 		$this->register_scope(
 			new Scope(
 				'profile',
-				\__( 'Returns a complete profile to the application as part of the IndieAuth response. Without this only a display name, avatar, and url will be returned', 'indieauth' ),
+				\__( 'Returns a complete profile to the application as part of the IndieAuth response. Without this only a display name, avatar, and url will be returned', 'accuweaver-wp-mcp' ),
 				array(
 					'read',
 				)

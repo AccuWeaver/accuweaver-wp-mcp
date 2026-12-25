@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Token;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class for generating tokens stored in user meta.

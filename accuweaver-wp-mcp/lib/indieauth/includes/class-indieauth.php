@@ -21,6 +21,9 @@ use IndieAuth\Rest\Userinfo_Controller;
 use IndieAuth\WebIdentity;
 use IndieAuth\Ticket\External_User_Token;
 use IndieAuth\Token\User as Token_User;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Plugin class.

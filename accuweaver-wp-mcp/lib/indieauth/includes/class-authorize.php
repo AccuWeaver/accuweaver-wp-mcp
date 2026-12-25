@@ -8,6 +8,9 @@
 namespace IndieAuth;
 
 use IndieAuth\Token\User as Token_User;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Authorize class.
@@ -264,7 +267,7 @@ class Authorize {
 
 		$this->error = new OAuth_Response(
 			'unauthorized',
-			\__( 'User Not Found on this Site', 'indieauth' ),
+			\__( 'User Not Found on this Site', 'accuweaver-wp-mcp' ),
 			401,
 			array(
 				'response' => $params,
@@ -369,7 +372,7 @@ class Authorize {
 			// Not logged here, the token may belong to another plugin. Logged in rest_request_after_callbacks() if the request fails.
 			return new OAuth_Response(
 				'invalid_token',
-				\__( 'Invalid access token', 'indieauth' ),
+				\__( 'Invalid access token', 'accuweaver-wp-mcp' ),
 				401,
 				null,
 				false
@@ -419,7 +422,7 @@ class Authorize {
 		if ( empty( $return ) ) {
 			return new OAuth_Response(
 				'invalid_code',
-				\__( 'Invalid authorization code', 'indieauth' ),
+				\__( 'Invalid authorization code', 'accuweaver-wp-mcp' ),
 				401
 			);
 		}

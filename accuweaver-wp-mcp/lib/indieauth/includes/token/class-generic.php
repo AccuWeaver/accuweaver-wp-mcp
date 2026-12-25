@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Token;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Abstract Class for Generating Tokens of All Sorts.

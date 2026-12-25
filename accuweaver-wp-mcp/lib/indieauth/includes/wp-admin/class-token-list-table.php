@@ -10,6 +10,9 @@ namespace IndieAuth\WP_Admin;
 use IndieAuth\Client_Discovery;
 use IndieAuth\Clients;
 use IndieAuth\Tokens;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -32,13 +35,13 @@ class Token_List_Table extends \WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'            => '<input type="checkbox" />',
-			'client_name'   => \__( 'Client Name', 'indieauth' ),
-			'client_icon'   => \__( 'Client Icon', 'indieauth' ),
-			'client_id'     => \__( 'Client ID', 'indieauth' ),
-			'scope'         => \__( 'Scope', 'indieauth' ),
-			'iat'           => \__( 'Issue Date', 'indieauth' ),
-			'last_accessed' => \__( 'Last Accessed', 'indieauth' ),
-			'exp'           => \__( 'Expires', 'indieauth' ),
+			'client_name'   => \__( 'Client Name', 'accuweaver-wp-mcp' ),
+			'client_icon'   => \__( 'Client Icon', 'accuweaver-wp-mcp' ),
+			'client_id'     => \__( 'Client ID', 'accuweaver-wp-mcp' ),
+			'scope'         => \__( 'Scope', 'accuweaver-wp-mcp' ),
+			'iat'           => \__( 'Issue Date', 'accuweaver-wp-mcp' ),
+			'last_accessed' => \__( 'Last Accessed', 'accuweaver-wp-mcp' ),
+			'exp'           => \__( 'Expires', 'accuweaver-wp-mcp' ),
 		);
 	}
 
@@ -49,9 +52,9 @@ class Token_List_Table extends \WP_List_Table {
 	 */
 	public function get_bulk_actions() {
 		return array(
-			'revoke'   => \__( 'Revoke', 'indieauth' ),
-			'renew'    => \__( 'Renew', 'indieauth' ),
-			'noexpire' => \__( 'Disable Expiry', 'indieauth' ),
+			'revoke'   => \__( 'Revoke', 'accuweaver-wp-mcp' ),
+			'renew'    => \__( 'Renew', 'accuweaver-wp-mcp' ),
+			'noexpire' => \__( 'Disable Expiry', 'accuweaver-wp-mcp' ),
 		);
 	}
 
@@ -217,18 +220,18 @@ class Token_List_Table extends \WP_List_Table {
 		$actions = array();
 		// Manual tokens are issued to the admin URL, there is no client to ask.
 		if ( ! isset( $item['client_id'] ) || \admin_url() !== $item['client_id'] ) {
-			$actions['retrieve'] = sprintf( '<a href="?page=indieauth_user_token&action=retrieve&tokens=%1$s&wp_http_referer=%2$s&_wpnonce=%4$s">%3$s</a>', $item['token'], $uri, \__( 'Retrieve Information', 'indieauth' ), \wp_create_nonce( 'bulk-' . $this->_args['plural'] ) );
+			$actions['retrieve'] = sprintf( '<a href="?page=indieauth_user_token&action=retrieve&tokens=%1$s&wp_http_referer=%2$s&_wpnonce=%4$s">%3$s</a>', $item['token'], $uri, \__( 'Retrieve Information', 'accuweaver-wp-mcp' ), \wp_create_nonce( 'bulk-' . $this->_args['plural'] ) );
 		}
 		if ( ! isset( $item['client_name'] ) ) {
 			if ( isset( $item['client_id'] ) ) {
 				$client = Clients::get_client( $item['client_id'] );
 				if ( \is_wp_error( $client ) ) {
-					$item['client_name'] = \__( 'Unknown', 'indieauth' );
+					$item['client_name'] = \__( 'Unknown', 'accuweaver-wp-mcp' );
 				} else {
 					$item['client_name'] = $client['name'];
 				}
 			} else {
-				$item['client_name'] = \__( 'Not Provided', 'indieauth' );
+				$item['client_name'] = \__( 'Not Provided', 'accuweaver-wp-mcp' );
 			}
 		}
 		return sprintf( '%1$s  %2$s', \esc_html( $item['client_name'] ), $this->row_actions( $actions ) );
@@ -245,11 +248,11 @@ class Token_List_Table extends \WP_List_Table {
 			if ( isset( $item['client_id'] ) ) {
 				$client = Clients::get_client( $item['client_id'] );
 				if ( \is_wp_error( $client ) ) {
-					return \__( 'None', 'indieauth' );
+					return \__( 'None', 'accuweaver-wp-mcp' );
 				}
 				$item['client_icon'] = $client['icon'];
 			} else {
-				return \__( 'None', 'indieauth' );
+				return \__( 'None', 'accuweaver-wp-mcp' );
 			}
 		}
 		return sprintf( '<img src="%1$s" height="48" width="48" />', \esc_url( $item['client_icon'] ) );
@@ -263,13 +266,13 @@ class Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_last_accessed( $item ) {
 		if ( ! isset( $item['last_accessed'] ) ) {
-			return \__( 'Never', 'indieauth' );
+			return \__( 'Never', 'accuweaver-wp-mcp' );
 		}
 		$time      = (int) $item['last_accessed'];
 		$time_diff = time() - $time;
 		if ( $time_diff > 0 && $time_diff < DAY_IN_SECONDS ) {
 			// translators: Human time difference ago.
-			return sprintf( \__( '%s ago', 'indieauth' ), \human_time_diff( $time ) );
+			return sprintf( \__( '%s ago', 'accuweaver-wp-mcp' ), \human_time_diff( $time ) );
 		}
 		return \date_i18n( \get_option( 'date_format' ), $time );
 	}
@@ -288,13 +291,13 @@ class Token_List_Table extends \WP_List_Table {
 		}
 
 		if ( ! isset( $item['exp'] ) ) {
-			return \__( 'Never', 'indieauth' );
+			return \__( 'Never', 'accuweaver-wp-mcp' );
 		}
 		$time      = (int) $item['exp'];
 		$time_diff = time() - $time;
 		if ( $time_diff > 0 && $time_diff < DAY_IN_SECONDS ) {
 			// translators: Human time difference ago.
-			return sprintf( \__( '%s ago', 'indieauth' ), \human_time_diff( $time ) );
+			return sprintf( \__( '%s ago', 'accuweaver-wp-mcp' ), \human_time_diff( $time ) );
 		}
 		return \wp_date( \get_option( 'date_format' ) . ' ' . \get_option( 'time_format' ), $time );
 	}

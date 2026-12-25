@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div class="notices">
 	<?php
 	$redirect_scheme = \IndieAuth\get_redirect_uri_scheme( $redirect_uri );
@@ -35,7 +40,7 @@
 		<?php
 			printf(
 				/* translators: %s: URL scheme, such as com.example.app */
-				esc_html__( 'This app will return you to an application on your device using the %s: scheme. Only continue if you started this sign-in from that application.', 'indieauth' ),
+				esc_html__( 'This app will return you to an application on your device using the %s: scheme. Only continue if you started this sign-in from that application.', 'accuweaver-wp-mcp' ),
 				'<code>' . esc_html( $redirect_scheme ) . '</code>'
 			);
 		?>
@@ -47,7 +52,7 @@
 	<p class="notice notice-warning redirect loopback">
 		<strong> 💻
 		<?php
-			esc_html_e( 'This app will return you to a program running on this computer. Only continue if you started this sign-in from that program.', 'indieauth' );
+			esc_html_e( 'This app will return you to a program running on this computer. Only continue if you started this sign-in from that program.', 'accuweaver-wp-mcp' );
 		?>
 		</strong>
 	</p>
@@ -55,7 +60,7 @@
 	} elseif ( 'mismatch' === $redirect_notice ) {
 		?>
 	<p class="notice notice-error redirect">
-		<strong> ⚠️  <?php esc_html_e( 'The redirect URL this app is using does not match the domain of the client ID.', 'indieauth' ); ?> </strong>
+		<strong> ⚠️  <?php esc_html_e( 'The redirect URL this app is using does not match the domain of the client ID.', 'accuweaver-wp-mcp' ); ?> </strong>
 	</p>
 		<?php
 	}
@@ -66,7 +71,7 @@
 		<?php
 			echo wp_kses(
 				/* translators: PKCE specification link */
-				sprintf( __( 'This app is not using %s for security which is now required for IndieAuth', 'indieauth' ), '<a href="https://indieweb.org/PKCE">PKCE</a>' ),
+				sprintf( __( 'This app is not using %s for security which is now required for IndieAuth', 'accuweaver-wp-mcp' ), '<a href="https://indieweb.org/PKCE">PKCE</a>' ),
 				array(
 					'a' => array(
 						'href' => array(),

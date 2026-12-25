@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Scope;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class used to define a scope.

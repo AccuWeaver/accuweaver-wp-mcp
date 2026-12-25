@@ -9,6 +9,9 @@ namespace IndieAuth\Rest;
 
 use IndieAuth\IndieAuth;
 use function IndieAuth\indieauth_get_issuer;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Metadata Controller Functionality.

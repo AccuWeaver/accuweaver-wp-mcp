@@ -1,5 +1,6 @@
 Ref:     accuweaver-dist
 SHA:     f58b17483505851fb0fce227abd97420a19b0f9c
 Version: 5.1.0.4-accuweaver
-Source:  /Users/robweaver/scratch/wordpress-indieauth-fork
+Source:  https://github.com/roboweaver/wordpress-indieauth
 License: MIT (see LICENSE.md)
+Patches: ABSPATH guard added to every PHP file without one; text domain indieauth rewritten to accuweaver-wp-mcp; unused cURL function Mf2\fetch() removed and parse_url() replaced by wp_parse_url() in lib/mf2/Parser.php; LICENSE.md copyright placeholders filled in

@@ -14,6 +14,9 @@ use function IndieAuth\indieauth_validate_user_identifier;
 use function IndieAuth\get_url_from_user;
 use function IndieAuth\normalize_url;
 use function IndieAuth\get_session_auth_time;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Implements the Federated Credential Management (FedCM) API endpoints
@@ -276,12 +279,12 @@ class FedCM_Controller extends \WP_REST_Controller {
 		if ( is_string( $value ) ) {
 			$value = json_decode( $value, true );
 			if ( JSON_ERROR_NONE !== json_last_error() ) {
-				return new \WP_Error( 'invalid_params', \__( 'Invalid JSON in params', 'indieauth' ) );
+				return new \WP_Error( 'invalid_params', \__( 'Invalid JSON in params', 'accuweaver-wp-mcp' ) );
 			}
 		}
 
 		if ( ! is_array( $value ) ) {
-			return new \WP_Error( 'invalid_params', \__( 'Invalid params format', 'indieauth' ) );
+			return new \WP_Error( 'invalid_params', \__( 'Invalid params format', 'accuweaver-wp-mcp' ) );
 		}
 
 		// Both have to be non-empty strings. A non-scalar passes empty() but
@@ -289,12 +292,12 @@ class FedCM_Controller extends \WP_REST_Controller {
 		// without a PKCE binding at all.
 		foreach ( array( 'code_challenge', 'code_challenge_method' ) as $key ) {
 			if ( ! isset( $value[ $key ] ) || ! is_string( $value[ $key ] ) || '' === trim( $value[ $key ] ) ) {
-				return new \WP_Error( 'invalid_params', \__( 'PKCE parameters required', 'indieauth' ) );
+				return new \WP_Error( 'invalid_params', \__( 'PKCE parameters required', 'accuweaver-wp-mcp' ) );
 			}
 		}
 
 		if ( 'S256' !== $value['code_challenge_method'] ) {
-			return new \WP_Error( 'invalid_params', \__( 'Unsupported code_challenge_method', 'indieauth' ) );
+			return new \WP_Error( 'invalid_params', \__( 'Unsupported code_challenge_method', 'accuweaver-wp-mcp' ) );
 		}
 
 		return true;

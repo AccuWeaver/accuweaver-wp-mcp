@@ -8,6 +8,9 @@
 namespace IndieAuth;
 
 use IndieAuth\Rest\FedCM_Controller;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Handles the /.well-known/web-identity endpoint for FedCM discovery.

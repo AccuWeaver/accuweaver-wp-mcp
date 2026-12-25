@@ -29,6 +29,9 @@ use function IndieAuth\code_binding_failure;
 use function IndieAuth\get_session_auth_time;
 use function IndieAuth\rest_is_valid_redirect_uri;
 use function IndieAuth\get_redirect_uri_scheme;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Authorization Controller class.
@@ -202,28 +205,28 @@ class Authorization_Controller extends \WP_REST_Controller {
 	public static function scopes( $scope = 'all' ) {
 		$scopes = array(
 			// Micropub Scopes.
-			'post'     => \__( 'Legacy Scope (Deprecated)', 'indieauth' ),
-			'draft'    => \__( 'Allows the applicate to create posts in draft status only', 'indieauth' ),
-			'create'   => \__( 'Allows the application to create posts and upload to the Media Endpoint', 'indieauth' ),
-			'update'   => \__( 'Allows the application to update posts', 'indieauth' ),
-			'delete'   => \__( 'Allows the application to delete posts', 'indieauth' ),
-			'undelete' => \__( 'Allows the application to undelete posts', 'indieauth' ),
-			'media'    => \__( 'Allows the application to upload to the media endpoint', 'indieauth' ),
+			'post'     => \__( 'Legacy Scope (Deprecated)', 'accuweaver-wp-mcp' ),
+			'draft'    => \__( 'Allows the applicate to create posts in draft status only', 'accuweaver-wp-mcp' ),
+			'create'   => \__( 'Allows the application to create posts and upload to the Media Endpoint', 'accuweaver-wp-mcp' ),
+			'update'   => \__( 'Allows the application to update posts', 'accuweaver-wp-mcp' ),
+			'delete'   => \__( 'Allows the application to delete posts', 'accuweaver-wp-mcp' ),
+			'undelete' => \__( 'Allows the application to undelete posts', 'accuweaver-wp-mcp' ),
+			'media'    => \__( 'Allows the application to upload to the media endpoint', 'accuweaver-wp-mcp' ),
 			// Microsub Scopes.
-			'read'     => \__( 'Allows the application read access to channels', 'indieauth' ),
-			'follow'   => \__( 'Allows the application to manage a follow list', 'indieauth' ),
-			'mute'     => \__( 'Allows the application to mute and unmute users', 'indieauth' ),
-			'block'    => \__( 'Allows the application to block and unlock users', 'indieauth' ),
-			'channels' => \__( 'Allows the application to manage channels', 'indieauth' ),
-			'save'     => \__( 'Allows the application to save content for later retrieval', 'indieauth' ),
+			'read'     => \__( 'Allows the application read access to channels', 'accuweaver-wp-mcp' ),
+			'follow'   => \__( 'Allows the application to manage a follow list', 'accuweaver-wp-mcp' ),
+			'mute'     => \__( 'Allows the application to mute and unmute users', 'accuweaver-wp-mcp' ),
+			'block'    => \__( 'Allows the application to block and unlock users', 'accuweaver-wp-mcp' ),
+			'channels' => \__( 'Allows the application to manage channels', 'accuweaver-wp-mcp' ),
+			'save'     => \__( 'Allows the application to save content for later retrieval', 'accuweaver-wp-mcp' ),
 			// Profile.
-			'profile'  => \__( 'Allows access to the users default profile information which includes name, photo, and url', 'indieauth' ),
-			'email'    => \__( 'Allows access to the users email address', 'indieauth' ),
+			'profile'  => \__( 'Allows access to the users default profile information which includes name, photo, and url', 'accuweaver-wp-mcp' ),
+			'email'    => \__( 'Allows access to the users email address', 'accuweaver-wp-mcp' ),
 		);
 		if ( 'all' === $scope ) {
 			return $scopes;
 		}
-		$description = isset( $scopes[ $scope ] ) ? $scopes[ $scope ] : \__( 'No Description Available', 'indieauth' );
+		$description = isset( $scopes[ $scope ] ) ? $scopes[ $scope ] : \__( 'No Description Available', 'accuweaver-wp-mcp' );
 		return \apply_filters( 'indieauth_scope_description', $description, $scope );
 	}
 
@@ -269,7 +272,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 					)
 				);
 				echo \wp_kses(
-					sprintf( '<li><input type="radio" name="scope[]" value=""><strong>none</strong> - %1$s</li>', \__( 'Token will have no privileges to create posts', 'indieauth' ) ),
+					sprintf( '<li><input type="radio" name="scope[]" value=""><strong>none</strong> - %1$s</li>', \__( 'Token will have no privileges to create posts', 'accuweaver-wp-mcp' ) ),
 					array(
 						'li'     => array(),
 						'strong' => array(),
@@ -322,7 +325,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		}
 
 		if ( 'code' !== $params['response_type'] ) {
-			return new OAuth_Response( 'unsupported_response_type', \__( 'Unsupported Response Type', 'indieauth' ), 400 );
+			return new OAuth_Response( 'unsupported_response_type', \__( 'Unsupported Response Type', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		$response = $this->code( $params );
@@ -332,7 +335,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 			if ( ! $response instanceof OAuth_Response ) {
 				deprecation_notice(
 					'IndieAuth\Rest\Authorization_Controller::get',
-					\__( 'Omitting response_type or using response_type=id was removed from the IndieAuth specification. Clients must send response_type=code.', 'indieauth' ),
+					\__( 'Omitting response_type or using response_type=id was removed from the IndieAuth specification. Clients must send response_type=code.', 'accuweaver-wp-mcp' ),
 					'indieauth 4.8.0'
 				);
 			}
@@ -352,12 +355,12 @@ class Authorization_Controller extends \WP_REST_Controller {
 		foreach ( $required as $require ) {
 			if ( ! isset( $params[ $require ] ) ) {
 				// translators: Name of missing parameter.
-				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'indieauth' ), $require ), 400 );
+				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'accuweaver-wp-mcp' ), $require ), 400 );
 			}
 		}
 
 		if ( ! self::verify_redirect_uri( $params['client_id'], $params['redirect_uri'] ) ) {
-			return new OAuth_Response( 'invalid_request', \__( 'The redirect_uri does not match the client_id and is not published by the client', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_request', \__( 'The redirect_uri does not match the client_id and is not published by the client', 'accuweaver-wp-mcp' ), 400 );
 		}
 		$url  = \wp_login_url( $params['redirect_uri'], true );
 		$args = array_filter(
@@ -375,13 +378,13 @@ class Authorization_Controller extends \WP_REST_Controller {
 
 		$args['scope'] = isset( $params['scope'] ) ? $params['scope'] : '';
 		if ( ! preg_match( '@^([\x21\x23-\x5B\x5D-\x7E]+( [\x21\x23-\x5B\x5D-\x7E]+)*)?$@', $args['scope'] ) ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'Invalid scope request', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'Invalid scope request', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		$scopes = explode( ' ', $args['scope'] );
 
 		if ( in_array( 'email', $scopes, true ) && ! in_array( 'profile', $scopes, true ) ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'Cannot request email scope without profile scope', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'Cannot request email scope without profile scope', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		$url = add_query_params_to_url( $args, $url );
@@ -580,7 +583,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 			return $this->authorization_code( $params );
 		}
 
-		return new OAuth_Response( 'unsupported_grant_type', \__( 'Endpoint only accepts authorization_code grant_type', 'indieauth' ), 400 );
+		return new OAuth_Response( 'unsupported_grant_type', \__( 'Endpoint only accepts authorization_code grant_type', 'accuweaver-wp-mcp' ), 400 );
 	}
 
 	/**
@@ -595,7 +598,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		foreach ( $required as $require ) {
 			if ( ! isset( $params[ $require ] ) ) {
 				// translators: Name of missing parameter.
-				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'indieauth' ), $require ), 400 );
+				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'accuweaver-wp-mcp' ), $require ), 400 );
 			}
 		}
 
@@ -604,7 +607,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		$token         = $this->get_code( $code );
 
 		if ( ! $token ) {
-			return new OAuth_Response( 'invalid_grant', \__( 'Invalid authorization code', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'Invalid authorization code', 'accuweaver-wp-mcp' ), 400 );
 		}
 
 		$scopes = isset( $token['scope'] ) ? array_filter( explode( ' ', $token['scope'] ) ) : array();
@@ -613,7 +616,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		if ( empty( $token['fedcm'] ) ) {
 			if ( ! isset( $params['redirect_uri'] ) ) {
 				// translators: Name of missing parameter.
-				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'indieauth' ), 'redirect_uri' ), 400 );
+				return new OAuth_Response( 'parameter_absent', sprintf( \__( 'Missing Parameter: %1$s', 'accuweaver-wp-mcp' ), 'redirect_uri' ), 400 );
 			}
 			$bound_params[] = 'redirect_uri';
 		}
@@ -621,18 +624,18 @@ class Authorization_Controller extends \WP_REST_Controller {
 		$user   = \get_user_by( 'id', $token['user'] );
 		if ( $token['exp'] <= time() ) {
 			$this->delete_code( $code, $token['user'] );
-			return new OAuth_Response( 'invalid_grant', \__( 'The authorization code expired', 'indieauth' ), 400 );
+			return new OAuth_Response( 'invalid_grant', \__( 'The authorization code expired', 'accuweaver-wp-mcp' ), 400 );
 		}
 		unset( $token['exp'] );
 		// If there is a code challenge.
 		if ( isset( $token['code_challenge'] ) ) {
 			if ( ! $code_verifier ) {
 				$this->delete_code( $code, $token['user'] );
-				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'indieauth' ), 400 );
+				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'accuweaver-wp-mcp' ), 400 );
 			}
 			if ( ! pkce_verifier( $token['code_challenge'], $code_verifier, $token['code_challenge_method'] ) ) {
 				$this->delete_code( $code, $token['user'] );
-				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'indieauth' ), 400 );
+				return new OAuth_Response( 'invalid_grant', \__( 'Failed PKCE Validation', 'accuweaver-wp-mcp' ), 400 );
 			}
 			unset( $token['code_challenge'] );
 			unset( $token['code_challenge_method'] );
@@ -656,7 +659,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		// This endpoint accepts the same codes, so it has to do the same, or the
 		// code could simply be probed here instead.
 		$this->delete_code( $code, $token['user'] );
-		return new OAuth_Response( 'invalid_grant', \__( 'There was an error verifying the authorization code. Check that the client_id and redirect_uri match the original request.', 'indieauth' ), 400 );
+		return new OAuth_Response( 'invalid_grant', \__( 'There was an error verifying the authorization code. Check that the client_id and redirect_uri match the original request.', 'accuweaver-wp-mcp' ), 400 );
 	}
 
 	/**
@@ -687,7 +690,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		// that confirmed() would reject.
 		$redirect_to = isset( $_GET['redirect_to'] ) ? \wp_unslash( $_GET['redirect_to'] ) : null;
 		if ( empty( $redirect_to ) || ! self::verify_redirect_uri( $client_id, $redirect_to ) ) {
-			\wp_die( \esc_html__( 'The redirect_uri does not match the client_id and is not published by the client.', 'indieauth' ) );
+			\wp_die( \esc_html__( 'The redirect_uri does not match the client_id and is not published by the client.', 'accuweaver-wp-mcp' ) );
 		}
 
 		$client_term                 = Clients::add_client( $client_id );
@@ -743,7 +746,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 		// Verify nonce for CSRF protection before processing any user input.
 		$nonce = isset( $_POST['_wpnonce'] ) ? \sanitize_text_field( \wp_unslash( $_POST['_wpnonce'] ) ) : '';
 		if ( empty( $nonce ) || ! \wp_verify_nonce( $nonce, 'indieauth_authorize' ) ) {
-			\wp_die( \esc_html__( 'Security check failed. Please try again.', 'indieauth' ) );
+			\wp_die( \esc_html__( 'Security check failed. Please try again.', 'accuweaver-wp-mcp' ) );
 		}
 
 		$current_user = \wp_get_current_user();
@@ -757,7 +760,7 @@ class Authorization_Controller extends \WP_REST_Controller {
 
 		// The consent form can be reached without passing through the REST endpoint, so verify the redirect_uri here as well.
 		if ( empty( $redirect_uri ) || ! self::verify_redirect_uri( $client_id, $redirect_uri ) ) {
-			\wp_die( \esc_html__( 'The redirect_uri does not match the client_id and is not published by the client.', 'indieauth' ) );
+			\wp_die( \esc_html__( 'The redirect_uri does not match the client_id and is not published by the client.', 'accuweaver-wp-mcp' ) );
 		}
 
 		// Do not allow the post scope as deprecated.

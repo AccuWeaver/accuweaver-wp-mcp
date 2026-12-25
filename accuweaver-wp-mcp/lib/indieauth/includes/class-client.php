@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * IndieAuth Client class.
@@ -56,13 +59,13 @@ class Client {
 		$body = \wp_remote_retrieve_body( $resp );
 
 		if ( ( $code / 100 ) !== 2 ) {
-			return new OAuth_Response( 'unable_retrieve', \__( 'Unable to Retrieve', 'indieauth' ), $code, $body );
+			return new OAuth_Response( 'unable_retrieve', \__( 'Unable to Retrieve', 'accuweaver-wp-mcp' ), $code, $body );
 		}
 
 		$body = json_decode( $body, true );
 
 		if ( ! is_array( $body ) ) {
-				return new OAuth_Response( 'server_error', \__( 'The endpoint did not return a JSON response', 'indieauth' ), 500 );
+				return new OAuth_Response( 'server_error', \__( 'The endpoint did not return a JSON response', 'accuweaver-wp-mcp' ), 500 );
 		}
 
 		return $body;
@@ -98,13 +101,13 @@ class Client {
 		$body = \wp_remote_retrieve_body( $resp );
 
 		if ( ( $code / 100 ) !== 2 ) {
-			return new OAuth_Response( 'unable_retrieve', \__( 'Unable to Retrieve', 'indieauth' ), $code, $body );
+			return new OAuth_Response( 'unable_retrieve', \__( 'Unable to Retrieve', 'accuweaver-wp-mcp' ), $code, $body );
 		}
 
 		$body = json_decode( $body, true );
 
 		if ( ! is_array( $body ) ) {
-				return new OAuth_Response( 'server_error', \__( 'The endpoint did not return a JSON response', 'indieauth' ), 500 );
+				return new OAuth_Response( 'server_error', \__( 'The endpoint did not return a JSON response', 'accuweaver-wp-mcp' ), 500 );
 		}
 
 		return $body;
@@ -162,7 +165,7 @@ class Client {
 	 */
 	public function redeem_authorization_code( $post_args, $token = true ) {
 		if ( empty( $this->meta ) ) {
-			return new OAuth_Response( 'server_error', \__( 'Valid Endpoint Not Provided', 'indieauth' ), 500 );
+			return new OAuth_Response( 'server_error', \__( 'Valid Endpoint Not Provided', 'accuweaver-wp-mcp' ), 500 );
 		}
 
 		$endpoint = $token ? $this->meta['token_endpoint'] : $this->meta['authorization_endpoint'];
@@ -175,7 +178,7 @@ class Client {
 		$post_args = \wp_parse_args( $post_args, $defaults );
 
 		if ( ! empty( array_diff( array( 'redirect_uri', 'code', 'code_verifier', 'client_id', 'grant_type' ), array_keys( $post_args ) ) ) ) {
-			return new OAuth_Response( 'missing_arguments', \__( 'Arguments are missing from redemption flow', 'indieauth' ), 500 );
+			return new OAuth_Response( 'missing_arguments', \__( 'Arguments are missing from redemption flow', 'accuweaver-wp-mcp' ), 500 );
 		}
 
 		$response = $this->remote_post( $endpoint, $post_args );
@@ -189,13 +192,13 @@ class Client {
 			// If this redemption is at the token endpoint.
 			if ( $token ) {
 				if ( ! array_key_exists( 'access_token', $response ) ) {
-					return new OAuth_Response( 'unknown_error', \__( 'Token Endpoint did Not Return a Token', 'indieauth' ), 500 );
+					return new OAuth_Response( 'unknown_error', \__( 'Token Endpoint did Not Return a Token', 'accuweaver-wp-mcp' ), 500 );
 				}
 			}
 			return $response;
 		}
 
-		$error = new OAuth_Response( 'server_error', \__( 'There was an error verifying the authorization code, the authorization server returned an expected response', 'indieauth' ), 500 );
+		$error = new OAuth_Response( 'server_error', \__( 'There was an error verifying the authorization code, the authorization server returned an expected response', 'accuweaver-wp-mcp' ), 500 );
 		$error->set_debug( array( 'debug' => $response ) );
 		return $error;
 	}

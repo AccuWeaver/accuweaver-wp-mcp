@@ -8,6 +8,9 @@
 namespace IndieAuth\WP_Admin;
 
 use IndieAuth\Ticket\External_User_Token;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if ( ! \class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
@@ -25,10 +28,10 @@ class External_Token_List_Table extends \WP_List_Table {
 	public function get_columns() {
 		return array(
 			'cb'            => '<input type="checkbox" />',
-			'resource'      => \__( 'Resource', 'indieauth' ),
-			'refresh_token' => \__( 'Refresh Token', 'indieauth' ),
-			'issued_at'     => \__( 'Issue Date', 'indieauth' ),
-			'expiration'    => \__( 'Expires', 'indieauth' ),
+			'resource'      => \__( 'Resource', 'accuweaver-wp-mcp' ),
+			'refresh_token' => \__( 'Refresh Token', 'accuweaver-wp-mcp' ),
+			'issued_at'     => \__( 'Issue Date', 'accuweaver-wp-mcp' ),
+			'expiration'    => \__( 'Expires', 'accuweaver-wp-mcp' ),
 		);
 	}
 
@@ -39,8 +42,8 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function get_bulk_actions() {
 		return array(
-			'revoke' => \__( 'Revoke', 'indieauth' ),
-			'verify' => \__( 'Verify', 'indieauth' ),
+			'revoke' => \__( 'Revoke', 'accuweaver-wp-mcp' ),
+			'verify' => \__( 'Verify', 'accuweaver-wp-mcp' ),
 		);
 	}
 
@@ -89,7 +92,7 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_default( $item, $column_name ) {
 		if ( ! array_key_exists( $column_name, $item ) ) {
-			return \__( 'None', 'indieauth' );
+			return \__( 'None', 'accuweaver-wp-mcp' );
 		}
 		return $item[ $column_name ];
 	}
@@ -124,11 +127,11 @@ class External_Token_List_Table extends \WP_List_Table {
 					if ( $tokens->verify( $token ) ) {
 						$type = 'success';
 						// translators: Host of the resource the token is for.
-						$message = \__( 'The token for %s is valid.', 'indieauth' );
+						$message = \__( 'The token for %s is valid.', 'accuweaver-wp-mcp' );
 					} else {
 						$type = 'error';
 						// translators: Host of the resource the token is for.
-						$message = \__( 'The token for %s could not be verified.', 'indieauth' );
+						$message = \__( 'The token for %s could not be verified.', 'accuweaver-wp-mcp' );
 					}
 
 					\printf(
@@ -150,13 +153,13 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_expiration( $item ) {
 		if ( ! isset( $item['expiration'] ) ) {
-			return \__( 'Never', 'indieauth' );
+			return \__( 'Never', 'accuweaver-wp-mcp' );
 		}
 		$time      = (int) $item['expiration'];
 		$time_diff = time() - $time;
 		if ( $time_diff > 0 && $time_diff < DAY_IN_SECONDS ) {
 			// translators: Human time difference ago.
-			return \sprintf( \__( '%s ago', 'indieauth' ), \human_time_diff( $time ) );
+			return \sprintf( \__( '%s ago', 'accuweaver-wp-mcp' ), \human_time_diff( $time ) );
 		}
 		return \wp_date( \get_option( 'date_format' ) . ' ' . \get_option( 'time_format' ), $time );
 	}
@@ -169,7 +172,7 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_issued_at( $item ) {
 		if ( ! array_key_exists( 'iat', $item ) ) {
-			return \__( 'None', 'indieauth' );
+			return \__( 'None', 'accuweaver-wp-mcp' );
 		}
 
 		return \wp_date( \get_option( 'date_format' ) . ' ' . \get_option( 'time_format' ), $item['iat'] );
@@ -183,10 +186,10 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_refresh_token( $item ) {
 		if ( ! array_key_exists( 'refresh_token', $item ) ) {
-			return \__( 'None', 'indieauth' );
+			return \__( 'None', 'accuweaver-wp-mcp' );
 		}
 
-		return \__( 'Set', 'indieauth' );
+		return \__( 'Set', 'accuweaver-wp-mcp' );
 	}
 
 	/**
@@ -197,7 +200,7 @@ class External_Token_List_Table extends \WP_List_Table {
 	 */
 	public function column_resource( $item ) {
 		if ( ! array_key_exists( 'resource', $item ) ) {
-			return \__( 'None', 'indieauth' );
+			return \__( 'None', 'accuweaver-wp-mcp' );
 		}
 		return \wp_parse_url( $item['resource'], PHP_URL_HOST );
 	}

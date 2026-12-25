@@ -13,6 +13,9 @@ use function IndieAuth\add_query_params_to_url;
 use function IndieAuth\indieauth_get_issuer;
 use function IndieAuth\indieauth_get_metadata_endpoint;
 use function IndieAuth\indieauth_get_root_user;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Site Health tests and debug information for IndieAuth.
@@ -42,24 +45,24 @@ class Health_Check {
 		 * kept, so a stripped header counts in the Site Health menu bubble.
 		 */
 		$tests['async']['indieauth_header']     = array(
-			'label'             => \__( 'IndieAuth Test', 'indieauth' ),
+			'label'             => \__( 'IndieAuth Test', 'accuweaver-wp-mcp' ),
 			'test'              => 'indieauth_header',
 			'async_direct_test' => array( self::class, 'site_health_header_test' ),
 		);
 		$tests['direct']['indieauth_https']     = array(
-			'label' => \__( 'SSL Test', 'indieauth' ),
+			'label' => \__( 'SSL Test', 'accuweaver-wp-mcp' ),
 			'test'  => array( self::class, 'site_health_https_test' ),
 		);
 		$tests['direct']['indieauth_mbstring']  = array(
-			'label' => \__( 'IndieAuth mbstring Test', 'indieauth' ),
+			'label' => \__( 'IndieAuth mbstring Test', 'accuweaver-wp-mcp' ),
 			'test'  => array( self::class, 'site_health_mbstring_test' ),
 		);
 		$tests['direct']['indieauth_metadata']  = array(
-			'label' => \__( 'IndieAuth Metadata Test', 'indieauth' ),
+			'label' => \__( 'IndieAuth Metadata Test', 'accuweaver-wp-mcp' ),
 			'test'  => array( self::class, 'site_health_metadata_test' ),
 		);
 		$tests['direct']['indieauth_root_user'] = array(
-			'label' => \__( 'IndieAuth Site User Test', 'indieauth' ),
+			'label' => \__( 'IndieAuth Site User Test', 'accuweaver-wp-mcp' ),
 			'test'  => array( self::class, 'site_health_root_user_test' ),
 		);
 		return $tests;
@@ -77,35 +80,35 @@ class Health_Check {
 		$issuer     = \wp_parse_url( Metadata_Controller::get_issuer(), PHP_URL_PATH );
 
 		$info['indieauth'] = array(
-			'label'  => \__( 'IndieAuth', 'indieauth' ),
+			'label'  => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 			'fields' => array(
 				'root_user'         => array(
-					'label' => \__( 'User represented by the site URL', 'indieauth' ),
-					'value' => $root_user ? $root_user->display_name : \__( 'None', 'indieauth' ),
+					'label' => \__( 'User represented by the site URL', 'accuweaver-wp-mcp' ),
+					'value' => $root_user ? $root_user->display_name : \__( 'None', 'accuweaver-wp-mcp' ),
 				),
 				'expires_in'        => array(
-					'label' => \__( 'Token expiration (seconds)', 'indieauth' ),
-					'value' => $expires_in ? $expires_in : \__( 'Never', 'indieauth' ),
+					'label' => \__( 'Token expiration (seconds)', 'accuweaver-wp-mcp' ),
+					'value' => $expires_in ? $expires_in : \__( 'Never', 'accuweaver-wp-mcp' ),
 				),
 				'show_login_form'   => array(
-					'label' => \__( 'Web Sign-In on the login form', 'indieauth' ),
-					'value' => \get_option( 'indieauth_show_login_form' ) ? \__( 'Yes', 'indieauth' ) : \__( 'No', 'indieauth' ),
+					'label' => \__( 'Web Sign-In on the login form', 'accuweaver-wp-mcp' ),
+					'value' => \get_option( 'indieauth_show_login_form' ) ? \__( 'Yes', 'accuweaver-wp-mcp' ) : \__( 'No', 'accuweaver-wp-mcp' ),
 				),
 				'ticket_endpoint'   => array(
-					'label' => \__( 'Ticket endpoint', 'indieauth' ),
-					'value' => INDIEAUTH_TICKET_ENDPOINT ? \__( 'Enabled', 'indieauth' ) : \__( 'Disabled', 'indieauth' ),
+					'label' => \__( 'Ticket endpoint', 'accuweaver-wp-mcp' ),
+					'value' => INDIEAUTH_TICKET_ENDPOINT ? \__( 'Enabled', 'accuweaver-wp-mcp' ) : \__( 'Disabled', 'accuweaver-wp-mcp' ),
 				),
 				'issuer'            => array(
-					'label' => \__( 'Issuer', 'indieauth' ),
+					'label' => \__( 'Issuer', 'accuweaver-wp-mcp' ),
 					'value' => indieauth_get_issuer(),
 				),
 				'metadata_endpoint' => array(
-					'label' => \__( 'Metadata endpoint', 'indieauth' ),
+					'label' => \__( 'Metadata endpoint', 'accuweaver-wp-mcp' ),
 					'value' => indieauth_get_metadata_endpoint(),
 				),
 				'well_known_url'    => array(
-					'label' => \__( 'RFC 8414 well-known URL', 'indieauth' ),
-					'value' => Metadata_Controller::has_well_known_url() ? \home_url( '/.well-known/oauth-authorization-server/' . \trim( $issuer, '/' ) ) : \__( 'Not available', 'indieauth' ),
+					'label' => \__( 'RFC 8414 well-known URL', 'accuweaver-wp-mcp' ),
+					'value' => Metadata_Controller::has_well_known_url() ? \home_url( '/.well-known/oauth-authorization-server/' . \trim( $issuer, '/' ) ) : \__( 'Not available', 'accuweaver-wp-mcp' ),
 				),
 			),
 		);
@@ -133,15 +136,15 @@ class Health_Check {
 	 */
 	public static function site_health_https_test() {
 		$result = array(
-			'label'       => \__( 'HTTPS Check Passed', 'indieauth' ),
+			'label'       => \__( 'HTTPS Check Passed', 'accuweaver-wp-mcp' ),
 			'status'      => 'good',
 			'badge'       => array(
-				'label' => \__( 'IndieAuth', 'indieauth' ),
+				'label' => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 				'color' => 'green',
 			),
 			'description' => \sprintf(
 				'<p>%s</p>',
-				\__( 'You are using HTTPS and IndieAuth will be secure', 'indieauth' )
+				\__( 'You are using HTTPS and IndieAuth will be secure', 'accuweaver-wp-mcp' )
 			),
 			'actions'     => '',
 			'test'        => 'indieauth_https',
@@ -150,12 +153,12 @@ class Health_Check {
 		if ( ! \is_ssl() ) {
 			$result['status']         = 'critical';
 			$result['badge']['color'] = 'red';
-			$result['label']          = \__( 'HTTPS Test Failed', 'indieauth' );
+			$result['label']          = \__( 'HTTPS Test Failed', 'accuweaver-wp-mcp' );
 			$result['description']    = \sprintf(
 				'<p>%s</p>',
-				\__( 'You are not serving your site via HTTPS. This is a security risk if running IndieAuth.', 'indieauth' )
+				\__( 'You are not serving your site via HTTPS. This is a security risk if running IndieAuth.', 'accuweaver-wp-mcp' )
 			);
-			$result['actions']        = \__( 'We recommend you acquire an SSL Certificate. You can do this for free through Lets Encrypt', 'indieauth' );
+			$result['actions']        = \__( 'We recommend you acquire an SSL Certificate. You can do this for free through Lets Encrypt', 'accuweaver-wp-mcp' );
 		}
 
 		return $result;
@@ -168,15 +171,15 @@ class Health_Check {
 	 */
 	public static function site_health_header_test() {
 		$result = array(
-			'label'       => \__( 'Authorization Header Passed', 'indieauth' ),
+			'label'       => \__( 'Authorization Header Passed', 'accuweaver-wp-mcp' ),
 			'status'      => 'good',
 			'badge'       => array(
-				'label' => \__( 'IndieAuth', 'indieauth' ),
+				'label' => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 				'color' => 'green',
 			),
 			'description' => \sprintf(
 				'<p>%s</p>',
-				\__( 'Your hosting provider allows authorization headers to pass so IndieAuth should work', 'indieauth' )
+				\__( 'Your hosting provider allows authorization headers to pass so IndieAuth should work', 'accuweaver-wp-mcp' )
 			),
 			'actions'     => '',
 			'test'        => 'indieauth_header',
@@ -187,19 +190,19 @@ class Health_Check {
 		if ( 'missing' === $state ) {
 			$result['status']         = 'critical';
 			$result['badge']['color'] = 'red';
-			$result['label']          = \__( 'Authorization Test Failed', 'indieauth' );
+			$result['label']          = \__( 'Authorization Test Failed', 'accuweaver-wp-mcp' );
 			\ob_start();
 			include INDIEAUTH_PLUGIN_DIR . 'templates/authdiagfail.php';
 			$result['description'] = \ob_get_contents();
 			\ob_end_clean();
-			$result['actions'] = \sprintf( '<a href="%1$s" >%2$s</a>', 'https://github.com/indieweb/wordpress-indieauth/issues', \__( 'If contacting your hosting provider does not work you can open an issue on GitHub and we will try to assist', 'indieauth' ) );
+			$result['actions'] = \sprintf( '<a href="%1$s" >%2$s</a>', 'https://github.com/indieweb/wordpress-indieauth/issues', \__( 'If contacting your hosting provider does not work you can open an issue on GitHub and we will try to assist', 'accuweaver-wp-mcp' ) );
 		} elseif ( 'untested' === $state ) {
 			$result['status']         = 'recommended';
 			$result['badge']['color'] = 'orange';
-			$result['label']          = \__( 'IndieAuth could not test the Authorization header', 'indieauth' );
+			$result['label']          = \__( 'IndieAuth could not test the Authorization header', 'accuweaver-wp-mcp' );
 			$result['description']    = \sprintf(
 				'<p>%s</p>',
-				\__( 'The test request to wp-login.php on your site got no answer from IndieAuth, so it was not possible to test if the Authorization header is passed. Your site may not be able to reach itself, or a security plugin or firewall may block requests to wp-login.php.', 'indieauth' )
+				\__( 'The test request to wp-login.php on your site got no answer from IndieAuth, so it was not possible to test if the Authorization header is passed. Your site may not be able to reach itself, or a security plugin or firewall may block requests to wp-login.php.', 'accuweaver-wp-mcp' )
 			);
 		}
 
@@ -258,15 +261,15 @@ class Health_Check {
 	 */
 	public static function site_health_mbstring_test() {
 		$result = array(
-			'label'       => \__( 'The PHP mbstring extension is available', 'indieauth' ),
+			'label'       => \__( 'The PHP mbstring extension is available', 'accuweaver-wp-mcp' ),
 			'status'      => 'good',
 			'badge'       => array(
-				'label' => \__( 'IndieAuth', 'indieauth' ),
+				'label' => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 				'color' => 'green',
 			),
 			'description' => \sprintf(
 				'<p>%s</p>',
-				\__( 'IndieAuth can read the name and icon of the apps you authorize.', 'indieauth' )
+				\__( 'IndieAuth can read the name and icon of the apps you authorize.', 'accuweaver-wp-mcp' )
 			),
 			'actions'     => '',
 			'test'        => 'indieauth_mbstring',
@@ -275,12 +278,12 @@ class Health_Check {
 		if ( ! \function_exists( 'mb_convert_encoding' ) ) {
 			$result['status']         = 'critical';
 			$result['badge']['color'] = 'red';
-			$result['label']          = \__( 'The PHP mbstring extension is missing', 'indieauth' );
+			$result['label']          = \__( 'The PHP mbstring extension is missing', 'accuweaver-wp-mcp' );
 			$result['description']    = \sprintf(
 				'<p>%s</p>',
-				\__( 'IndieAuth needs the PHP mbstring extension to read the information of the apps you authorize. Without it, authorizing an app fails with an error.', 'indieauth' )
+				\__( 'IndieAuth needs the PHP mbstring extension to read the information of the apps you authorize. Without it, authorizing an app fails with an error.', 'accuweaver-wp-mcp' )
 			);
-			$result['actions']        = \__( 'Ask your hosting provider to enable the PHP mbstring extension.', 'indieauth' );
+			$result['actions']        = \__( 'Ask your hosting provider to enable the PHP mbstring extension.', 'accuweaver-wp-mcp' );
 		}
 
 		return $result;
@@ -293,15 +296,15 @@ class Health_Check {
 	 */
 	public static function site_health_metadata_test() {
 		$result = array(
-			'label'       => \__( 'The IndieAuth metadata is available at the well-known URL', 'indieauth' ),
+			'label'       => \__( 'The IndieAuth metadata is available at the well-known URL', 'accuweaver-wp-mcp' ),
 			'status'      => 'good',
 			'badge'       => array(
-				'label' => \__( 'IndieAuth', 'indieauth' ),
+				'label' => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 				'color' => 'green',
 			),
 			'description' => \sprintf(
 				'<p>%s</p>',
-				\__( 'Clients can find the IndieAuth metadata through the link on your site and at the well-known URL defined by RFC 8414.', 'indieauth' )
+				\__( 'Clients can find the IndieAuth metadata through the link on your site and at the well-known URL defined by RFC 8414.', 'accuweaver-wp-mcp' )
 			),
 			'actions'     => '',
 			'test'        => 'indieauth_metadata',
@@ -310,15 +313,15 @@ class Health_Check {
 		if ( ! Metadata_Controller::has_well_known_url() ) {
 			$result['status']         = 'recommended';
 			$result['badge']['color'] = 'orange';
-			$result['label']          = \__( 'The IndieAuth metadata is not available at the well-known URL', 'indieauth' );
+			$result['label']          = \__( 'The IndieAuth metadata is not available at the well-known URL', 'accuweaver-wp-mcp' );
 			$result['description']    = \sprintf(
 				'<p>%s</p>',
-				\__( 'Your site uses plain permalinks, or WordPress is installed in a subdirectory, so the metadata cannot be served at the well-known URL defined by RFC 8414. IndieAuth clients still find it through the link on your site, but clients that only check the well-known URL do not.', 'indieauth' )
+				\__( 'Your site uses plain permalinks, or WordPress is installed in a subdirectory, so the metadata cannot be served at the well-known URL defined by RFC 8414. IndieAuth clients still find it through the link on your site, but clients that only check the well-known URL do not.', 'accuweaver-wp-mcp' )
 			);
 			$result['actions']        = \sprintf(
 				'<a href="%1$s">%2$s</a>',
 				\esc_url( \admin_url( 'options-permalink.php' ) ),
-				\__( 'Change the permalink settings', 'indieauth' )
+				\__( 'Change the permalink settings', 'accuweaver-wp-mcp' )
 			);
 		}
 
@@ -332,15 +335,15 @@ class Health_Check {
 	 */
 	public static function site_health_root_user_test() {
 		$result = array(
-			'label'       => \__( 'IndieAuth knows who the site URL represents', 'indieauth' ),
+			'label'       => \__( 'IndieAuth knows who the site URL represents', 'accuweaver-wp-mcp' ),
 			'status'      => 'good',
 			'badge'       => array(
-				'label' => \__( 'IndieAuth', 'indieauth' ),
+				'label' => \__( 'IndieAuth', 'accuweaver-wp-mcp' ),
 				'color' => 'green',
 			),
 			'description' => \sprintf(
 				'<p>%s</p>',
-				\__( 'A user is set to represent the site URL, or you chose that nobody does.', 'indieauth' )
+				\__( 'A user is set to represent the site URL, or you chose that nobody does.', 'accuweaver-wp-mcp' )
 			),
 			'actions'     => '',
 			'test'        => 'indieauth_root_user',
@@ -352,15 +355,15 @@ class Health_Check {
 
 			$result['status']         = 'recommended';
 			$result['badge']['color'] = 'orange';
-			$result['label']          = \__( 'No user represents the site URL', 'indieauth' );
+			$result['label']          = \__( 'No user represents the site URL', 'accuweaver-wp-mcp' );
 			$result['description']    = \sprintf(
 				'<p>%s</p>',
-				\__( 'Your site has more than one author, so IndieAuth cannot tell who signs in with the site URL. Signing in with the URL of your site does not work until you choose a user.', 'indieauth' )
+				\__( 'Your site has more than one author, so IndieAuth cannot tell who signs in with the site URL. Signing in with the URL of your site does not work until you choose a user.', 'accuweaver-wp-mcp' )
 			);
 			$result['actions']        = \sprintf(
 				'<a href="%1$s">%2$s</a>',
 				\esc_url( \admin_url( $path ) ),
-				\__( 'Choose a user in the IndieAuth settings', 'indieauth' )
+				\__( 'Choose a user in the IndieAuth settings', 'accuweaver-wp-mcp' )
 			);
 		}
 

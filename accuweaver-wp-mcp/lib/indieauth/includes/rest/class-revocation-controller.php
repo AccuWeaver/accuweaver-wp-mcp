@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Rest;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Revocation Controller Functionality.
@@ -115,7 +118,7 @@ class Revocation_Controller extends \WP_REST_Controller {
 		$params = $request->get_params();
 		$this->delete_token( $params['token'], $params['token_type_hint'] );
 		return new \WP_REST_Response(
-			\__( 'The Token Provided is No Longer Valid', 'indieauth' ),
+			\__( 'The Token Provided is No Longer Valid', 'accuweaver-wp-mcp' ),
 			200
 		);
 	}

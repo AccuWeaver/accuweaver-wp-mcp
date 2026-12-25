@@ -10,6 +10,9 @@ namespace IndieAuth\WP_Admin;
 use IndieAuth\Authorize;
 
 use function IndieAuth\add_query_params_to_url;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class for IndieAuth admin pages and site health.
@@ -34,7 +37,7 @@ class Admin {
 			'indieauth_config',
 			array(
 				'type'         => 'string',
-				'description'  => \__( 'Configuration option for IndieAuth Plugin', 'indieauth' ),
+				'description'  => \__( 'Configuration option for IndieAuth Plugin', 'accuweaver-wp-mcp' ),
 				'show_in_rest' => true,
 				'default'      => 'local',
 			)
@@ -44,7 +47,7 @@ class Admin {
 			'indieauth_root_user',
 			array(
 				'type'              => 'integer',
-				'description'       => \__( 'User Who is Represented by the Site URL', 'indieauth' ),
+				'description'       => \__( 'User Who is Represented by the Site URL', 'accuweaver-wp-mcp' ),
 				'show_in_rest'      => true,
 				'sanitize_callback' => 'absint',
 			)
@@ -54,7 +57,7 @@ class Admin {
 			'indieauth_expires_in',
 			array(
 				'type'         => 'number',
-				'description'  => \__( 'IndieAuth Default Expiry Time', 'indieauth' ),
+				'description'  => \__( 'IndieAuth Default Expiry Time', 'accuweaver-wp-mcp' ),
 				'show_in_rest' => true,
 				'default'      => 2 * WEEK_IN_SECONDS,
 			)
@@ -64,7 +67,7 @@ class Admin {
 			'indieauth_refresh_expires_in',
 			array(
 				'type'              => 'integer',
-				'description'       => \__( 'IndieAuth Refresh Token Lifetime', 'indieauth' ),
+				'description'       => \__( 'IndieAuth Refresh Token Lifetime', 'accuweaver-wp-mcp' ),
 				'show_in_rest'      => false,
 				'default'           => 0,
 				'sanitize_callback' => array( self::class, 'sanitize_refresh_expires_in' ),
@@ -87,7 +90,7 @@ class Admin {
 	public static function admin_init() {
 		\add_settings_field(
 			'indieauth_general_settings',
-			\__( 'IndieAuth Settings', 'indieauth' ),
+			\__( 'IndieAuth Settings', 'accuweaver-wp-mcp' ),
 			array( self::class, 'general_settings' ),
 			'general',
 			'default'
@@ -106,7 +109,7 @@ class Admin {
 		\printf(
 			\wp_kses(
 				/* translators: %1$s: URL of the IndieAuth settings page. */
-				\__( 'Based on your feedback and to improve the user experience, we decided to move the settings to a separate <a href="%1$s">settings-page</a>.', 'indieauth' ),
+				\__( 'Based on your feedback and to improve the user experience, we decided to move the settings to a separate <a href="%1$s">settings-page</a>.', 'accuweaver-wp-mcp' ),
 				array( 'a' => array( 'href' => true ) )
 			),
 			\esc_url( \admin_url( $path ) )
@@ -117,7 +120,7 @@ class Admin {
 	 * Add admin menu entry.
 	 */
 	public static function admin_menu() {
-		$title = \__( 'IndieAuth', 'indieauth' );
+		$title = \__( 'IndieAuth', 'accuweaver-wp-mcp' );
 		// If the IndieWeb Plugin is installed use its menu.
 		if ( \class_exists( 'IndieWeb_Plugin' ) ) {
 			$options_page = \add_submenu_page(
@@ -168,7 +171,7 @@ class Admin {
 		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 			// Same lookup as real requests, so the test cannot fail where IndieAuth works.
 			if ( 'Bearer SjdWwSPRi9rdNzyKVDiZRkXhm0fxP0lAmksJXNOgwc7SYREqJnDpXky1MCbIW6UNAFqCwXHswKGaps2lSZfwpYEZnIdREikjiKKSE6UJNlJ3NLXyvyFSQdzUiRg531uG' === Authorize::get_authorization_header() ) {
-				$return  = '<div class="notice notice-success"><p>' . \esc_html__( 'Authorization Header Found. You should be able to use all clients.', 'indieauth' ) . '</p></div>';
+				$return  = '<div class="notice notice-success"><p>' . \esc_html__( 'Authorization Header Found. You should be able to use all clients.', 'accuweaver-wp-mcp' ) . '</p></div>';
 				$success = true;
 			}
 			if ( empty( $return ) ) {
@@ -213,43 +216,43 @@ class Admin {
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'overview',
-				'title'   => \__( 'Overview', 'indieauth' ),
+				'title'   => \__( 'Overview', 'accuweaver-wp-mcp' ),
 				'content' =>
-					'<p>' . \__( 'IndieAuth is a way for doing Web sign-in, where you use your own homepage to sign in to other places.', 'indieauth' ) . '</p>' .
-					'<p>' . \__( 'This plugin turns your site into an IndieAuth server. When you enter your site URL or your author URL on another site or app, you are sent back here, log in with your WordPress account and decide which permissions (scopes) the app gets.', 'indieauth' ) . '</p>' .
-					'<p>' . \__( 'Apps like Micropub clients then receive a token, which they use to post or read on your site through the REST API.', 'indieauth' ) . '</p>',
+					'<p>' . \__( 'IndieAuth is a way for doing Web sign-in, where you use your own homepage to sign in to other places.', 'accuweaver-wp-mcp' ) . '</p>' .
+					'<p>' . \__( 'This plugin turns your site into an IndieAuth server. When you enter your site URL or your author URL on another site or app, you are sent back here, log in with your WordPress account and decide which permissions (scopes) the app gets.', 'accuweaver-wp-mcp' ) . '</p>' .
+					'<p>' . \__( 'Apps like Micropub clients then receive a token, which they use to post or read on your site through the REST API.', 'accuweaver-wp-mcp' ) . '</p>',
 			)
 		);
 
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'site-user',
-				'title'   => \__( 'Site User', 'indieauth' ),
+				'title'   => \__( 'Site User', 'accuweaver-wp-mcp' ),
 				'content' =>
-					'<p>' . \__( 'Every user signs in with their author URL, for example example.com/author/jane/.', 'indieauth' ) . '</p>' .
-					'<p>' . \__( 'Only one user can sign in with the URL of the site itself. Pick that user as "Site User", usually the owner of a personal blog. On a site with several authors, you can choose "None".', 'indieauth' ) . '</p>',
+					'<p>' . \__( 'Every user signs in with their author URL, for example example.com/author/jane/.', 'accuweaver-wp-mcp' ) . '</p>' .
+					'<p>' . \__( 'Only one user can sign in with the URL of the site itself. Pick that user as "Site User", usually the owner of a personal blog. On a site with several authors, you can choose "None".', 'accuweaver-wp-mcp' ) . '</p>',
 			)
 		);
 
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'web-sign-in',
-				'title'   => \__( 'Web Sign-In', 'indieauth' ),
+				'title'   => \__( 'Web Sign-In', 'accuweaver-wp-mcp' ),
 				'content' =>
-					'<p>' . \__( 'Web Sign-In works the other way around: you log into this site with the identity of another site that offers IndieAuth.', 'indieauth' ) . '</p>' .
-					'<p>' . \__( 'Enable "Login Form" to add a link to the WordPress login screen. The URL you enter there has to be the website URL in your user profile, otherwise the login is refused.', 'indieauth' ) . '</p>',
+					'<p>' . \__( 'Web Sign-In works the other way around: you log into this site with the identity of another site that offers IndieAuth.', 'accuweaver-wp-mcp' ) . '</p>' .
+					'<p>' . \__( 'Enable "Login Form" to add a link to the WordPress login screen. The URL you enter there has to be the website URL in your user profile, otherwise the login is refused.', 'accuweaver-wp-mcp' ) . '</p>',
 			)
 		);
 
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'tokens',
-				'title'   => \__( 'Tokens', 'indieauth' ),
+				'title'   => \__( 'Tokens', 'accuweaver-wp-mcp' ),
 				'content' =>
-					'<p>' . \__( '"Token Expiration" sets how long a token stays valid, in seconds. The default is two weeks; 0 means tokens never expire.', 'indieauth' ) . '</p>' .
+					'<p>' . \__( '"Token Expiration" sets how long a token stays valid, in seconds. The default is two weeks; 0 means tokens never expire.', 'accuweaver-wp-mcp' ) . '</p>' .
 					'<p>' . \sprintf(
 						/* translators: %s: URL of the Manage Tokens page. */
-						\__( 'Every user can see and revoke their tokens under <a href="%s">Users &rarr; Manage Tokens</a>. You can also create a token there by hand, for apps that do not support IndieAuth.', 'indieauth' ),
+						\__( 'Every user can see and revoke their tokens under <a href="%s">Users &rarr; Manage Tokens</a>. You can also create a token there by hand, for apps that do not support IndieAuth.', 'accuweaver-wp-mcp' ),
 						\esc_url( \admin_url( 'users.php?page=indieauth_user_token' ) )
 					) . '</p>',
 			)
@@ -258,44 +261,44 @@ class Admin {
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'troubleshooting',
-				'title'   => \__( 'Troubleshooting', 'indieauth' ),
+				'title'   => \__( 'Troubleshooting', 'accuweaver-wp-mcp' ),
 				'content' =>
 					'<p>' . \sprintf(
 						/* translators: %s: URL of the Site Health page. */
-						\__( 'If apps keep getting "Unauthorized", your server probably drops the Authorization header. Run the <a href="%s">Site Health</a> check, which tests exactly that.', 'indieauth' ),
+						\__( 'If apps keep getting "Unauthorized", your server probably drops the Authorization header. Run the <a href="%s">Site Health</a> check, which tests exactly that.', 'accuweaver-wp-mcp' ),
 						\esc_url( \admin_url( 'site-health.php' ) )
 					) . '</p>' .
-					'<p>' . \__( 'On Apache, adding the following line to your .htaccess file usually fixes it:', 'indieauth' ) . '<br /><code>SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</code></p>' .
-					'<p>' . \__( 'If that does not help, ask your hosting provider to pass the Authorization header through. Please use HTTPS, so your credentials and tokens are not sent in cleartext.', 'indieauth' ) . '</p>',
+					'<p>' . \__( 'On Apache, adding the following line to your .htaccess file usually fixes it:', 'accuweaver-wp-mcp' ) . '<br /><code>SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</code></p>' .
+					'<p>' . \__( 'If that does not help, ask your hosting provider to pass the Authorization header through. Please use HTTPS, so your credentials and tokens are not sent in cleartext.', 'accuweaver-wp-mcp' ) . '</p>',
 			)
 		);
 
 		\get_current_screen()->add_help_tab(
 			array(
 				'id'      => 'indieweb',
-				'title'   => \__( 'The IndieWeb', 'indieauth' ),
+				'title'   => \__( 'The IndieWeb', 'accuweaver-wp-mcp' ),
 				'content' =>
-					'<p>' . \__( 'The IndieWeb is a people-focused alternative to the "corporate web".', 'indieauth' ) . '</p>' .
+					'<p>' . \__( 'The IndieWeb is a people-focused alternative to the "corporate web".', 'accuweaver-wp-mcp' ) . '</p>' .
 					'<p>
-					<strong>' . \__( 'Your content is yours', 'indieauth' ) . '</strong><br />' .
-						\__( 'When you post something on the web, it should belong to you, not a corporation. Too many companies have gone out of business and lost all of their users\' data. By joining the IndieWeb, your content stays yours and in your control.', 'indieauth' ) .
+					<strong>' . \__( 'Your content is yours', 'accuweaver-wp-mcp' ) . '</strong><br />' .
+						\__( 'When you post something on the web, it should belong to you, not a corporation. Too many companies have gone out of business and lost all of their users\' data. By joining the IndieWeb, your content stays yours and in your control.', 'accuweaver-wp-mcp' ) .
 					'</p>' .
 					'<p>
-					<strong>' . \__( 'You are better connected', 'indieauth' ) . '</strong><br />' .
-						\__( 'Your articles and status messages can go to all services, not just one, allowing you to engage with everyone. Even replies and likes on other services can come back to your site so they\'re all in one place.', 'indieauth' ) .
+					<strong>' . \__( 'You are better connected', 'accuweaver-wp-mcp' ) . '</strong><br />' .
+						\__( 'Your articles and status messages can go to all services, not just one, allowing you to engage with everyone. Even replies and likes on other services can come back to your site so they\'re all in one place.', 'accuweaver-wp-mcp' ) .
 					'</p>' .
 					'<p>
-					<strong>' . \__( 'You are in control', 'indieauth' ) . '</strong><br />' .
-						\__( 'You can post anything you want, in any format you want, with no one monitoring you. In addition, you share simple readable links such as example.com/ideas. These links are permanent and will always work.', 'indieauth' ) .
+					<strong>' . \__( 'You are in control', 'accuweaver-wp-mcp' ) . '</strong><br />' .
+						\__( 'You can post anything you want, in any format you want, with no one monitoring you. In addition, you share simple readable links such as example.com/ideas. These links are permanent and will always work.', 'accuweaver-wp-mcp' ) .
 					'</p>',
 			)
 		);
 
 		\get_current_screen()->set_help_sidebar(
-			'<p><strong>' . \__( 'For more information:', 'indieauth' ) . '</strong></p>' .
-			'<p>' . \__( '<a href="https://indieweb.org/IndieAuth">IndieWeb Wiki page</a>', 'indieauth' ) . '</p>' .
-			'<p>' . \__( '<a href="https://indieauth.rocks/">Test suite</a>', 'indieauth' ) . '</p>' .
-			'<p>' . \__( '<a href="https://www.w3.org/TR/indieauth/">W3C Spec</a>', 'indieauth' ) . '</p>'
+			'<p><strong>' . \__( 'For more information:', 'accuweaver-wp-mcp' ) . '</strong></p>' .
+			'<p>' . \__( '<a href="https://indieweb.org/IndieAuth">IndieWeb Wiki page</a>', 'accuweaver-wp-mcp' ) . '</p>' .
+			'<p>' . \__( '<a href="https://indieauth.rocks/">Test suite</a>', 'accuweaver-wp-mcp' ) . '</p>' .
+			'<p>' . \__( '<a href="https://www.w3.org/TR/indieauth/">W3C Spec</a>', 'accuweaver-wp-mcp' ) . '</p>'
 		);
 	}
 }

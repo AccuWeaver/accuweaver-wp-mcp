@@ -6,6 +6,9 @@
  */
 
 namespace IndieAuth\Token;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * Class for Generating Tokens Stored using the Transient API.
