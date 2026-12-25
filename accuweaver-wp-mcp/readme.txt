@@ -1,6 +1,8 @@
 === AccuWeaver WordPress MCP ===
+Contributors: accuweaver
+Tags: mcp, ai, oauth, rest-api, indieauth
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.6.11
 License: GPL-2.0-or-later
@@ -9,7 +11,6 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Lets AI assistants work with your site securely. Sign in with your WordPress login and OAuth 2 from IndieAuth; WordPress permissions still apply.
 
 == Description ==
-Logo: https://raw.githubusercontent.com/roboweaver/accuweaver-wp-mcp/main/accuweaver-wp-mcp/assets/logo/logo-full-512.png
 
 Why use it: it lets LLMs and AI assistants interact with your WordPress site securely. The plugin runs an MCP server at a REST route on your site. People sign in through their normal WordPress login, using OAuth 2 from the bundled IndieAuth. WordPress capabilities and OAuth scopes limit what an AI client can do, and its tokens are revoked when the user logs out.
 
@@ -47,6 +48,22 @@ The bundled AccuWeaver IndieAuth build is an unofficial development build of Ind
 * The bundle will move to an upstream release once one includes the fixes.
 = GitHub Copilot =
 The GitHub Copilot app, Copilot CLI and VS Code with Copilot connect with a URL-only entry in ~/.copilot/mcp-config.json: `copilot mcp add --transport http wpLocal https://example.com/wp-json/accuweaver-mcp/v1/mcp`. For several sites add one entry per site with a unique name; each site has its own sign-in. Needs plugin 0.6.11 or later. Microsoft 365 Copilot and Copilot on github.com are not supported (no OAuth remote servers). Settings > MCP Setup prints the command and entry for the site.
+
+== External services ==
+
+The plugin runs on your own server. It makes outbound requests only in these cases, and only to the addresses named here.
+
+* OAuth client discovery (IndieAuth). When an AI client starts sign-in, the site fetches the client's `client_id` URL (an https address chosen by the client, for example your own site's /wp-json/accuweaver-mcp/v1/client document) to read the client name, logo and redirect URIs. Data sent: a plain HTTP GET with no user data. Service: whichever site hosts that client document. Terms and privacy depend on that host.
+* Kiro client metadata. When Kiro's built-in identity is accepted (on by default, option `accuweaver_mcp_accept_kiro`), the site fetches https://kiro.dev/oauth/client-metadata.json during sign-in. Data sent: a plain HTTP GET with no user data. Service: Kiro, https://kiro.dev. Terms of service: https://kiro.dev/terms/ . Privacy policy: https://kiro.dev/privacy-policy/ .
+* GitHub Copilot and VS Code client metadata. When their identities are accepted (on by default, option `accuweaver_mcp_accept_copilot`), the site fetches https://github.com/copilot/desktop/client-metadata.json (GitHub Copilot app) or https://vscode.dev/oauth/client-metadata.json (VS Code) during sign-in. Data sent: a plain HTTP GET with no user data. Services: GitHub, https://github.com (Terms of service: https://docs.github.com/site-policy/github-terms/github-terms-of-service . Privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement ), and Microsoft for vscode.dev (Privacy statement: https://privacy.microsoft.com/privacystatement ).
+* Web Sign-In and ticket or external-token requests (bundled IndieAuth). If you use those IndieAuth features, the site requests the profile or token endpoint URL that the other party supplies. Data sent: the request needed for that protocol step (for example an authorization code or token). Service: the site that the user or client names.
+* Loopback health check. The Setup page checks that the site's own login URL answers, with a request to your own site. Nothing leaves your server.
+
+The plugin does not send analytics or telemetry, and it contains no advertising.
+
+== Privacy ==
+
+The plugin stores OAuth tokens, authorization codes and the client names of the AI clients you authorize, tied to WordPress user accounts, in your WordPress database. Tokens are deleted when the user logs out of WordPress (MCP clients only) or revokes them. The plugin sends no personal data to AccuWeaver. Outbound requests are listed under External services.
 
 == Third-party notices ==
 Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-compatible.
