@@ -1,6 +1,6 @@
 # Setup guide
 
-This guide takes you from a plain WordPress site to an MCP client that can work with it. The AccuWeaver MCP for WordPress is a WordPress plugin that is itself the MCP server. Kiro, or any MCP client with OAuth support, connects to it directly as a remote HTTP MCP server. Nothing runs on your computer besides the client. Follow the steps in order. Each step says what you should see and how to check it.
+This guide takes you from a plain WordPress site to an MCP client that can work with it. The AccuWeaver WP MCP is a WordPress plugin that is itself the MCP server. Kiro, or any MCP client with OAuth support, connects to it directly as a remote HTTP MCP server. Nothing runs on your computer besides the client. Follow the steps in order. Each step says what you should see and how to check it.
 
 The plugin is the successor to [wordpress-mcp-server](https://github.com/roboweaver/wordpress-mcp-server), the stdio Node server it replaces. If you used that server before, remove its entry from your MCP config: you no longer need Node, npx or any `WP_OAUTH_*` environment variable.
 
@@ -27,7 +27,7 @@ You need all of these:
 
 ## Step 2. IndieAuth (nothing to install)
 
-The AccuWeaver MCP for WordPress bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
+The AccuWeaver WP MCP bundles the AccuWeaver build of IndieAuth (MIT licensed), so there is no separate plugin to install. If you already run a standalone IndieAuth plugin, it stays in use and the bundled copy is not loaded; Settings > MCP Setup shows which copy is in use.
 
 Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-indieauth) if you want to know how it interacts with a standalone IndieAuth plugin.
 
@@ -38,7 +38,7 @@ Go on to step 3. Read the [notes on the bundled IndieAuth](../README.md#bundled-
 3. Choose the zip and select **Install Now**.
 4. Select **Activate Plugin**.
 
-**Check:** Plugins shows AccuWeaver MCP for WordPress as active. IndieAuth comes with it.
+**Check:** Plugins shows AccuWeaver WP MCP as active. IndieAuth comes with it.
 
 ### Check the client document
 
@@ -162,7 +162,7 @@ If you copy the plugin files to a server by other means than the upload installe
 
 1. Log out of WordPress in the browser. This revokes the MCP tokens of that user.
 2. Remove the entry from your MCP config.
-3. In wp-admin, deactivate and delete **AccuWeaver MCP for WordPress**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
+3. In wp-admin, deactivate and delete **AccuWeaver WP MCP**. The bundled IndieAuth goes with it. A standalone IndieAuth plugin, if you installed one, stays and can be deactivated on its own.
 
 ## Troubleshooting setup problems
 

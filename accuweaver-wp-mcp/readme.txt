@@ -1,4 +1,4 @@
-=== AccuWeaver MCP for WordPress ===
+=== AccuWeaver WP MCP ===
 Contributors: accuweaver
 Tags: mcp, ai, oauth, rest-api, indieauth
 Requires at least: 6.9

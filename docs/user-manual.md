@@ -25,7 +25,7 @@ If Kiro opens two sign-in tabs for one click, complete the newest tab; it works.
 
 The approval page is WordPress's IndieAuth consent page. It shows:
 
-- The name of the app that asks for access: **AccuWeaver MCP for WordPress**.
+- The name of the app that asks for access: **AccuWeaver WP MCP**.
 - The WordPress user whose credentials the app will use. This is the account you are signed in as.
 - The address you will be redirected to after approval: `http://127.0.0.1:<port>/callback`, with the port from your `oauth.redirectUri`. This address is on your own computer. If it shows a different host, do not approve. When the address equals the one in the client document (`http://127.0.0.1:53682/callback` by default), the page also says "Returns to the MCP server on this computer (127.0.0.1)." For any other port, IndieAuth shows its own warning that the redirect URL does not match the domain of the client ID. For a loopback address that you configured, that warning is expected.
 - The permissions to grant: the scopes your client asked for (`oauthScopes`). Leave the defaults unless you know why you want fewer.
@@ -34,7 +34,7 @@ The approval page is WordPress's IndieAuth consent page. It shows:
 
 If you cancel, no login is stored.
 
-> The approval page comes from IndieAuth, which is bundled in the AccuWeaver MCP for WordPress (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
+> The approval page comes from IndieAuth, which is bundled in the AccuWeaver WP MCP (MIT licensed). If a standalone IndieAuth plugin is active, that copy is used instead and its layout and wording can differ. The bundled AccuWeaver build also shows your user name.
 
 ## Day-to-day use
 

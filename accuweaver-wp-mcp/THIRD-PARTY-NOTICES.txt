@@ -1,4 +1,4 @@
-Third-party notices for AccuWeaver MCP for WordPress (accuweaver-wp-mcp)
+Third-party notices for AccuWeaver WP MCP (accuweaver-wp-mcp)
 
 The plugin as distributed is licensed GPL-2.0-or-later (see license.txt). Every license below is GPL-2.0-compatible. No incompatible license is bundled.
 

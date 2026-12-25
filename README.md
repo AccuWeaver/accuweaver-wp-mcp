@@ -1,4 +1,4 @@
-# AccuWeaver MCP for WordPress
+# AccuWeaver WP MCP
 ![AccuWeaver MCP logo](accuweaver-wp-mcp/assets/logo/logo-full-512.png)
 
 
