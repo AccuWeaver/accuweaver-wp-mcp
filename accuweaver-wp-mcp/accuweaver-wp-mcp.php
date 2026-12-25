@@ -322,7 +322,9 @@ function kiro_branding_html( $client_id ) {
 		__( 'Through AccuWeaver WordPress MCP on %s', 'accuweaver-wp-mcp' ),
 		(string) get_bloginfo( 'name' )
 	);
-	return '<p class="accuweaver-mcp-branding" style="margin:8px 0 0;font-size:13px;"><img src="' . esc_url( plugins_url( 'assets/logo/logo-badge-64.png', __FILE__ ) ) . '" alt="" width="24" height="24" style="vertical-align:middle;margin-right:6px;" />' . esc_html( $text ) . '</p>';
+	// Inline styles override IndieAuth's ".client-info img" rule (48 px wide, float left, padding) for this element only.
+	$img_style = 'display:block;float:none;flex:none;width:24px;height:24px;margin:0;padding:0;border-radius:4px;object-fit:contain;';
+	return '<p class="accuweaver-mcp-branding" style="clear:both;display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:#646970;"><img src="' . esc_url( plugins_url( 'assets/logo/logo-badge-64.png', __FILE__ ) ) . '" alt="" width="24" height="24" style="' . $img_style . '" /><span>' . esc_html( $text ) . '</span></p>';
 }
 /**
  * URL of the plugin logo served from this plugin (the badge without text, shown on the consent page).

@@ -472,6 +472,7 @@ namespace {
 	$GLOBALS['blogname'] = 'Dev <b>Site</b> & Co';
 	$html = M\kiro_branding_html( $kiro );
 	check( 'branding: kiro gets the badge at 24 px', false !== strpos( $html, 'logo-badge-64.png' ) && false !== strpos( $html, 'width="24"' ) );
+	check( 'branding: square badge, one-line flex layout', false !== strpos( $html, 'width:24px;height:24px' ) && false !== strpos( $html, 'object-fit:contain' ) && false !== strpos( $html, 'float:none' ) && false !== strpos( $html, 'display:flex' ) );
 	check( 'branding: text names the plugin and the escaped site', false !== strpos( $html, 'Through AccuWeaver WordPress MCP on Dev &lt;b&gt;Site&lt;/b&gt; &amp; Co' ) && false === strpos( $html, '<b>' ) );
 	check( 'branding: own client gets nothing', '' === M\kiro_branding_html( $mcp ) );
 	check( 'branding: unknown client gets nothing', '' === M\kiro_branding_html( 'https://micropub.example.org/' ) );
