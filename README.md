@@ -83,6 +83,11 @@ Show the power with its logo by adding the AccuWeaver registry (once): save this
 ```json
 {"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
 ```
+Or create the file with one command in a terminal:
+```bash
+mkdir -p ~/.kiro/powers/registries && printf '%s\n' '{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}' > ~/.kiro/powers/registries/accuweaver.json
+```
+Then restart Kiro; the power appears in the Powers panel with its icon.
 The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.
 
 Without the power, Settings > MCP Setup on each site shows an "Add to Kiro" link, the `kiro-cli mcp add` command and the entry to paste.

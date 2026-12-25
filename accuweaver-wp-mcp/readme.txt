@@ -57,6 +57,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
 = 0.6.8 =
+* The MCP Setup page and the docs give a one-line terminal command that creates the Kiro power registry file (~/.kiro/powers/registries/accuweaver.json). The power shows its icon only when installed from the registry.
 * Fix: the red "redirect URL does not match the client ID" warning no longer shows for an MCP client (this plugin's client IDs and Kiro) when the redirect is a loopback address the plugin accepts, such as http://127.0.0.1:53686/callback. Other redirects keep the warning.
 * The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WordPress MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork, which is now 5.1.0.4-accuweaver (bundle.json and indieauth-pin.json updated; release https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4).
 * New logo: shown on the MCP Setup page header and on the sign-in approval page (the client document now has logo_uri, and the stored client for this plugin gets it as its icon when it has none; Kiro's own entry keeps its own name and logo). The logo files are in assets/logo/.

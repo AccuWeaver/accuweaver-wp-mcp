@@ -310,6 +310,10 @@ namespace {
 	check( 'kiro link: config is the url-only entry', array( 'type' => 'http', 'url' => 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) === json_decode( rawurldecode( substr( $klink, strpos( $klink, 'config=' ) + 7 ) ), true ) );
 	check( 'kiro link/snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', $klink . M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
 	check( 'kiro command: quoted values, global scope', "kiro-cli mcp add --name 'n' --url 'https://example.com/m' --scope global" === M\kiro_cli_command( 'https://example.com/m', 'n' ) );
+	$rcmd  = M\kiro_registry_command();
+	$rhtml = M\kiro_registry_html();
+	check( 'registry command: creates the registry file', 0 === strpos( $rcmd, 'mkdir -p ~/.kiro/powers/registries && printf' ) && false !== strpos( $rcmd, '"pathInRepo":"powers-registry.json"' ) && '/accuweaver.json' === substr( $rcmd, -strlen( '/accuweaver.json' ) ) );
+	check( 'registry html: command is escaped in a code block', false !== strpos( $rhtml, '<code>mkdir -p ~/.kiro/powers/registries &amp;&amp; printf' ) && false !== strpos( $rhtml, '&gt; ~/.kiro/powers/registries/accuweaver.json</code>' ) && false !== strpos( $rhtml, '&quot;name&quot;' ) && false === strpos( $rhtml, '&& ' ) );
 	check( 'kiro command: quote in value is escaped', false !== strpos( M\kiro_cli_command( "https://e.com/'x", 'n' ), "'\\''" ) );
 	check( 'kiro snippet: server entry under mcpServers', array( 'mcpServers' => array( 'n' => array( 'type' => 'http', 'url' => $kurl ) ) ) === json_decode( M\kiro_url_snippet( $kurl, 'n' ), true ) );
 	$bd = M\bundle_data();
