@@ -100,7 +100,7 @@ The tool names start with `accuweaver-`:
 - GET and DELETE on the endpoint answer 405. That is normal; the endpoint has no event stream.
 - A tool that needs a scope your token lacks fails with HTTP 403 `insufficient_scope`. A missing WordPress capability also gives 403.
 - Deleting users, deleting categories and permanently deleting posts (`force`) is off until the site owner enables it with the filter `accuweaver_mcp_allow_destructive`. Moving a post to the Trash always works with the delete scope.
-- On WordPress older than 6.9 no tools are offered and an admin notice explains why.
+- WordPress 6.9 or later is required (the tools use the Abilities API). Older sites stay on 0.6.10.
 
 ## The users scope
 

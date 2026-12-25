@@ -175,7 +175,6 @@ If you copy the plugin files to a server by other means than the upload installe
 | The endpoint answers 405 to a browser visit | GET and DELETE are not supported on the endpoint; it has no event stream. | Nothing to do. An unauthenticated POST must answer 401 with a `WWW-Authenticate: Bearer resource_metadata=..., scope="read create update delete"` header. |
 | Nothing opens, or a security plugin (such as Wordfence) or a CDN shows a block page | The firewall or CDN blocks `/wp-json/` or the login page for some requests. | Allow `/wp-json/accuweaver-mcp/v1/` and the IndieAuth endpoints (`/wp-json/indieauth/1.0/`) in the firewall, or add an exception for your own IP address. Do not turn the firewall off. |
 | The plugin shows a notice that it could not load IndieAuth | The bundled copy is missing or unreadable and no IndieAuth plugin is active. | Reinstall the accuweaver-wp-mcp zip (step 3). |
-| Kiro connects but lists no tools | WordPress is older than 6.9, so the Abilities API is missing. | Update WordPress. An admin notice says so. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
 

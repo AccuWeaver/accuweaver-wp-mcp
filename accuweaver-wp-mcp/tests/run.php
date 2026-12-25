@@ -721,5 +721,7 @@ namespace {
 	require __DIR__ . '/loader-test.php';
 	// Uninstall.
 	require __DIR__ . '/uninstall-test.php';
+	// Changelog, docs and setup page wording.
+	require __DIR__ . '/docs-test.php';
 	exit( $fail ? 1 : 0 );
 }
