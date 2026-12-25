@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.9
+Stable tag: 0.6.10
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
-= 0.6.9 =
+= 0.6.10 =
 * Smaller logo files; the original logo is no longer in the plugin zip.
 * The MCP Setup page and the docs give a one-line terminal command that downloads the Kiro power registry file (powers-registry.json from GitHub) to ~/.kiro/powers/registries/accuweaver.json; run it again to update. The power shows its icon only when installed from the registry, so uninstall a copy added by URL or folder first.
 * Fix: the red "redirect URL does not match the client ID" warning no longer shows for an MCP client (this plugin's client IDs and Kiro) when the redirect is a loopback address the plugin accepts, such as http://127.0.0.1:53686/callback. Other redirects keep the warning.
