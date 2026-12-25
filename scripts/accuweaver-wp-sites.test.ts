@@ -32,14 +32,11 @@ describe('names and commands', () => {
     expect(s.shq("a'b")).toBe(`'a'\\''b'`);
     expect(s.cliAdd('n', 'https://e.com/wp-json/accuweaver-mcp/v1/mcp')).toBe("kiro-cli mcp add --name 'n' --url 'https://e.com/wp-json/accuweaver-mcp/v1/mcp' --scope global");
   });
-  it('builds a URL-only entry and a link that carries no oauth or port', () => {
+  it('builds a URL-only entry that carries no oauth or port', () => {
     const url = 'https://e.com/wp-json/accuweaver-mcp/v1/mcp';
     const e = s.entryFor(url);
     expect(e).toEqual({ type: 'http', url });
-    const link = s.deepLink('n', e);
-    expect(link.startsWith('kiro://kiro.mcp/add?name=n&config=')).toBe(true);
-    expect(JSON.parse(decodeURIComponent(link.split('config=')[1]))).toEqual(e);
-    expect(link).not.toMatch(/oauth|redirect/i);
+    expect(s.cliAdd('n', url)).not.toMatch(/oauth|redirect/i);
   });
 });
 

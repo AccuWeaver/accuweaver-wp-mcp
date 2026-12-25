@@ -176,18 +176,6 @@ function kiro_url_snippet( $mcp_url, $name ) {
 }
 
 /**
- * Kiro deep link that adds this site after the user confirms in Kiro (user MCP config, disabled until enabled).
- *
- * @param string $mcp_url MCP endpoint URL.
- * @param string $name    Server name.
- * @return string Link.
- */
-function kiro_add_link( $mcp_url, $name ) {
-	$json = wp_json_encode( kiro_url_entry( $mcp_url ), JSON_UNESCAPED_SLASHES );
-	return 'kiro://kiro.mcp/add?name=' . rawurlencode( $name ) . '&config=' . rawurlencode( (string) $json );
-}
-
-/**
  * Terminal command that creates the AccuWeaver power registry file for Kiro.
  *
  * @return string
@@ -435,11 +423,10 @@ function render_setup_page() {
 	$kiro_url  = mcp_route_url();
 	$kiro_name = kiro_server_name( $kiro_url );
 	echo '<h2>' . esc_html__( 'Add this site to Kiro', 'accuweaver-wp-mcp' ) . '</h2>';
-	echo '<p>' . esc_html__( 'The entry is only the URL of this site. There is no oauth block and no port: Kiro signs in with its built-in identity, once per site, and chooses its own loopback port. Pick one of the ways below.', 'accuweaver-wp-mcp' ) . '</p>';
-	echo '<p><a class="button button-primary" href="' . esc_url( kiro_add_link( $kiro_url, $kiro_name ), array( 'kiro' ) ) . '">' . esc_html__( 'Add to Kiro', 'accuweaver-wp-mcp' ) . '</a> ' . esc_html__( 'Kiro asks you to confirm, saves the entry in your user MCP config, and asks whether to enable it.', 'accuweaver-wp-mcp' ) . '</p>';
-	echo '<p>' . esc_html__( 'Or run this command in a terminal:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'The entry is only the URL of this site. There is no oauth block and no port: Kiro signs in with its built-in identity, once per site, and chooses its own loopback port. Use one of the two options below.', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'Option 1. Run this command in a terminal. It needs Kiro CLI installed and signed in (kiro-cli login):', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<p><code>' . esc_html( kiro_cli_command( $kiro_url, $kiro_name ) ) . '</code></p>';
-	echo '<p>' . esc_html__( 'Or paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
+	echo '<p>' . esc_html__( 'Option 2. Paste this under "mcpServers" in ~/.kiro/settings/mcp.json:', 'accuweaver-wp-mcp' ) . '</p>';
 	echo '<textarea class="large-text code" rows="8" readonly>' . esc_textarea( (string) kiro_url_snippet( $kiro_url, $kiro_name ) ) . '</textarea>';
 	echo '<p>' . esc_html__( 'To manage several sites (add, list, enable, disable, remove), install the Kiro power AccuWeaver WordPress Sites from https://github.com/roboweaver/accuweaver-wp-mcp/tree/main/powers/accuweaver-wp-sites (Kiro: Powers > Add Custom Power > Import power from a repository URL). To show the power with its logo, add the AccuWeaver registry instead; the steps are in the repository README. If you already added the power as a custom power, uninstall it first. The power is optional; the entry above works without it.', 'accuweaver-wp-mcp' ) . '</p>';
 	echo kiro_registry_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_registry_html().

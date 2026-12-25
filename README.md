@@ -86,7 +86,7 @@ mkdir -p ~/.kiro/powers/registries && curl -fsSL https://raw.githubusercontent.c
 Then restart Kiro or refresh the Powers panel; search for `accuweaver` and install the power from the AccuWeaver registry, and it shows its icon.
 If you installed this power earlier by URL or from a folder (Add Custom Power), uninstall it first and then install it from the registry: a power installed that way stays linked to its old entry and shows no logo.
 
-Without the power, Settings > MCP Setup on each site shows an "Add to Kiro" link, the `kiro-cli mcp add` command and the entry to paste.
+Without the power, Settings > MCP Setup on each site shows the `kiro-cli mcp add` command (needs Kiro CLI installed and signed in with `kiro-cli login`) and, as the second option, the entry to paste into `~/.kiro/settings/mcp.json`.
 
 ### Fixed client entry (advanced)
 Use this only when you want the site's own client document and a fixed redirect port instead of Kiro's built-in identity.

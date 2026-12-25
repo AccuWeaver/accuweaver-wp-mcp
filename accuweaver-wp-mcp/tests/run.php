@@ -305,10 +305,7 @@ namespace {
 	check( 'kiro entry: url only', array( 'type' => 'http', 'url' => $kurl ) === M\kiro_url_entry( $kurl ) );
 	check( 'kiro name: derived from host and port', 'accuweaver-dev-example-com-8443' === M\kiro_server_name( $kurl ) );
 	check( 'kiro name: plain host', 'accuweaver-example-com' === M\kiro_server_name( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) );
-	$klink = M\kiro_add_link( 'https://example.com/wp-json/accuweaver-mcp/v1/mcp', 'accuweaver-example-com' );
-	check( 'kiro link: scheme and name', 0 === strpos( $klink, 'kiro://kiro.mcp/add?name=accuweaver-example-com&config=' ) );
-	check( 'kiro link: config is the url-only entry', array( 'type' => 'http', 'url' => 'https://example.com/wp-json/accuweaver-mcp/v1/mcp' ) === json_decode( rawurldecode( substr( $klink, strpos( $klink, 'config=' ) + 7 ) ), true ) );
-	check( 'kiro link/snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', $klink . M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
+	check( 'kiro snippet/command: no oauth, no redirect, no port', ! preg_match( '/oauth|redirect/i', M\kiro_url_snippet( $kurl, 'n' ) . M\kiro_cli_command( $kurl, 'n' ) ) );
 	check( 'kiro command: quoted values, global scope', "kiro-cli mcp add --name 'n' --url 'https://example.com/m' --scope global" === M\kiro_cli_command( 'https://example.com/m', 'n' ) );
 	$rcmd  = M\kiro_registry_command();
 	$rhtml = M\kiro_registry_html();

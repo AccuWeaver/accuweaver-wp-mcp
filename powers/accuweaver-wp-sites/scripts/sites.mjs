@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Helper for the manage-sites skill. It validates site URLs, builds the Kiro entry, the kiro:// link and the
+// Helper for the manage-sites skill. It validates site URLs, builds the Kiro entry and the
 // kiro-cli commands, and lists the AccuWeaver entries from the user mcp.json. It never writes any file and never
 // runs another program.
 import { readFileSync } from 'node:fs';
@@ -65,10 +65,6 @@ export function shq(value) {
   return `'${String(value).replace(/'/g, `'\\''`)}'`;
 }
 
-export function deepLink(name, entry) {
-  return `kiro://kiro.mcp/add?name=${encodeURIComponent(name)}&config=${encodeURIComponent(JSON.stringify(entry))}`;
-}
-
 export function cliAdd(name, endpoint, { disabled = false, force = false } = {}) {
   return `kiro-cli mcp add --name ${shq(name)} --url ${shq(endpoint)} --scope global${disabled ? ' --disabled' : ''}${force ? ' --force' : ''}`;
 }
@@ -121,7 +117,7 @@ function userConfigPath() {
 }
 
 const USAGE = `Usage: node sites.mjs <command> [options]
-  add <url> [--name <name>] [--json]   validate the URL; print the entry, kiro:// link, kiro-cli command and snippet
+  add <url> [--name <name>] [--json]   validate the URL; print the entry, kiro-cli command and snippet
   remove <name>                        print the kiro-cli command to remove an entry
   disable <url> --name <name>          print the command and snippet that re-add an entry with "disabled": true
   enable <url> --name <name>           print the command and snippet that re-add an entry enabled
@@ -149,13 +145,11 @@ function build(cmd, pos, opt) {
   const name = opt.name !== undefined ? checkName(opt.name) : deriveName(endpoint);
   const disabled = cmd === 'disable';
   const entry = entryFor(endpoint, disabled);
-  const route = cmd === 'add';
   return {
     name,
     url: endpoint,
     entry,
-    deepLink: route ? deepLink(name, entry) : null,
-    cliCommand: cliAdd(name, endpoint, { disabled, force: !route }),
+    cliCommand: cliAdd(name, endpoint, { disabled, force: cmd !== 'add' }),
     snippet: JSON.stringify({ mcpServers: { [name]: entry } }, null, 2),
   };
 }
@@ -171,9 +165,8 @@ export function main(argv) {
     return [
       `Name: ${r.name}`,
       `URL:  ${r.url}`,
-      ...(r.deepLink ? ['', 'Route 1, link (Kiro asks you to confirm, then writes the entry disabled and offers to enable it):', r.deepLink] : []),
-      '', `${r.deepLink ? 'Route 2, command' : 'Command'} (run it in a terminal or approve it in Kiro):`, r.cliCommand,
-      '', `${r.deepLink ? 'Route 3, paste' : 'Alternative, paste'} into "Kiro: Open user MCP config (JSON)" under "mcpServers":`, r.snippet,
+      '', 'Command (needs Kiro CLI installed and signed in with kiro-cli login; run it in a terminal or approve it in Kiro):', r.cliCommand,
+      '', `${cmd === 'add' ? 'Or paste' : 'Alternative, paste'} into "Kiro: Open user MCP config (JSON)" under "mcpServers":`, r.snippet,
     ].join('\n');
   }
   if (cmd === 'remove') {

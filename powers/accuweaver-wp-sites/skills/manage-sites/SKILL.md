@@ -41,9 +41,9 @@ If Node is not available, build the same entry by hand and follow the same rules
 1. Ask for the site URL if the user has not given it. Run `add` with it. The script accepts a site root such as `https://example.com` or a full endpoint, and rejects anything that is not https (http is accepted only for localhost or 127.0.0.1), or that has a user name, password, query or fragment. Relay its error and stop.
 2. Tell the user the name (default `accuweaver-<host>`; accept a name of their choice) and the exact endpoint URL, and ask for a yes. Do not continue without it.
 3. Offer the routes in this order:
-   1. **Link.** Give the `kiro://kiro.mcp/add?...` link for the user to click. Kiro shows a confirm dialog, writes the entry with `disabled: true` and asks whether to enable it. If the user asks you to open it, run `open '<link>'` on macOS (the user approves the shell command). The link refuses a name that already exists.
-   2. **Command.** `kiro-cli mcp add --name '<name>' --url '<url>' --scope global`. Run it only after the user approves the shell command. Add `--force` only to replace an entry the user named.
-   3. **Paste.** The snippet from the script, for "Kiro: Open user MCP config (JSON)", merged into `mcpServers`.
+   1. **Command.** `kiro-cli mcp add --name '<name>' --url '<url>' --scope global`. It needs Kiro CLI installed and signed in (`kiro-cli login`). Run it only after the user approves the shell command. Add `--force` only to replace an entry the user named.
+   2. **Paste.** The snippet from the script, for "Kiro: Open user MCP config (JSON)", merged into `mcpServers`.
+   Do not offer the `kiro://kiro.mcp/add` link: in Kiro IDE it opens the config review only and does not add the server.
 4. If the host is not localhost or 127.0.0.1, tell the user before sign-in that Kiro will ask once to trust the host, and that this is a Kiro check the power cannot skip. Offer the way to avoid it: run the Kiro command "Configure Trusted Domains" and add `https://<host>`, or a wildcard such as `https://*.example.com` for several sites under one domain (the wildcard may not cover the bare domain, so add that too if needed). The user makes this change; do not edit Kiro's storage or settings for it.
 5. After the entry exists, tell the user to enable the server (if it is disabled), then sign in when Kiro opens the browser: click "Trust domain" if Kiro asks, then approve the site's consent page. Finish one site's sign-in before starting another. Afterwards the site should list 17 tools.
 

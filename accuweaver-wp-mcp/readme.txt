@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 0.6.10
+Stable tag: 0.6.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,8 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 == Follow-ups ==
 * Upstream: the redirect-notice change is tracked as indieweb/wordpress-indieauth #390. Once an upstream IndieAuth release includes it, remove the redirect-note stylesheet from this plugin.
 == Changelog ==
+= 0.6.11 =
+* MCP Setup page: the kiro-cli command is now the main way to add a site; the kiro:// link, which did not add the server in Kiro IDE, is removed.
 = 0.6.10 =
 * Smaller logo files; the original logo is no longer in the plugin zip.
 * The MCP Setup page and the docs give a one-line terminal command that downloads the Kiro power registry file (powers-registry.json from GitHub) to ~/.kiro/powers/registries/accuweaver.json; run it again to update. The power shows its icon only when installed from the registry, so uninstall a copy added by URL or folder first.
@@ -63,7 +65,7 @@ Full text in THIRD-PARTY-NOTICES.txt, shipped in the plugin. All are GPL-2.0-com
 * The approval page of a Kiro sign-in still names Kiro and shows Kiro's logo, and now adds a line with this plugin's badge: "Through AccuWeaver WordPress MCP on <site name>". It uses a new action, indieauth_authorization_client_info, in the bundled IndieAuth fork, which is now 5.1.0.4-accuweaver (bundle.json and indieauth-pin.json updated; release https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4).
 * New logo: shown on the MCP Setup page header and on the sign-in approval page (the client document now has logo_uri, and the stored client for this plugin gets it as its icon when it has none; Kiro's own entry keeps its own name and logo). The logo files are in assets/logo/.
 * The power accuweaver-wp-sites has a logo through a local-type Kiro registry file, powers-registry.json in the GitHub repository, which the setup command downloads (see the README).
-* The MCP Setup page has an "Add to Kiro" section for this site: a kiro:// add link, a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).
+* The MCP Setup page has an "Add to Kiro" section for this site: a kiro-cli command and the URL-only Kiro entry (no oauth block, no port).
 * New optional Kiro power accuweaver-wp-sites (powers/accuweaver-wp-sites in the GitHub repository) to add, list, enable, disable and remove several sites.
 = 0.6.6 =
 * Sign-in for Kiro's built-in identity, on by default. Set the option `accuweaver_mcp_accept_kiro` to 0 (or return false from the filter `accuweaver_mcp_accept_kiro`) to turn it off. It accepts the client ID https://kiro.dev/oauth/client-metadata.json, so a URL-only Kiro entry works. Redirects: http on 127.0.0.1 or localhost, ports 1024 to 65535, paths /oauth/callback and /kiro-mcp/oauth/callback. Kiro's default scopes (openid email profile offline_access) map to read, create, update and delete, never users. The approval page names the client Kiro. Forced sign-in, logout revocation, capability checks and PKCE still apply. The filter `accuweaver_mcp_known_client_ids` changes the allow-list.
