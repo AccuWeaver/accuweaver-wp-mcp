@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AccuWeaver WordPress MCP
  * Description:       Lets LLMs and AI assistants work with your site securely. Adds an MCP server that signs users in with their normal WordPress login and OAuth 2 from the bundled IndieAuth, limits clients by WordPress capabilities and scopes, and revokes tokens at logout.
- * Version:           0.6.7
+ * Version:           0.6.8
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -158,6 +158,8 @@ function boot() {
 	add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\method_not_allowed', 10, 3 );
 	add_filter( 'rest_post_dispatch', __NAMESPACE__ . '\unauthorized_header', 10, 3 );
 	add_filter( 'indieauth_verify_redirect_uri', __NAMESPACE__ . '\filter_redirect_uri', 10, 3 );
+	add_filter( 'indieauth_redirect_notice', __NAMESPACE__ . '\filter_redirect_notice', 10, 3 );
+	add_action( 'indieauth_authorization_client_info', __NAMESPACE__ . '\print_kiro_branding', 10, 1 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\restrict_known_client_scope', 3 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\seed_client_name', 4 );
 	add_action( 'login_form_indieauth', __NAMESPACE__ . '\force_reauth', 5 );
@@ -281,6 +283,58 @@ function client_document() {
 	);
 }
 /**
+ * indieauth_redirect_notice filter: drop the "redirect URL does not match the client ID" notice for an MCP client whose
+ * redirect URI this plugin accepts (a valid loopback address). Other notices, other clients and redirects that are not
+ * accepted keep the notice.
+ *
+ * @param string $notice       Notice name.
+ * @param string $redirect_uri Redirect URI.
+ * @param string $client_id    Client ID.
+ * @return string
+ */
+function filter_redirect_notice( $notice, $redirect_uri = '', $client_id = '' ) {
+	if ( 'mismatch' === $notice && is_string( $redirect_uri ) && is_mcp_client( $client_id ) && filter_redirect_uri( false, $redirect_uri, $client_id ) ) {
+		return '';
+	}
+	return $notice;
+}
+/**
+ * indieauth_authorization_client_info action: a secondary line on the consent page of a Kiro sign-in, naming this
+ * plugin and the site. Kiro stays the named requester. Nothing is printed for other clients.
+ *
+ * @param string $client_id Client ID.
+ */
+function print_kiro_branding( $client_id = '' ) {
+	echo kiro_branding_html( $client_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- Escaped inside kiro_branding_html().
+}
+/**
+ * HTML of the secondary consent line for a Kiro sign-in, or '' for any other client.
+ *
+ * @param string $client_id Client ID.
+ * @return string
+ */
+function kiro_branding_html( $client_id ) {
+	if ( ! is_known_client( $client_id ) ) {
+		return '';
+	}
+	$text = sprintf(
+		/* translators: %s: site name */
+		__( 'Through AccuWeaver WordPress MCP on %s', 'accuweaver-wp-mcp' ),
+		(string) get_bloginfo( 'name' )
+	);
+	// Inline styles override IndieAuth's ".client-info img" rule (48 px wide, float left, padding) for this element only.
+	$img_style = 'display:block;float:none;flex:none;width:24px;height:24px;margin:0;padding:0;border-radius:4px;object-fit:contain;';
+	return '<p class="accuweaver-mcp-branding" style="clear:both;display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12px;color:#646970;"><img src="' . esc_url( plugins_url( 'assets/logo/logo-badge-64.png', __FILE__ ) ) . '" alt="" width="24" height="24" style="' . $img_style . '" /><span>' . esc_html( $text ) . '</span></p>';
+}
+/**
+ * URL of the plugin logo served from this plugin (the badge without text, shown on the consent page).
+ *
+ * @return string
+ */
+function logo_url() {
+	return plugins_url( 'assets/logo/logo-badge-256.png', __FILE__ );
+}
+/**
  * The client document data, after the accuweaver_mcp_client_document filter.
  *
  * @return array
@@ -290,6 +344,7 @@ function build_client_document() {
 		'client_id'     => requested_client_url(),
 		'client_name'   => 'AccuWeaver WordPress MCP',
 		'client_uri'    => home_url( '/' ),
+		'logo_uri'      => logo_url(),
 		'redirect_uris' => array( redirect_uri() ),
 	);
 	/**
@@ -537,18 +592,34 @@ function seed_client_name_for( $client_id ) {
 	if ( ! class_exists( '\IndieAuth\Clients' ) || ! is_own_client_id( $client_id ) ) {
 		return;
 	}
-	$name   = (string) build_client_document()['client_name'];
+	$doc    = build_client_document();
+	$name   = (string) $doc['client_name'];
+	$logo   = isset( $doc['logo_uri'] ) ? (string) $doc['logo_uri'] : '';
 	$url    = untrailingslashit( $client_id );
 	$client = \IndieAuth\Clients::get_client( $url );
 	if ( is_wp_error( $client ) ) {
 		if ( 'not_found' === $client->get_error_code() ) {
-			\IndieAuth\Clients::add_client( $url, $name );
+			seed_client_icon( \IndieAuth\Clients::add_client( $url, $name ), $logo );
 		}
 		return;
 	}
 	if ( is_array( $client ) && isset( $client['id'], $client['name'] ) && $name !== $client['name'] && ( \IndieAuth\Clients::generate_slug( $url ) === $client['name'] || in_array( $client['name'], LEGACY_CLIENT_NAMES, true ) ) ) {
 		wp_update_term( (int) $client['id'], 'indieauth_client', array( 'name' => $name ) );
 	}
+	seed_client_icon( $client, $logo );
+}
+/**
+ * Store the logo as the client term's icon when the term has none. A stored icon (custom or fetched) is kept.
+ * Only called for this plugin's own client, never for Kiro's.
+ *
+ * @param mixed  $client Client data from IndieAuth\Clients (array with id and icon) or anything else.
+ * @param string $logo   Logo URL.
+ */
+function seed_client_icon( $client, $logo ) {
+	if ( '' === $logo || ! is_array( $client ) || empty( $client['id'] ) || ! empty( $client['icon'] ) ) {
+		return;
+	}
+	update_term_meta( (int) $client['id'], 'icon', esc_url_raw( $logo ) );
 }
 /**
  * Whether an approval request is for an MCP client and returns to a redirect URI its client document publishes.

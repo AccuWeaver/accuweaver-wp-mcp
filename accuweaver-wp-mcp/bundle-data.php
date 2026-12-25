@@ -11,10 +11,10 @@ return array(
 		'file' => 'wordpress-mcp-server-2.0.1.tgz',
 	),
 	'indieauth_fork' => array(
-		'version' => '5.1.0.3-accuweaver',
-		'releaseUrl' => 'https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.3',
-		'assetUrl' => 'https://github.com/roboweaver/wordpress-indieauth/releases/download/accuweaver-5.1.0.3/indieauth-5.1.0.3-accuweaver.zip',
-		'sha256' => 'f772ad66e45e2bb14dddb325e29465c644e97db1bf478ae6a7253b21027bb7bc',
-		'file' => 'indieauth-5.1.0.3-accuweaver.zip',
+		'version' => '5.1.0.4-accuweaver',
+		'releaseUrl' => 'https://github.com/roboweaver/wordpress-indieauth/releases/tag/accuweaver-5.1.0.4',
+		'assetUrl' => 'https://github.com/roboweaver/wordpress-indieauth/releases/download/accuweaver-5.1.0.4/indieauth-5.1.0.4-accuweaver.zip',
+		'sha256' => '89b8420854b7fc0da67e7070e70f0822cd803a9ac01c1e22bcfc9c919366dae4',
+		'file' => 'indieauth-5.1.0.4-accuweaver.zip',
 	),
 );

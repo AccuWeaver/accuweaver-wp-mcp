@@ -67,7 +67,7 @@ The published redirect URI does not limit your MCP client. The plugin accepts a 
 
 | Row | What it should show |
 | --- | --- |
-| IndieAuth source | `Bundled with this plugin (5.1.0.3-accuweaver)` (or the installed plugin, if you run one) |
+| IndieAuth source | `Bundled with this plugin (5.1.0.4-accuweaver)` (or the installed plugin, if you run one) |
 | Client document URL (client_id) | `https://example.com/wp-json/accuweaver-mcp/v1/client`, with your site name |
 | Redirect URI | `http://127.0.0.1:53682/callback` |
 | Token lifetime | `4 hours (14400 s)` with the source, such as "default of this plugin" |
@@ -165,3 +165,15 @@ If you copy the plugin files to a server by other means than the upload installe
 | Kiro connects but lists no tools | WordPress is older than 6.9, so the Abilities API is missing. | Update WordPress. An admin notice says so. |
 
 For problems after the first login, see the [user manual](user-manual.md#troubleshooting-login-problems).
+
+## Optional: the Kiro power with its logo
+The Kiro power `accuweaver-wp-sites` manages several site entries. Add the AccuWeaver registry (once): save this as `~/.kiro/powers/registries/accuweaver.json`, then restart Kiro or refresh the Powers panel:
+```json
+{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}
+```
+Or create the file with one command in a terminal:
+```bash
+mkdir -p ~/.kiro/powers/registries && printf '%s\n' '{"name":"accuweaver","type":"repo","repoUrl":"https://github.com/roboweaver/accuweaver-wp-mcp.git","pathInRepo":"powers-registry.json"}' > ~/.kiro/powers/registries/accuweaver.json
+```
+Then restart Kiro; the power appears in the Powers panel with its icon.
+The registry file is `powers-registry.json` in this repository and lists the power with its icon. If you earlier used Add Custom Power for this power, remove that entry first: a custom entry with the same name shadows the registry power and shows no logo.
